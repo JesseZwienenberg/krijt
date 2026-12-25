@@ -315,8 +315,8 @@ export class Game {
     else if (tip.at && !(this.frozen && tip.id.startsWith('goal'))) {
       const q = this.view.project(tip.at), w = innerWidth, h = innerHeight, m = 70, pause = document.querySelector('#freeze')?.getBoundingClientRect(), rewind = document.querySelector('#rewind')?.getBoundingClientRect();
       // Never under the round buttons.
-      const covered = !!pause && !!rewind && q.y > pause.top - 50 && q.x > Math.min(pause.left, rewind.left) - 40 && q.x < Math.max(pause.right, rewind.right) + 40, floor = covered ? pause!.top - 60 : h - m;
-      const inside = !covered && q.ahead && q.x > m && q.x < w - m && q.y > (tip.low ? 60 : m) && q.y < h - 40, x = Math.max(m, Math.min(w - m, q.x)), y = Math.max(tip.low ? m : m + 40, Math.min(floor, q.y));
+      const x = Math.max(m, Math.min(w - m, q.x)), covered = !!pause && !!rewind && q.y > pause.top - 50 && x > Math.min(pause.left, rewind.left) - 40 && x < Math.max(pause.right, rewind.right) + 40, floor = covered ? pause!.top - 60 : h - m;
+      const inside = !covered && q.ahead && q.x > m && q.x < w - m && q.y > (tip.low ? 60 : m) && q.y < h - 40, y = Math.max(tip.low ? m : m + 40, Math.min(floor, q.y));
       // Out of view: an arrow at the edge, that says which way to turn.
       c.mark = inside ? { x: q.x, y: q.y, kind: tip.tap ? 'tap' : 'arrow', turn: 0 } : { x, y, kind: 'arrow', turn: (Math.atan2(-(q.x - x) || (x > w / 2 ? -1 : 1) * 0.01, q.y - y) * 180) / Math.PI };
     }

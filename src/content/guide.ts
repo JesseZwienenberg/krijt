@@ -28,6 +28,7 @@ export const GUIDE = {
   tied: 'You cannot pick up a crate that is tied to another one. You can still push it.',
   sunk: 'The furniture lies too deep now. Hold this button to turn back time.',
   big: 'You are too big for the door. There is paper on the wall behind you.',
+  beam: 'Well done. The beam is your bridge to the door.',
   out: 'Well done. The door is open: walk out.',
   rewind: 'Want to try something else? Hold this button to turn back time.',
   half: 'Now write the other = on a second paper or thing.',
