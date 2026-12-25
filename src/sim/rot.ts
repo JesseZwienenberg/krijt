@@ -24,6 +24,11 @@ export const unturn = (r: number, v: V3): V3 => ROT[r]!.map(a => a[0] * v[0] + a
 /** World face to the object's own face. */
 export const localFace = (r: number, d: Dir): Dir => dirOf(unturn(r, DIRS[d]));
 export const worldFace = (r: number, d: Dir): Dir => dirOf(turn(r, DIRS[d]));
+/** Rotation r, followed by a turn given as a function on directions. */
+export const composeDir = (r: number, f: (d: V3) => V3): number => {
+  const m = ROT[r]!.map(c => f(c));
+  return ROT.findIndex(q => q.every((c, i) => c.every((n, j) => Math.abs(n - m[i]![j]!) < 1e-6)));
+};
 /** First rotate by a, then by b. */
 export const compose = (a: number, b: number): number => {
   const m = ROT[a]!.map(c => turn(b, c));

@@ -15,3 +15,10 @@ One line per choice that the brief left open.
 - Phase 0: the paint flows along a distance field through the open space of the room, so it goes around corners and furniture instead of growing as a ball.
 - Phase 1: the last door of the corridor is on a wall that moves (`shy` in the contracts). Players and wall jump back together by a whole number of bays, so the corridor can grow forever in a small world.
 - Phase 1: Mr. Kwast's assumption is a mechanism (`proof`). Erasing it ends every law, his signs included, so the finale needs no special code in the signs.
+- Phase 1: something passes a doorway when its middle passes the paper. For the player falling into a floor mouth this counts from the middle of the body (0.85 m), so with ×2 the feet reach 4h + 1.7 m after a step from a height h.
+- Phase 1: the player stays upright when a doorway turns the world, so passing also needs room to stand on the other side. Without it the mouth refuses.
+- Phase 1: the edge of a mouth steers gently towards its middle, so that nobody has to aim a fall.
+- Phase 1: two objects joined by = are one body, so lifting one lifts both weights. What becomes too heavy while you carry it slips out of your hands.
+- Phase 1: a mouth that would not fit on its paper is refused, also when ×2 is written later.
+- Phase 1: when a doorway closes or moves, whoever stood in it is put back in front of it.
+- Phase 1: the seesaw is a plank with trays beside it, so that a crate twice as big does not block the bridge.

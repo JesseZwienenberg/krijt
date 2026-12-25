@@ -3,6 +3,7 @@ import { add, axisOf, boxAt, cross, DIRS, dot, rayBox } from './geom';
 import { bodyBox, bodyScale } from './laws';
 import { localFace, turn, unturn } from './rot';
 import { signAt } from './commands';
+import { doorways, gate, mapDir, mapPoint } from './doors';
 import { statics, type World } from './world';
 
 /** The axes of a face as seen from the front: +v is up where that makes sense, and u = v × normal. */
@@ -26,9 +27,9 @@ export function pageSize(w: World, t: Target): [number, number] {
 }
 
 /** What a tap along this ray means. */
-export function pick(w: World, s: WorldState, o: V3, d: V3, reach = 60): Pick {
+export function pick(w: World, s: WorldState, o: V3, d: V3, reach = 60, through = 0): Pick {
   let near = reach, hit: { kind: 'solid' } | { kind: 'body'; id: string; face: Dir } | { kind: 'board' } | { kind: 'cat' } | null = null;
-  for (const b of statics(w, s)) { const r = rayBox(o, d, b); if (r && r.t < near) { near = r.t; hit = { kind: 'solid' }; } }
+  for (const b of statics(w, s, w.opaque)) { const r = rayBox(o, d, b); if (r && r.t < near) { near = r.t; hit = { kind: 'solid' }; } }
   for (const id of w.bodyIds) {
     if (s.bodies[id]!.broken) continue;
     const r = rayBox(o, d, bodyBox(w, s, id));
@@ -42,6 +43,16 @@ export function pick(w: World, s: WorldState, o: V3, d: V3, reach = 60): Pick {
   const cat = w.level.cat;
   if (cat) { const r = rayBox(o, d, boxAt(add(cat.at, [0, cat.ceiling ? -0.3 : 0.3, 0]), [0.3, 0.3, 0.3])); if (r && r.t < near) return { kind: 'cat', at: add(o, d, r.t), dist: r.t }; }
   if (!hit) return null;
+  // An open doorway: the ray goes on from the other side. A tap on the sign that hangs in it still means the sign.
+  if (hit.kind === 'solid') for (const [m, n] of doorways(w, s)) for (const [a, b] of [[m, n], [n, m]] as const) {
+    const z = dot(a.out, d); if (z > -1e-6) continue;
+    const t = dot(add(a.at, o, -1), a.out) / z, q = add(add(o, d, t), a.at, -1);
+    if (Math.abs(t - near) > 0.02 || Math.abs(dot(q, a.right)) > a.size[0] / 2 || Math.abs(dot(q, a.up)) > a.size[1] / 2) continue;
+    const p = add(add(o, d, t), a.surface.at, -1), here: Target = { on: 'surface', id: a.surface.id, u: dot(p, a.right), v: dot(p, a.up) }, sign = signAt(s, here, 0.3);
+    if (sign || through >= 3) break;
+    const g = gate(a, b), e = mapDir(g, d), r = pick(w, s, add(mapPoint(g, add(o, d, t)), e, 1e-3), e, reach, through + 1);
+    return r && { ...r, dist: r.dist + t };
+  }
   const at = add(o, d, near);
   let target: Target | null = null;
   if (hit.kind === 'body') {
@@ -60,5 +71,5 @@ export function pick(w: World, s: WorldState, o: V3, d: V3, reach = 60): Pick {
   }
   if (!target) return { kind: 'blocked', at, dist: near };
   const fr = targetFrame(w, s, target), g = signAt(s, target, 0.42);
-  return { kind: 'target', target, at, normal: fr.normal, up: fr.up, dist: near, sign: g?.sign ?? null, which: g?.which ?? 0, through: 0 };
+  return { kind: 'target', target, at, normal: fr.normal, up: fr.up, dist: near, sign: g?.sign ?? null, which: g?.which ?? 0, through };
 }

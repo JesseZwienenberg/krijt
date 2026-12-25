@@ -1,10 +1,12 @@
 import { TICK, type Intent, type Mechanism, type SimEvent, type WorldState } from '../contracts';
 import { axisOf, overlapsOn, signOf, type Box } from './geom';
 import { bodyBox, bodyGrav, bodyMass, playerBox } from './laws';
-import { carryAt, command } from './commands';
+import { carryAt, command, tire } from './commands';
 import { slide, walk } from './horizontal';
 import { vertical } from './vertical';
-import { statics, type World } from './world';
+import { Space } from './doors';
+import { seesaw } from './seesaw';
+import type { World } from './world';
 import { PLAYER } from '../contracts';
 
 export const IDLE: Intent = { move: [0, 0], look: [0, 0], commands: [] };
@@ -18,11 +20,18 @@ export function step(w: World, s: WorldState, intent: Intent): SimEvent[] {
   if (s.frozen || s.exited) return ev;
 
   s.tick++;
-  const solid = statics(w, s);
-  walk(w, s, intent.move, solid, TICK, ev);
-  slide(w, s, solid, TICK, ev);
-  vertical(w, s, solid, TICK, ev);
-  if (p.holding) s.bodies[p.holding]!.pos = carryAt(w, s, p.holding, solid).pos;
+  if (p.holding) tire(w, s, ev);
+  const sp = new Space(w, s);
+  if (sp.gates.length) for (const id of ['player', ...w.bodyIds]) {
+    if (id !== 'player' && (s.bodies[id]!.broken || id === p.holding)) continue;
+    const box = id === 'player' ? playerBox(s) : bodyBox(w, s, id), at = id === 'player' ? p.pos : s.bodies[id]!.pos, push = sp.centre(id, box, TICK);
+    for (const axis of [0, 2] as const) if (push[axis]) at[axis] += sp.move(id, box, axis, push[axis]);
+  }
+  walk(w, s, intent.move, sp, TICK, ev);
+  slide(w, s, sp, TICK, ev);
+  vertical(w, s, sp, TICK, ev);
+  if (sp.gates.length) sp.pass(ev);
+  if (p.holding) s.bodies[p.holding]!.pos = carryAt(w, s, p.holding, sp).pos;
   mechanisms(w, s, ev);
   const me = playerBox(s);
   for (const x of w.level.exits) if (inside(me, x)) { s.exited = x.id; ev.push({ t: 'exit', id: x.id, to: x.to }); break; }
@@ -68,6 +77,7 @@ function mechanisms(w: World, s: WorldState, ev: SimEvent[]): void {
       const box: Box = m;
       st.active = (m.who !== 'body' && inside(playerBox(s), box)) || (m.who !== 'player' && w.bodyIds.some(id => !s.bodies[id]!.broken && inside(bodyBox(w, s, id), box)));
     }
+    if (m.type === 'seesaw') seesaw(w, s, m);
     if (st.active !== was) ev.push({ t: 'mech', id: m.id, active: st.active });
     if (st.active && s.solvedAt === null && w.level.solvedBy === m.id) { s.solvedAt = s.tick; ev.push({ t: 'solved' }); }
   }
