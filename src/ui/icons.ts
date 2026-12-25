@@ -9,8 +9,10 @@ export const ICON = {
   freeze: '<path d="M23 19L22 41M37 18L38 41" stroke-width="5"/>',
   go: '<path d="M23 17L43 30L22 43Z" stroke-width="3.6"/>',
   back: '<path d="M20 20L41 41M41 19L19 41"/>',
-  pick: '<path d="M17 43L43 43M30 38L30 17M21 26L30 16L39 25"/>',
-  drop: '<path d="M17 44L43 44M30 16L30 37M21 28L30 38L39 28"/>',
+  /** A hand under a box. An arrow up was read as climbing. */
+  pick: '<path d="M22 13L39 12L40 29L23 30Z"/><path d="M12 45L20 37C24 34 28 35 31 37L41 36C47 35 48 41 42 42L31 44L22 49"/>',
+  /** A box going down to the floor. */
+  drop: '<path d="M22 28L38 27L39 43L23 44Z"/><path d="M12 47L49 46M30 10L30 21M25 17L30 22L35 16"/>',
   use: '<path d="M21 31L28 39L41 21"/>',
 };
 export const SIGN_ICON: Record<SignKind, string> = {
