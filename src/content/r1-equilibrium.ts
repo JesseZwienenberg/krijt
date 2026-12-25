@@ -1,5 +1,5 @@
 import type { LevelData } from '../contracts';
-import { box, doorHole, EAST, prop, THICK as T, wall, wayOut, windows } from './build';
+import { box, doorHole, EAST, prop, SILL, THICK as T, wall, wayOut, windows } from './build';
 
 /**
  * 4. Equilibrium. Idea: balance means "no reason to change", not "at the bottom".
@@ -7,7 +7,7 @@ import { box, doorHole, EAST, prop, THICK as T, wall, wayOut, windows } from './
  * riding past at 1.2 m/s takes half a second, and the door needs longer than that.
  */
 const S = 1.5, H = 9.2, UP = 3.6, TOP = 7.1, R: [number, number] = [1.7, 3.9], RX = (R[0] + R[1]) / 2, PAN = 0.16;
-const out = wayOut(0, UP, -S, 'hall', ['rest']), win = windows(1, R[1], 4.4, [0], { w: 1.4, h: 5 });
+const out = wayOut(0, UP, -S, 'hall', ['rest'], { sill: true }), win = windows(1, R[1], 4.4, [0], { w: 1.4, h: 5 });
 const rail = { min: PAN / 2, max: TOP + PAN / 2, maxSpeed: 1.2 };
 
 export const equilibrium: LevelData = {
@@ -19,7 +19,7 @@ export const equilibrium: LevelData = {
     ...wall('z', [-S - T, -S], -S - T, S + T, 0, H),
     ...wall('z', [R[1], R[1] + T], -S - T, S + T, 0, H, win.holes), ...win.panes,
     ...wall('x', [S, S + T], -S, R[1], 0, H),
-    ...wall('x', [-S - T, -S], -S, R[1], 0, H, [doorHole(0, UP)]),
+    ...wall('x', [-S - T, -S], -S, R[1], 0, H, [{ ...doorHole(0, UP), y0: UP - SILL }]),
     box('glass', [S + 0.06, 0, -S], [S + 0.14, H, S]),
     ...out.solids,
   ],

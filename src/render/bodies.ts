@@ -121,7 +121,7 @@ export function drawBody(def: BodyDef): Drawing {
       bars(w, (t, s) => [t, 0, s * (l / 2 - 0.023)]); bars(l, (t, s) => [s * (w / 2 - 0.023), 0, t]);
       d.weight = 1.7;
       // Slates hang on the bars.
-      for (const f of faces) if (f[1] !== 'y') { const n = DIRS[f], c = n.map((k, i) => (k * def.size[i]!) / 2) as V3, a = Math.min(0.62, (f[1] === 'x' ? l : w) - 0.16), b = Math.min(0.5, h - 0.2); d.box(f[1] === 'x' ? 0.02 : a + 0.06, b + 0.06, f[1] === 'x' ? a + 0.06 : 0.02, ...c, 'wood2', WD); drawPaper(d, c.map((q, i) => q + n[i]! * 0.01) as V3, n, [0, 1, 0], a, b); }
+      for (const f of faces) if (f[1] !== 'y') { const n = DIRS[f], c = n.map((k, i) => (k * def.size[i]!) / 2) as V3, a = Math.min(1.1, (f[1] === 'x' ? l : w) - 0.16), b = Math.min(0.9, h - 0.2); d.box(f[1] === 'x' ? 0.02 : a + 0.06, b + 0.06, f[1] === 'x' ? a + 0.06 : 0.02, ...c, 'wood2', WD); drawPaper(d, c.map((q, i) => q + n[i]! * 0.01) as V3, n, [0, 1, 0], a, b); }
       break;
     }
     case 'endwall': {

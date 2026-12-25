@@ -28,20 +28,25 @@ export const THICK = 0.3;
 export const DOOR = { w: 1.2, h: 2.15 } as const;
 
 /** The hole for `wayOut` in a wall along x. */
-export const doorHole = (x: number, y = 0): Hole => ({ from: x - DOOR.w / 2, to: x + DOOR.w / 2, y0: y, y1: y + DOOR.h });
+export const doorHole = (x: number, y = 0, o: { w?: number; h?: number } = {}): Hole => ({ from: x - (o.w ?? DOOR.w) / 2, to: x + (o.w ?? DOOR.w) / 2, y0: y, y1: y + (o.h ?? DOOR.h) });
 
-/** A door in the back wall (at `z`, seen from +z) with a bit of corridor behind it, where the level ends. */
-export function wayOut(x: number, y: number, z: number, to: string, needs: string[], o: { latch?: boolean } = {}): { solids: Solid[]; door: Mechanism; exit: Exit } {
-  const w = DOOR.w / 2, a = z - THICK, e = z - 2.4;
+/**
+ * A door in the back wall (at `z`, seen from +z) with a bit of corridor behind it, where the level ends. `sill` lays a
+ * wooden sill in a wall that goes on below the door; the hole then starts SILL lower.
+ */
+export const SILL = 0.08;
+export function wayOut(x: number, y: number, z: number, to: string, needs: string[], o: { latch?: boolean; w?: number; h?: number; sill?: boolean } = {}): { solids: Solid[]; door: Mechanism; exit: Exit } {
+  const w = (o.w ?? DOOR.w) / 2, h = o.h ?? DOOR.h, top = y + h + 0.35, a = z - THICK, e = z - 2.4;
   return {
     solids: [
       box('floor', [x - w - 0.3, y - 0.3, e - 0.3], [x + w + 0.3, y, a]),
-      box('plaster', [x - w - 0.3, y, e], [x - w, y + 2.5, a]),
-      box('plaster', [x + w, y, e], [x + w + 0.3, y + 2.5, a]),
-      box('plaster', [x - w - 0.3, y, e - 0.3], [x + w + 0.3, y + 2.5, e]),
-      box('ceiling', [x - w - 0.3, y + 2.5, e - 0.3], [x + w + 0.3, y + 2.7, a]),
+      ...(o.sill ? [box('floor', [x - w, y - SILL, a], [x + w, y, z])] : []),
+      box('plaster', [x - w - 0.3, y, e], [x - w, top, a]),
+      box('plaster', [x + w, y, e], [x + w + 0.3, top, a]),
+      box('plaster', [x - w - 0.3, y, e - 0.3], [x + w + 0.3, top, e]),
+      box('ceiling', [x - w - 0.3, top, e - 0.3], [x + w + 0.3, top + 0.2, a]),
     ],
-    door: { type: 'door', id: 'door', min: [x - w, y, z - 0.25], max: [x + w, y + DOOR.h, z - 0.15], needs, swing: 'left', ...(o.latch ? { latch: true } : {}) },
+    door: { type: 'door', id: 'door', min: [x - w, y, z - 0.25], max: [x + w, y + h, z - 0.15], needs, swing: 'left', ...(o.latch ? { latch: true } : {}) },
     exit: { id: 'out', min: [x - w, y, e + 0.2], max: [x + w, y + 2.2, e + 1.1], to },
   };
 }

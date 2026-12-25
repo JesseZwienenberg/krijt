@@ -14,7 +14,7 @@ const ALWAYS = new Set<LineKey>(['cat', 'mixed', 'sameTarget', 'sameSign', 'noRo
 /** True in every room, so once per sitting is enough. */
 const ONCE = new Set<LineKey>(['carry', 'held', 'linked', 'firstDoor', 'crateThrough', 'dropped', 'roof', 'bump', 'ceiling', 'idleSign', 'bigCrate']);
 /** Too good to miss: these do not wait for the last line to fade. */
-const BIG = new Set<LineKey>(['smash', 'smashYou', 'liftOff', 'beamDone']);
+const BIG = new Set<LineKey>(['smash', 'smashYou', 'liftOff', 'beamDone', 'keyDone', 'oneTooMany']);
 const WHY: Partial<Record<Extract<SimEvent, { t: 'refused' }>['why'], LineKey>> = { 'mixed-pair': 'mixed', 'same-target': 'sameTarget', 'same-sign': 'sameSign', 'no-room': 'noRoom', 'not-yours': 'notYours', 'pair-limit': 'pairLimit', 'no-chalk': 'noChalk' };
 
 /** Which signs have been on which things. */
@@ -153,9 +153,13 @@ export class Teacher {
       }
       case 'r2-ballast': {
         const riding = Math.abs(p.pos[0]) < 0.9 && p.pos[2] < -1 && p.grounded, plat = b.platform!;
+        if (ev.some(e => e.t === 'mech' && e.id === 'key' && e.active)) yield 'keyDone';
+        // On the way up they took the − off the crate again, and now it pulls the platform down.
+        const extra = riding && s.mechs.door!.active && !!p.holding && !minus(p.holding) && plat.pos[1] > -6 && plat.vel[1] < -0.1;
+        if (extra) yield 'oneTooMany';
         if (riding && minus('platform') && minus('trunk') && plat.vel[1] > 0.5) yield 'liftOff';
         if (riding && !p.holding && minus('trunk') && Math.abs(plat.vel[1]) < 0.01 && plat.pos[1] > -0.5 && this.times('hover') === S) yield 'hover';
-        if (riding && p.holding && !minus(p.holding) && plat.vel[1] < -0.3) yield 'sink';
+        if (!extra && riding && p.holding && !minus(p.holding) && plat.vel[1] < -0.3) yield 'sink';
         break;
       }
       case 'r3-seesaw':

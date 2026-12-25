@@ -79,6 +79,16 @@ describe('Mr. Kwast', () => {
     expect(watched('r2-twins', p => { p.walk(-0.3, 1.38).face(0).wait(700); }).said).not.toContain(line);
     expect(watched('r2-twins', SOLUTIONS.find(s => s.level === 'r2-twins')!.play).said).not.toContain(line);
   });
+  it('says in Ballast that the gate is open, and why you sink when the crate loses its −', () => {
+    const { said } = watched('r2-ballast', (p, soFar) => {
+      p.walk(0, -0.75).write('equals', thing('platform', '+y', 0, 0.55)).walk(0.8, 1.2).write('equals', thing('trunk')).write('minus', thing('trunk')).until(s => s.bodies.platform!.pos[1] > -0.09);
+      p.walk(0, 1.4).walk(-1.6, 1.4).toward(-1.7, 0.4).pick('crate').walk(0, 0.2).walk(0, -1.4).face(0).until(s => s.mechs.key!.active).wait(20);
+      expect(soFar).not.toContain(LINES.oneTooMany[0]);
+      p.write('minus', thing('crate')).until(s => s.bodies.platform!.pos[1] > -3.6).erase(p.sign('minus', 1)).wait(120);
+    });
+    expect(said).toContain(LINES.keyDone[0]); expect(said).toContain(LINES.oneTooMany[0]);
+    expect(watched('r2-ballast', SOLUTIONS.find(s => s.level === 'r2-ballast')!.play).said).not.toContain(LINES.oneTooMany[0]);
+  });
   it('does not mention the table that left when you no longer need it', () => {
     const { said } = watched('r1-joint-effort', SOLUTIONS.find(s => s.level === 'r1-joint-effort')!.play);
     expect(said).not.toContain(LINES.tableGone[0]);
