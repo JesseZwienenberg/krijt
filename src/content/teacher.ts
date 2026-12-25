@@ -98,7 +98,7 @@ export class Teacher {
         break;
       case 'picked': yield 'carry'; break;
       case 'dropped': if (bodyMass(w, s, e.id) > 1) yield 'tooHeavy'; break;
-      case 'landed': if (e.who === 'player') { if (p.grav < 0) yield 'bump'; } else if (bodyGrav(s, e.who) < 0) yield 'roof'; else if (e.speed > 5 && w.level.id !== 'r2-endless-fall') yield 'dropped'; break;
+      case 'landed': if (e.who === 'player') { /* Only on arrival. */ if (p.grav < 0 && this.times('up') === 1) yield 'bump'; } else if (bodyGrav(s, e.who) < 0) yield 'roof'; else if (e.speed > 5 && w.level.id !== 'r2-endless-fall') yield 'dropped'; break;
       default: break;
     }
 
@@ -167,8 +167,13 @@ export class Teacher {
         if (s.mechs.beam!.active) yield 'beamDone';
         else if (p.holding !== 'crate' && b.crate!.pos[2] > 1.5 && b.crate!.pos[2] < 4.4 && Math.abs(b.crate!.pos[0] - 1.55) < 0.1 && this.times('tray') === 2 * S) yield 'beamBack';
         break;
-      case 'r3-uneven-door': if (p.scale > 1 && feet > 4 && p.pos[2] < -9 && Math.abs(p.pos[0] - 1.7) < 1.2) yield 'tooTall'; break;
-      case 'r3-ceiling-exam': if (p.grav < 0 && !s.mechs.button!.active && Math.hypot(p.pos[0], p.pos[2] + 5.8) < 0.7 && this.times('three') === S) yield 'threeOfFour'; break;
+      case 'r3-uneven-door': if (p.scale > 1 && feet > 4 && p.pos[2] < -9 && Math.abs(p.pos[0] - 0.1) < 1.4) yield 'tooTall';
+        // The board stays below, so its hints come along.
+        if (p.scale > 1 && feet > 4 && p.pos[2] < -4) { const n = this.times('giant'); if (n > 25 * S) yield 'shrink'; if (n > 70 * S) yield 'shrinkHow'; }
+        break;
+      case 'r3-ceiling-exam': if (p.grav < 0 && !s.mechs.button!.active && Math.hypot(p.pos[0], p.pos[2] + 5.8) < 0.7 && this.times('three') === S) yield 'threeOfFour';
+        if (p.grav < 0 && s.mechs.button!.active && p.pos[2] < -12.2 && this.times('across') === 2 * S) yield 'paperBehind';
+        break;
       case 'corridor': {
         const m = s.mechs.shy;
         if (p.pos[2] < -10 && m) { this.shy++; if (this.shy === 8 * S) yield 'shyEarly'; if (this.shy === 28 * S) yield 'shy'; }

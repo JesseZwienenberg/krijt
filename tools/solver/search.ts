@@ -48,7 +48,8 @@ export function perform(w: World, s: WorldState, m: Move, each?: (i: Intent) => 
   const does = (c: Command): number => { tick({ commands: [c] }); return n; };
   const holder = (kind: SignKind, on: string) => s.signs.find(g => g.kind === kind && (g.a.id === on || g.b?.id === on));
   switch (m.do) {
-    case 'play': for (const i of m.intents) { if (s.exited) break; tick(i); } return n;
+    // A piece of a recording may start from somewhere else than it was made, and then what it writes on can be out of sight.
+    case 'play': for (const i of m.intents) { if (s.exited) break; tick({ ...i, commands: i.commands.filter(c => (c.t !== 'write' && c.t !== 'move') || sees(w, s, c.target)) }); } return n;
     case 'wait': for (let i = 0; i < m.ticks && !s.exited; i++) tick({}); return n;
     case 'walk': case 'back': for (let i = 0; i < m.ticks && !s.exited; i++) tick({ move: [0, m.do === 'walk' ? 1 : -1], look: i ? [0, 0] : turn(m.dir) }); return n;
     case 'go': {

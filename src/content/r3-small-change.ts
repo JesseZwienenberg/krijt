@@ -36,6 +36,6 @@ export const smallChange: LevelData = {
     prop('papers', [0, 0, 0.8], 0, { n: 8, w: 2.4, d: 3, seed: 31 }),
   ],
   sun: [-0.4, -0.8, -0.44],
-  board: { at: [-1.3, 2.6, Z0 + 0.05], normal: '+z', size: [1.9, 1.3], text: ['Get a crate on the', 'button behind', 'the small hole.'], hints: ['The button behind the small hole opens the door. You and the crate are both too big for the hole.', '×2 on one side of a doorway makes things bigger one way, and smaller the other way.', 'Write = on both walls and ×2 on one. Walk into the big side with the crate. Behind the hole, put the ×2 on the crate.'] },
+  board: { at: [-1.3, 2.6, Z0 + 0.05], normal: '+z', size: [1.9, 1.5], text: ['The button behind', 'the small hole', 'needs a weight of 1.', '1/8 < 1'], hints: ['The button behind the small hole opens the door. You and the crate are both too big for the hole.', '×2 on one side of a doorway makes things bigger one way, and smaller the other way.', 'Write = on both walls and ×2 on one. Walk into the big side with the crate. Behind the hole, put the ×2 on the crate.'] },
   cat: { at: [-0.4, 0, -3.5], ry: 0.4 },
 };
