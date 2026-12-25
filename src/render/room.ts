@@ -9,12 +9,46 @@ const LOOK: Record<Exclude<SolidLook, 'none' | 'glass'>, [Paint, (typeof KIND)[k
 };
 const inBox = (p: V3, b: { min: V3; max: V3 }, e = 0): boolean => p[0] > b.min[0] - e && p[0] < b.max[0] + e && p[1] > b.min[1] - e && p[1] < b.max[1] + e && p[2] > b.min[2] - e && p[2] < b.max[2] + e;
 
+/**
+ * Space you can look into from the room but that lies outside its bounds: a hollow in the floor, the alcove behind a door.
+ * It fills the empty cells from the skin of the room outwards. A space that is open to the void only counts where an exit is.
+ */
+export function niches(level: LevelData, cell = 0.2): (p: V3) => boolean {
+  const { bounds: b, solids, exits } = level, lo = b.min.map((c, i) => Math.min(c, ...solids.map(s => s.min[i]!))) as V3, n = b.max.map((c, i) => Math.ceil((Math.max(c, ...solids.map(s => s.max[i]!)) - lo[i]!) / cell - 1e-6)) as V3;
+  const [nx, ny, nz] = n, state = new Uint8Array(nx * ny * nz), at = (x: number, y: number, z: number): number => x + nx * (y + ny * z); // 0 empty, 1 solid or room, 2 niche, 3 void
+  const fill = (box: { min: V3; max: V3 }): void => {
+    const [from, to] = [box.min, box.max].map(v => v.map((c, i) => Math.max(0, Math.min(n[i]!, Math.ceil((c - lo[i]!) / cell - 0.5 - 1e-6)))) as V3) as [V3, V3];
+    for (let z = from[2]; z < to[2]; z++) for (let y = from[1]; y < to[1]; y++) state.fill(1, at(from[0], y, z), at(from[0], y, z) + Math.max(0, to[0] - from[0]));
+  };
+  solids.forEach(fill);
+  const wall = state.slice(); fill(b);
+  const skin = (i: number): boolean => state[i] === 1 && !wall[i];
+  for (let start = 0; start < state.length; start++) {
+    if (state[start]) continue;
+    const cells = [start]; let open = false, touches = false; state[start] = 2;
+    for (const i of cells) {
+      const x = i % nx, y = Math.floor(i / nx) % ny, z = Math.floor(i / (nx * ny));
+      for (const [X, Y, Z] of [[x - 1, y, z], [x + 1, y, z], [x, y - 1, z], [x, y + 1, z], [x, y, z - 1], [x, y, z + 1]] as const) {
+        if (X < 0 || Y < 0 || Z < 0 || X >= nx || Y >= ny || Z >= nz) { open = true; continue; }
+        const j = at(X, Y, Z); if (skin(j)) touches = true; else if (!state[j]) { state[j] = 2; cells.push(j); }
+      }
+    }
+    if (open || !touches) for (const i of cells) state[i] = 3;
+  }
+  return p => {
+    if (exits.some(e => inBox(p, e, 0.1))) return true;
+    const c = p.map((v, i) => Math.floor((v - lo[i]!) / cell)) as V3;
+    for (let z = c[2] - 1; z <= c[2] + 1; z++) for (let y = c[1] - 1; y <= c[1] + 1; y++) for (let x = c[0] - 1; x <= c[0] + 1; x++) if (x >= 0 && y >= 0 && z >= 0 && x < nx && y < ny && z < nz && state[at(x, y, z)] === 2) return true;
+    return false;
+  };
+}
+
 /** Walls and floors from the solids: only faces you can see, and only the edges of the joined shape. */
 export function drawSolids(d: Drawing, level: LevelData): void {
   const solids = level.solids.filter(s => s.look !== 'none' && s.look !== 'glass'), inside = (p: V3): boolean => solids.some(s => inBox(p, s));
-  const near = (p: V3): boolean => inBox(p, level.bounds, 0.001);
+  const niche = niches(level), near = (p: V3): boolean => inBox(p, level.bounds, 0.001) || niche(p);
   for (const s of solids) {
-    const [paint, kind] = LOOK[s.look as keyof typeof LOOK];
+    const [paint, look] = LOOK[s.look as keyof typeof LOOK];
     for (const axis of [0, 1, 2] as const) for (const sg of [-1, 1] as const) {
       const a = ((axis + 1) % 3) as 0 | 1 | 2, b = ((axis + 2) % 3) as 0 | 1 | 2, x = sg > 0 ? s.max[axis] : s.min[axis];
       let seen = false;
@@ -25,6 +59,8 @@ export function drawSolids(d: Drawing, level: LevelData): void {
       if (!seen) continue;
       const q = (u: 0 | 1, v: 0 | 1): V3 => { const p: V3 = [0, 0, 0]; p[axis] = x; p[a] = u ? s.max[a] : s.min[a]; p[b] = v ? s.max[b] : s.min[b]; return p; };
       const n: V3 = [0, 0, 0]; n[axis] = sg;
+      // Parquet only lies flat; the side of a floor is a board.
+      const kind = look === KIND.floor && axis !== 1 ? KIND.wood : look;
       d.quad((sg > 0 ? [q(0, 0), q(1, 0), q(1, 1), q(0, 1)] : [q(0, 0), q(0, 1), q(1, 1), q(1, 0)]).flat(), n, paint, kind);
     }
   }

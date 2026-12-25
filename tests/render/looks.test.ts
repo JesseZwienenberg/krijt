@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import type { BodyLook } from '../../src/contracts';
-import { LEVELS } from '../../src/content';
+import { LEVELS, PLACES } from '../../src/content';
 import { drawBody } from '../../src/render/bodies';
 import { Drawing } from '../../src/render/draw';
 import { drawProp, knownProp, PROP_NAMES } from '../../src/render/props';
-import { drawGlass, drawSolids, drawSurfaces } from '../../src/render/room';
+import { drawGlass, drawSolids, drawSurfaces, niches } from '../../src/render/room';
 import { ROOMS } from '../../tools/gallery/rooms';
 
 /** Triangles on screen: every pen line is two ribbons of 4 and 3 pieces. */
@@ -19,11 +19,21 @@ it.each(Object.keys(LOOKS) as BodyLook[])('%s stays inside its box and is cheap'
 });
 it.each(PROP_NAMES)('prop %s can be drawn and is cheap', p => { const d = new Drawing(); drawProp(d, { p, at: [1, 0, 2], ry: 0.4 }); expect(d.triangles + d.lines).toBeGreaterThan(0); expect(cost(d)).toBeLessThan(32000); });
 
-describe.each([...LEVELS, ...ROOMS])('$id', l => {
+describe.each([...LEVELS, ...PLACES, ...ROOMS])('$id', l => {
   it('uses only props that exist', () => expect(l.dressing.filter(p => !knownProp(p.p)).map(p => p.p)).toEqual([]));
   it('stays under 200,000 triangles', () => {
     const d = new Drawing(); drawSolids(d, l); drawSurfaces(d, l); let n = cost(drawGlass(d, l)); for (const p of l.dressing) drawProp(d, p); n += cost(d);
     for (const b of l.bodies) n += cost(drawBody(b));
     expect(n).toBeLessThan(170_000); // The rest is for moving parts and pictures.
   });
+});
+
+it('a classdoor to a real room is only a frame', () => {
+  const shut = new Drawing(), open = new Drawing(); drawProp(shut, { p: 'classdoor', at: [0, 0, 0] }); drawProp(open, { p: 'classdoor', at: [0, 0, 0], o: { open: true } });
+  expect(open.triangles).toBeGreaterThan(0); expect(open.triangles).toBeLessThan(shut.triangles / 2);
+});
+it('draws the hollow and the alcoves outside the bounds, but not the void around a room', () => {
+  const [hall, corridor] = ['hall', 'corridor'].map(id => PLACES.find(l => l.id === id)!), a = niches(hall!), b = niches(corridor!);
+  expect(a([-3.1, -0.3, -2])).toBe(true); expect(a([-7, 1, -2.4])).toBe(true); expect(b([2.6, 1, -2.6])).toBe(true);
+  expect(a([0, 7, -13])).toBe(false); expect(a([-7.9, 7, 3])).toBe(false);
 });

@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { NOTES } from '../content/story';
 import { seeded } from './noise';
 
 /** Pictures drawn once on a canvas: boards, maps, the clock, the cat. */
@@ -145,14 +146,54 @@ export function glyphPicture(t: string): HTMLCanvasElement {
   return c;
 }
 
-/** Small drawings in the margins of the world, in thin pencil. An unknown name gives a cup that is still warm. */
-const NOTES: Record<string, (s: (...p: number[]) => void, arc: (x: number, y: number, r: number, a?: number, b?: number) => void) => void> = {
-  cup(s, arc) { s(80, 110, 88, 200, 168, 200, 176, 110); s(72, 110, 184, 108); arc(184, 148, 24, -1.4, 1.5); s(108, 92, 100, 74, 112, 58, 104, 38); s(144, 92, 136, 74, 148, 58, 140, 38); },
+type Pen = (...p: number[]) => void;
+type Arc = (x: number, y: number, r: number, a?: number, b?: number, squash?: number) => void;
+/** A cat that sits, seen from behind. */
+const sitting = (s: Pen, arc: Arc, x: number, y: number, k: number): void => { arc(x, y, 11 * k, 2.6, 6.9, 1.7); arc(x, y - 25 * k, 7 * k); s(x - 7 * k, y - 28 * k, x - 6 * k, y - 39 * k, x - k, y - 32 * k); s(x + k, y - 32 * k, x + 6 * k, y - 39 * k, x + 7 * k, y - 28 * k); s(x + 10 * k, y + 13 * k, x + 24 * k, y + 14 * k, x + 28 * k, y + 5 * k); };
+/** Six drawings in the margins of the world, in thin pencil: 256 wide, 180 high. What they say is in the story. */
+const DRAWINGS: Record<keyof typeof NOTES, (s: Pen, arc: Arc) => void> = {
+  bell(s, arc) {
+    s(74, 14, 74, 52); arc(74, 60, 7); s(44, 122, 52, 112, 56, 84, 66, 70, 82, 70, 92, 84, 96, 112, 104, 122, 44, 122); arc(74, 128, 7, 0, 3.14); s(74, 122, 74, 129);
+    s(176, 34, 176, 164); s(150, 170, 176, 154, 202, 170); s(160, 170, 176, 160); arc(176, 30, 5);
+    for (const q of [-1, 1]) { s(176, 62, 176 + q * 20, 56, 176 + q * 26, 42); s(176, 80, 176 + q * 15, 76, 176 + q * 19, 66); }
+  },
+  tea(s, arc) {
+    s(26, 104, 32, 150, 78, 150, 84, 104, 26, 104); arc(88, 124, 12, -1.4, 1.5); s(16, 156, 94, 156); s(44, 92, 38, 78, 48, 64, 42, 50); s(66, 92, 60, 78, 70, 64, 64, 50);
+    s(122, 20, 232, 28, 222, 170, 112, 162, 122, 20);
+    for (let i = 0; i < 6; i++) { const y = 44 + i * 19, x = 134 - i * 1.4, w = [74, 66, 78, 76, 50, 62][i]!; s(x, y, x + w * 0.3, y - 3, x + w * 0.6, y + 4, x + w, y + 5); if (i !== 5) s(x - 4, y + 5, x + w + 5, y - 1); }
+    arc(196, 126, 8, 0, 6.3, 0.8); for (const [x, y] of [[182, 116], [191, 108], [202, 109], [210, 118]] as const) arc(x, y, 3.4);
+  },
+  shelf(s) {
+    s(20, 14, 236, 12); s(20, 172, 236, 172); s(92, 14, 92, 112, 188, 112, 188, 14); for (const y of [46, 79]) s(92, y, 188, y);
+    // The books stand on their heads, on the undersides of the boards.
+    for (const [y, a] of [[14, [100, 109, 121, 129, 158, 168]], [46, [104, 116, 125, 150, 161, 172]], [79, [99, 108, 137, 146, 158]]] as const) a.forEach((x, i) => s(x, y, x, y + 22 + (i % 3) * 3, x + 7, y + 22 + (i % 3) * 3, x + 7, y));
+    s(34, 172, 80, 44); s(56, 172, 98, 52); for (let i = 1; i < 7; i++) s(34 + i * 6.4, 172 - i * 17.8, 55 + i * 6.1, 172 - i * 17.4);
+  },
+  door(s, arc) {
+    // Four times the same door, each one seen through the one before it.
+    for (let i = 0; i < 4; i++) { const k = 0.52 ** i, x = 128, y = 174 - 8 * (1 - k), w = 56 * k, h = 160 * k; s(x - w, y, x - w, y - h, x + w, y - h, x + w, y); if (i < 3) { s(x - w * 0.42, y - h * 0.81, x + w * 0.42, y - h * 0.82); s(x - w * 0.42, y - h * 0.7, x + w * 0.42, y - h * 0.69); } }
+    s(184, 14, 226, 30, 226, 182, 184, 174); arc(216, 108, 4); s(22, 174, 72, 174);
+  },
+  round(s, arc) {
+    s(16, 172, 240, 172); for (const x of [18, 184]) s(x, 172, x, 44, x + 52, 44, x + 52, 172);
+    s(70, 44, 92, 56, 92, 184, 70, 172); s(184, 44, 164, 56, 164, 184, 184, 172);
+    // The same man twice: he leaves on the left, and his back half still has to come in on the right.
+    arc(118, 76, 10); s(118, 87, 116, 128, 104, 172); s(116, 128, 132, 150, 138, 171); s(117, 98, 132, 112, 138, 126); s(130, 126, 148, 126, 148, 142, 130, 142, 130, 126); s(117, 98, 104, 116);
+    s(202, 87, 200, 128, 194, 171); s(200, 128, 214, 150, 218, 171); arc(202, 76, 10); s(201, 98, 214, 112); s(206, 118, 226, 118, 226, 134, 206, 134, 206, 118);
+  },
+  key(s, arc) {
+    arc(128, 66, 54, 2.2, 7.22); s(96, 109, 78, 176, 178, 176, 160, 109);
+    s(84, 154, 172, 152); for (let i = 0; i < 9; i++) s(86 + i * 10, 166, 88 + i * 10, 153 - (i % 3) * 4, 92 + i * 10, 165);
+    arc(118, 88, 7); s(118, 95, 118, 126, 110, 153); s(118, 126, 126, 152); s(108, 118, 118, 102, 134, 90); sitting(s, arc, 146, 142, 0.7); arc(150, 38, 9); s(94, 58, 104, 52, 114, 58);
+  },
 };
 export function notePicture(note: string): HTMLCanvasElement {
-  const [c, g] = canvas(256, 256), r = seeded(note.length * 7 + note.charCodeAt(0)); g.fillStyle = '#fbf4e2'; g.fillRect(0, 0, 256, 256);
-  g.strokeStyle = '#4a4550'; g.lineCap = g.lineJoin = 'round';
-  const s = (...p: number[]): void => { for (let k = 0; k < 2; k++) { g.lineWidth = k ? 2 : 4.5; g.beginPath(); for (let i = 0; i < p.length; i += 2) g.lineTo(p[i]! + r(-2, 2), p[i + 1]! + r(-2, 2)); g.stroke(); } };
-  const arc = (x: number, y: number, q: number, a = 0, b = 6.3): void => { const p: number[] = []; for (let i = 0; i <= 18; i++) { const t = a + ((b - a) * i) / 18; p.push(x + Math.cos(t) * q, y + Math.sin(t) * q); } s(...p); };
-  (NOTES[note] ?? NOTES.cup!)(s, arc); return c;
+  const [c, g] = canvas(512, 512), r = seeded(note.length * 7 + note.charCodeAt(0)), key = (note in NOTES ? note : 'tea') as keyof typeof NOTES;
+  g.fillStyle = '#fbf4e2'; g.fillRect(0, 0, 512, 512); g.strokeStyle = g.fillStyle = '#4a4550'; g.lineCap = g.lineJoin = 'round';
+  const s: Pen = (...p) => { for (let k = 0; k < 2; k++) { g.lineWidth = k ? 2 : 4.5; g.beginPath(); for (let i = 0; i < p.length; i += 2) g.lineTo(p[i]! * 2 + r(-2, 2), p[i + 1]! * 2 + r(-2, 2)); g.stroke(); } };
+  const arc: Arc = (x, y, q, a = 0, b = 6.3, squash = 1) => { const p: number[] = []; for (let i = 0; i <= 18; i++) { const t = a + ((b - a) * i) / 18; p.push(x + Math.cos(t) * q, y + Math.sin(t) * q * squash); } s(...p); };
+  DRAWINGS[key](s, arc);
+  g.font = FONT(42); g.textAlign = 'center'; g.textBaseline = 'middle';
+  const rows = ['']; for (const w of NOTES[key].text.split(' ')) { const t = `${rows[rows.length - 1]} ${w}`.trim(); if (g.measureText(t).width > 470) rows.push(w); else rows[rows.length - 1] = t; }
+  rows.forEach((t, i) => g.fillText(t, 256, 438 + (i - (rows.length - 1) / 2) * 40)); return c;
 }
