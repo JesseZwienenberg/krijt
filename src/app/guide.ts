@@ -63,8 +63,13 @@ export class Guide {
     }
 
     // Every other room: first where to go, then only what is new.
+    const door = l.mechanisms.some(m => m.type === 'door' && s.mechs[m.id]!.active), back = l.surfaces.find(f => l.id === 'r3-uneven-door' && f.id === 'big');
+    if (back && door && p.scale > 1 && p.grounded) {
+      const there = mine.some(q => q.kind === 'equals' && [q.a, q.b].some(t => t?.on === 'surface' && t.id === 'big'));
+      return there || !this.spend('big', dt, 25) ? null : { id: 'big', text: GUIDE.big, at: back.at, low: true };
+    }
     if (s.solvedAt !== null) return l.room && out && (l.room === 1 || (this.won += dt) < 9) ? { id: 'out', text: GUIDE.out, at: out, low: true } : null;
-    if (l.room && out && l.mechanisms.some(m => m.type === 'door' && s.mechs[m.id]!.active) && (this.won += dt) < 7) return { id: 'opened', text: GUIDE.opened, at: out, low: true };
+    if (l.room && out && door && (this.won += dt) < 7) return { id: 'opened', text: GUIDE.opened, at: out, low: true };
     if (mine.some(q => q.kind === 'equals' && !q.b) && !this.knows('half')) { if (this.spend('half', dt, 9)) return { id: 'half', text: GUIDE.half }; }
     const goal = GOALS[l.id], g = `goal ${l.id}`;
     if (mine.length) this.learn(g);

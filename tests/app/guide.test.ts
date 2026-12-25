@@ -33,6 +33,9 @@ describe('the guide', () => {
       expect(g.see()?.text).toBe(GOALS[l.id]); g.run(900); expect(known).toContain(`goal ${l.id}`);
     }
   });
+  it('tells a giant at the last door where the paper is', () => {
+    const g = play('r3-uneven-door', ['walk', 'look']); Object.assign(g.time.state.player, { scale: 2, pos: [1.7, 6, -8] }); expect(g.run(90)).toBe('big');
+  });
   it('points at the blackboard after a while, and is silent once it was asked', () => {
     const g = play('r1-umbrella', ['walk', 'look', 'write', 'goal r1-umbrella'], ['r1-wardrobe']); expect(g.see()).toBeNull();
     expect(g.run(90 * 60)).toBe('stuck'); g.guide.asked(); expect(g.run(10 * 60)).toBeUndefined();
