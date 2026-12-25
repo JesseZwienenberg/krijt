@@ -3,9 +3,9 @@ import { GOALS, GUIDE } from '../content/guide';
 import { chalkUsed, targetFrame, type World } from '../sim';
 
 /** One thing to do now. `at` is a place in the room, `el` a button. `tap` shows a finger there, otherwise it is only pointed out. */
-export interface Tip { id: string; text: string; at?: V3; el?: string; tap?: boolean; hand?: 'walk' | 'look' | 'stroke' }
+export interface Tip { id: string; text: string; at?: V3; el?: string; tap?: boolean; hand?: 'walk' | 'look' | 'stroke'; low?: boolean }
 /** What the guide looks at in every frame. */
-export interface Now { world: World; state: WorldState; dt: number; page: boolean; busy: boolean; context: 'pick' | 'drop' | 'use' | null; solved(id: string): boolean }
+export interface Now { world: World; state: WorldState; dt: number; page: boolean; busy: boolean; context: { do: 'pick' | 'drop' | 'use'; id: string } | null; solved(id: string): boolean }
 
 /**
  * Takes a new player by the hand: says what to do now, until they have done it. What was learned stays learned,
@@ -13,7 +13,7 @@ export interface Now { world: World; state: WorldState; dt: number; page: boolea
  */
 export class Guide {
   private level = ''; private walked = 0; private turned = 0; private last: { pos: V3; yaw: number; pitch: number } | null = null;
-  private shown = 0; private goal = 0; private stuck = 0; private tries = 0; private hinted = false; private wrote = 0;
+  private shown = 0; private goal = 0; private stuck = 0; private tries = 0; private hinted = false; private wrote = 0; private calm = 0; private empty = 0;
   /** Taps on things that take no chalk. */
   pokes = 0;
   constructor(readonly learned: string[], private readonly save: () => void) {}
@@ -28,7 +28,7 @@ export class Guide {
 
   see(n: Now): Tip | null {
     const { world: w, state: s, dt } = n, p = s.player, l = w.level;
-    if (this.level !== l.id) { this.level = l.id; this.shown = this.goal = this.stuck = this.wrote = this.tries = 0; this.hinted = false; }
+    if (this.level !== l.id) { this.level = l.id; this.shown = this.goal = this.stuck = this.wrote = this.tries = this.calm = this.empty = 0; this.hinted = false; }
     if (n.busy) return null;
     if (this.last) {
       const d = Math.hypot(p.pos[0] - this.last.pos[0], p.pos[2] - this.last.pos[2]); if (d < 1) this.walked += d;
@@ -36,9 +36,11 @@ export class Guide {
     }
     this.last = { pos: [...p.pos], yaw: p.yaw, pitch: p.pitch };
     if (n.solved('r1-wardrobe')) for (const k of ['walk', 'look', 'write']) this.learn(k);
-    if (this.walked > 1.5) this.learn('walk'); if (this.turned > 0.7) this.learn('look');
+    if (this.walked > 2.2) this.learn('walk'); if (this.turned > 0.4) this.learn('look');
     if (p.holding) this.learn('pick');
 
+    // While something rises or falls, the plan is still at work: nobody is stuck then.
+    const moving = !s.frozen && [p, ...Object.values(s.bodies)].some(b => Math.abs(b.vel[1]) > 0.05); this.calm = moving ? 0 : this.calm + dt; if (moving) { this.wrote = 0; this.stuck = Math.min(this.stuck, 55); }
     const mine = s.signs.filter(g => g.by === 'player');
     if (n.page) return this.knows('write') ? null : this.tries > 1 ? { id: 'button', text: GUIDE.button, el: '#sign-minus', tap: true } : { id: 'stroke', text: GUIDE.stroke, hand: 'stroke' };
     if (l.id === 'r1-wardrobe' && s.solvedAt === null) { const t = this.wardrobe(n, mine); if (t) return t; }
@@ -55,14 +57,18 @@ export class Guide {
     }
 
     // Every other room: first where to go, then only what is new.
-    if (s.solvedAt !== null) return null;
+    if (s.solvedAt !== null) return l.room === 1 && out ? { id: 'out', text: GUIDE.out, at: out, low: true } : null;
     if (mine.some(q => q.kind === 'equals' && !q.b) && !this.knows('half')) { if (this.spend('half', dt, 9)) return { id: 'half', text: GUIDE.half }; }
     const goal = GOALS[l.id], g = `goal ${l.id}`;
-    if (goal && !this.knows(g)) { this.goal += dt; if (this.goal > 3 + goal.length * 0.07) this.learn(g); return { id: g, text: goal, ...(l.id === 'finale' ? { at: [0, 2.7, -10] as V3 } : out ? { at: out } : {}) }; }
-    if (s.frozen && mine.length && !this.knows('edit') && this.spend('edit', dt, 8)) { const q = mine[mine.length - 1]!; return { id: 'edit', text: GUIDE.edit, at: targetFrame(w, s, q.a).at }; }
-    if (n.context === 'pick' && !this.knows('pick')) return { id: 'pick', text: GUIDE.pick, el: '#context', tap: true };
+    if (mine.length) this.learn(g);
+    if (goal && !this.knows(g)) { this.goal += dt; if (this.goal > 3 + goal.length * 0.07) this.learn(g); return { id: g, text: goal, low: true, ...(l.id === 'finale' ? { at: [0, 2.7, -10] as V3 } : out ? { at: out } : {}) }; }
+    if (s.frozen && mine.length && !this.knows('edit') && this.spend('edit', dt, 8)) { return { id: 'edit', text: GUIDE.edit, el: '#freeze' }; }
+    if (l.id === 'r1-joint-effort' && mine.length === 1 && !s.frozen && this.calm > 2.5 && !this.knows('weak') && this.spend('weak', dt, 8)) return { id: 'weak', text: GUIDE.weak, at: targetFrame(w, s, mine[0]!.a).at };
+    if (n.context?.do === 'pick' && !this.knows('pick')) return { id: 'pick', text: GUIDE.pick, el: '#context', at: s.bodies[n.context.id]!.pos };
     if (p.holding && !this.knows('drop') && this.spend('drop', dt, 6)) return { id: 'drop', text: GUIDE.drop, el: '#context' };
     if (!s.frozen && l.chalk > 0 && chalkUsed(s) >= l.chalk) { this.wrote += dt; if (this.wrote > 14 && !this.knows('rewind') && this.spend('rewind', dt, 9)) return { id: 'rewind', text: GUIDE.rewind, el: '#rewind' }; }
+    // Nothing written for a while: say again where to go.
+    this.empty = mine.length || s.frozen ? 0 : this.empty + dt; if (goal && this.empty > 35) { if (this.empty > 45) this.empty = -30; return { id: `${g} again`, text: goal, low: true, ...(out ? { at: out } : {}) }; }
     if (l.room && !this.hinted && this.time(dt) > 75) { if (this.stuck > 88) this.stuck = -60; return { id: 'stuck', text: GUIDE.stuck, at: l.board.at, tap: true }; }
     return null;
   }

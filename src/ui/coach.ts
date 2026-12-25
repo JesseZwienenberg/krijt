@@ -6,7 +6,7 @@ const RING = '<svg viewBox="0 0 96 96" aria-hidden="true"><g class="ring"><path 
 const ARROW = '<svg viewBox="0 0 96 96" aria-hidden="true"><g class="point"><path class="halo" d="M48 -22L47 34M30 17L47 37L66 16"/><path stroke-width="5" d="M48 -22L47 34M30 17L47 37L66 16"/></g></svg>';
 
 /** `mark`: a ring with a finger, or an arrow that points at it. `turn` is the direction of the arrow in degrees, 0 is down. */
-export interface Coaching { id: string; text: string; hand?: 'walk' | 'look' | 'stroke'; mark?: { x: number; y: number; kind: 'tap' | 'ring' | 'arrow'; turn: number } }
+export interface Coaching { id: string; text: string; low?: boolean; hand?: 'walk' | 'look' | 'stroke'; mark?: { x: number; y: number; kind: 'tap' | 'ring' | 'arrow'; turn: number } }
 
 /** Draws what the guide says. It never catches a touch. */
 export class Coach {
@@ -16,7 +16,7 @@ export class Coach {
     this.el.append(this.hands, this.mark, this.card); root.append(this.el);
   }
   show(c: Coaching | null, slip = false): void {
-    this.el.classList.toggle('hidden', !c); this.el.classList.toggle('slip', slip); if (!c) { this.seen.id = ''; return; }
+    this.el.classList.toggle('hidden', !c); this.el.classList.toggle('slip', slip); this.el.classList.toggle('low', !!c?.low); if (!c) { this.seen.id = ''; return; }
     if (c.id !== this.seen.id) {
       this.seen.id = c.id; this.card.textContent = c.text; this.card.classList.remove('new'); void this.card.offsetWidth; this.card.classList.add('new');
       this.hands.innerHTML = c.hand ? (c.hand === 'stroke' ? '<svg class="trail" viewBox="0 0 154 12"><path d="M4 7L150 5"/></svg>' : '') + FINGER.replace('class="hand"', `class="hand ${c.hand}"`) : '';
