@@ -6,11 +6,11 @@ import { box, doorHole, EAST, prop, stairs, THICK as T, wall, wayOut, WEST, wind
  * The gap is 4.1 m. You alone get 2.9 m across, a crate that you let go of in the air 3.8 m, and with − on it 4.7 m. The stairs in the trench lead back out of the pit.
  */
 const W = 3.2, H = 4.2, Z0 = -9, Z1 = 5.4, FAR = -2.9, PIT = -4.6, GAP = -4.1;
-const out = wayOut(0, FAR, Z0, 'r1-equilibrium', ['over']), win = windows(-1, -W, 1.9, [1.2, 3.8], { radiator: true }), low = windows(1, W, 0.4, [-5, -7.4]);
+const out = wayOut(0, FAR, Z0, 'r1-equilibrium', ['over']), win = windows(-1, -W, 1.9, [1.2, 3.8], { radiator: true }), low = windows(1, W, 0.4, [-6.2, -8]);
 
 export const umbrella: LevelData = {
   id: 'r1-umbrella', room: 1, title: 'The Umbrella', chalk: 1, record: 1, signs: ['minus'],
-  spawn: { at: [0.2, 0, 1.5], yaw: 0.12, pitch: -0.42 },
+  spawn: { at: [0.2, 0, 1.5], yaw: 0.05, pitch: -0.38 },
   bounds: { min: [-W, PIT, Z0], max: [W, H, Z1] },
   solids: [
     box('floor', [-W - T, PIT, 0], [2, 0, Z1 + T]), box('floor', [2, PIT, 4.6], [W + T, 0, Z1 + T]),
@@ -38,7 +38,7 @@ export const umbrella: LevelData = {
     prop('papers', [0, FAR, -5.4], 0, { n: 10, w: 2.2, d: 3, seed: 6 }), prop('papers', [-0.4, PIT, -1.5], 0, { n: 7, w: 2, d: 1, seed: 2 }), prop('plant', [-2.7, 0, 4.8], 0),
   ],
   sun: [0.66, -0.64, -0.38],
-  board: { at: [W - 0.05, 1.15, -3], normal: '-x', size: [1.5, 1.2], text: ['Get across.', 'Too far to fall?', 'Fall slower.'], hints: ['The way out is across the gap. If you just walk off the edge, you fall too fast to reach it.', 'Whatever you hold falls with you. A crate that falls up would slow you down.', 'Pick up the crate, write − on it, and walk off the edge while you hold it.'] },
+  board: { at: [W - 0.05, 0.75, -3.7], normal: '-x', size: [1.9, 1.5], text: ['Get across.', 'Too far to fall?', 'Fall slower.'], hints: ['The way out is across the gap. If you just walk off the edge, you fall too fast to reach it.', 'Whatever you hold falls with you. A crate that falls up would slow you down.', 'Pick up the crate, write − on it, and walk off the edge while you hold it.'] },
   cat: { at: [-0.6, H, -4.2], ry: 0.2, ceiling: true },
   notes: [{ note: 'tea', at: [-W + 0.01, PIT + 0.6, -1.2], normal: '+x', size: [0.34, 0.34] }],
 };
