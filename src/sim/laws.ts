@@ -50,6 +50,6 @@ export function mouthOn(s: WorldState, surface: Surface, t: Target, sign: number
 export function fitMouth(f: Surface, size: [number, number], u: number, v: number): [number, number] {
   const mu = Math.max(0, (f.size[0] - size[0]) / 2), mv = Math.max(0, (f.size[1] - size[1]) / 2);
   let y = Math.max(-mv, Math.min(mv, v));
-  if (f.normal[1] !== 'y') { if (y + mv < 0.8) y = -mv; else if (mv - y < 0.5) y = mv; }
+  if (f.normal[1] !== 'y') { if (y + mv < 0.8) y = -mv; else if (mv - y < 0.8) y = mv; }
   return [Math.max(-mu, Math.min(mu, u)), y];
 }

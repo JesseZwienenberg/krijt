@@ -73,6 +73,12 @@ describe('Mr. Kwast', () => {
     for (const v of [13, 15, 17]) { expect(shoot(v)).toContain(LINES.bent[0]); expect(shoot(v)).not.toContain(LINES.dropped[0]); }
     expect(shoot(19)).not.toContain(LINES.bent[0]);
   });
+  it('explains why a linked crate cannot be lifted, and only to someone who stands there', () => {
+    const near = watched('r2-twins', p => { p.walk(-0.3, 1.38).write('equals', thing('mine'), thing('twin', '-x')).face(0).wait(700); }).said, line = LINES.pairHeavy[0];
+    expect(near).toContain(line);
+    expect(watched('r2-twins', p => { p.walk(-0.3, 1.38).face(0).wait(700); }).said).not.toContain(line);
+    expect(watched('r2-twins', SOLUTIONS.find(s => s.level === 'r2-twins')!.play).said).not.toContain(line);
+  });
   it('does not mention the table that left when you no longer need it', () => {
     const { said } = watched('r1-joint-effort', SOLUTIONS.find(s => s.level === 'r1-joint-effort')!.play);
     expect(said).not.toContain(LINES.tableGone[0]);
