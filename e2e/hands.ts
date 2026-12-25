@@ -42,6 +42,12 @@ export class Hands {
   private async to(id: number, x: number, y: number): Promise<void> { this.thumbs.set(id, [x, y]); await this.touch('touchMove'); this.moved = true; }
   private async up(id: number): Promise<void> { this.thumbs.delete(id); await this.touch('touchEnd'); }
 
+  /** A place for the right thumb where it does not lie on a sign, because that would drag the sign. */
+  private async bare(s: WorldState): Promise<[number, number]> {
+    const spots: [number, number][] = [[620, 206], [560, 206], [680, 206], [620, 166], [620, 246], [560, 246], [680, 166]];
+    const rays = await this.page.evaluate(q => q.map(([x, y]) => window.krijt!.view.ray(x, y)), spots);
+    return spots.find((_, i) => { const p = pick(this.world, s, rays[i]!.o, rays[i]!.d); return p?.kind !== 'target' || p.sign === null; }) ?? spots[0]!;
+  }
   /** Turns with the right thumb until the view points there. */
   async aim(yaw: number, pitch = 0): Promise<WorldState> {
     let s = await this.tick(1); const k = 2.6 * (await this.page.evaluate(() => window.krijt!.save.settings.sensitivity)) / 915, lim = (n: number, m: number): number => Math.max(-m, Math.min(m, n));
@@ -49,7 +55,7 @@ export class Hands {
       const p = s.player, a = Math.atan2(Math.sin(yaw - p.yaw), Math.cos(yaw - p.yaw)), b = lim(pitch, 1.49) - p.pitch;
       if (Math.abs(a) < 0.006 && Math.abs(b) < 0.006) return s;
       // First well away and back, or a small correction would be a tap.
-      const x = 620, y = 206, w = lim((-a * p.grav) / k, 210), h = lim(-b / k, 170); await this.down(2, x, y); await this.to(2, x + Math.sign(w || 1) * 30, y); await this.to(2, x + w, y + h); s = await this.tick(12); await this.up(2);
+      const [x, y] = await this.bare(s), w = lim((-a * p.grav) / k, 210), h = lim(-b / k, 170); await this.down(2, x, y); await this.to(2, x + Math.sign(w || 1) * 30, y); await this.to(2, x + w, y + h); s = await this.tick(12); await this.up(2);
     }
     throw new Error(`cannot look at ${yaw}, ${pitch}`);
   }

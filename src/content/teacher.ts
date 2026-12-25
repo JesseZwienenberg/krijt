@@ -183,6 +183,8 @@ export class Teacher {
       case 'finale':
         if (this.times('hall') === 4 * S) yield 'finale';
         if (ev.some(e => e.t === 'landed' && e.who !== 'player') && Object.values(b).some(q => q.pos[1] < 0.1)) yield 'hollow';
+        // On the ceiling there is still something to do about a gap. After the fall there is not.
+        if (p.grav < 0 && p.grounded && b.bookcase!.pos[2] < -4.8 && b.bookcase!.pos[2] > -9.2 && Math.hypot(...b.bookcase!.vel) < 0.05) { if (this.times('gap') === 6 * S) yield 'stairsShort'; }
         break;
       default: break;
     }

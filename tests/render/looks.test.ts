@@ -34,6 +34,6 @@ it('a classdoor to a real room is only a frame', () => {
 });
 it('draws the hollow and the alcoves outside the bounds, but not the void around a room', () => {
   const [hall, corridor] = ['hall', 'corridor'].map(id => PLACES.find(l => l.id === id)!), a = niches(hall!), b = niches(corridor!);
-  expect(a([-3.1, -0.3, -2])).toBe(true); expect(a([-7, 1, -2.4])).toBe(true); expect(b([2.6, 1, -2.6])).toBe(true);
+  expect(a([0, -0.3, -2])).toBe(true); expect(a([-7, 1, -2.4])).toBe(true); expect(b([2.6, 1, -2.6])).toBe(true);
   expect(a([0, 7, -13])).toBe(false); expect(a([-7.9, 7, 3])).toBe(false);
 });

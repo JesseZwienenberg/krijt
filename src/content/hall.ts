@@ -5,11 +5,11 @@ import { box, EAST, prop, THICK as T, wall, WEST } from './build';
  * The Front Hall. The same room all through the game, and the finale once the three rooms are done.
  *
  * Mr. Kwast's = joins the front door to the wall across from it, so whoever looks out looks in. Three pieces of furniture
- * hang above a hollow in the floor. Dropped there, they cannot leave it (it is 0.4 deep), so they have to be pushed
- * along the ceiling: against the beam at x = 0.7, then towards the door. They come down as steps of 0.4, 0.8 and 1.2 m
- * before a door at 1.6 m.
+ * hang in line with the door, above a hollow in the floor. Dropped there, they cannot leave it (it is 0.4 deep), so they
+ * have to be pushed along the ceiling first: one straight push each, with the beam at x = 0.7 as a guide. They come down
+ * as steps of 0.4, 0.8 and 1.2 m before a door at 1.6 m.
  */
-const W = 6, H = 8, Z0 = -10, Z1 = 6, DOOR = 1.6, D = 0.8, FX = -3.1, BEAM = 0.72;
+const W = 6, H = 8, Z0 = -10, Z1 = 6, DOOR = 1.6, D = 0.8, FX = 0, BEAM = 0.72;
 /** How far you can look into the way to the corridor. It has to read as a way, so it has boards, lamps and a door at its end. */
 const PASS = 7;
 const pieces = [['bookcase', 1.2, 2, -4.4], ['cabinet', 0.8, 1.6, -2.4], ['bench', 0.4, 1.2, -0.4]] as const;
@@ -27,7 +27,7 @@ const dressing: PropDef[] = [
 
 const hallWith = (last: boolean): LevelData => ({
   id: last ? 'finale' : 'hall', room: 0, title: 'The Front Hall', chalk: last ? 2 : 0, record: last ? 2 : 0, signs: last ? ['minus', 'equals', 'double'] : [],
-  spawn: { at: [1.6, 0, 4.2], yaw: 0.18, pitch: 0.14 },
+  spawn: { at: [1.6, 0, 4.2], yaw: 0.18, pitch: last ? 0.3 : 0.14 },
   bounds: { min: [-W, 0, Z0], max: [W, H, Z1] },
   solids: [
     box('floor', [-W - T, -0.8, Z0 - T], [HOLLOW.x0, 0, Z1 + T]), box('floor', [HOLLOW.x1, -0.8, Z0 - T], [W + T, 0, Z1 + T]),

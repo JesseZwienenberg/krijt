@@ -93,3 +93,4 @@ One line per choice that the brief left open.
 - A sign that fills the screen cannot be dragged: a finger looks around there, and a tap still wipes.
 - A room turns to colour only when nothing is left to write. A zone may say `fits: 1`, and then a larger player does not count. In The Uneven Door the door opens for a giant, and the room is done once you are small again on the ledge. The Ceiling Exam is done down on the floor in front of the door, not at the button.
 - A drop that you cannot see over has a low wooden kerb along its edge. Blind players walked into the pits of The Seesaw and The Ceiling Exam.
+- The furniture in the finale hangs in line with the front door, above a hollow in the floor. Each piece needs one straight push. Before, a player spent about 100 pictures on lining it up, and that was handwork without a thought in it.
