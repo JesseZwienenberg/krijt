@@ -19,7 +19,7 @@ export const GUIDE = {
   pick: 'You can carry this. Press the button with the hand.',
   drop: 'Press again to put it down.',
   noPlace: 'There is no room to put it down here. Turn around.',
-  edit: 'Time stands still until you press play or walk. Changed your mind? Tap your sign to wipe it off.',
+  edit: 'Time stands still until you press play or walk. Changed your mind? Tap your sign to wipe it off, or drag it.',
   weak: 'It pulls up, but alone it is not strong enough.',
   opened: 'The door is open. Now get there.',
   over: 'The = held up every sign, so your chalk is gone too. No stairs to the door yet? Hold this button to turn back time.',
@@ -32,6 +32,8 @@ export const GUIDE = {
   out: 'Well done. The door is open: walk out.',
   rewind: 'Want to try something else? Hold this button to turn back time.',
   half: 'Now write the other = on a second paper or thing.',
+  wood: 'Chalk only holds on the white paper of this thing. To pick something up, walk closer.',
+  dormant: 'The × 2 counts as soon as this paper gets an = too: then its doorway is twice as big.',
   paper: 'Chalk only holds on blank white paper, not here.',
   stuck: 'Stuck? Tap the blackboard for a hint. Tap again for more.',
 } as const;

@@ -13,7 +13,7 @@ import { View, type Eye } from '../render/view';
 import { Coach, type Coaching } from '../ui/coach';
 import { GUIDE } from '../content/guide';
 import { Guide, type Now, type Tip } from './guide';
-import { bodyMass, bodyScale, chalkUsed, clone, compile, contextAction, doorways, gate, lawless, pageSize, pick, predict, start, targetFrame, Timeline, whyNot, type World } from '../sim';
+import { bodyBox, bodyMass, bodyScale, chalkUsed, clone, compile, contextAction, doorways, gate, lawless, pageSize, pick, predict, start, targetFrame, Timeline, whyNot, type World } from '../sim';
 import { Ears } from '../audio/ears';
 import { Sound } from '../audio/sound';
 import { ending } from '../ui/ending';
@@ -197,10 +197,14 @@ export class Game {
     if (p.kind !== 'target') {
       // Chalk does not hold here: it crumbles and falls. Far away the grains are larger, so that you still see it.
       const far = Math.max(1, Math.hypot(...p.at.map((c, i) => c - this.eye.pos[i]!)) / 2.5); this.view.chalkDust.emit(p.at, 0.06 * far, 0.35 * far, 0.016 * far, 22, 1);
-      this.sound.pick(false); { const line = this.teacher.tapped(this.world, p.at); if (line || !this.world.level.chalk || this.tip || this.guide.pokes++ > 2) this.show(line); else { this.quiet = 4; this.hud.say(GUIDE.paper, 4); } } return;
+      this.sound.pick(false); { const line = this.teacher.tapped(this.world, p.at); if (line || !this.world.level.chalk || this.tip || this.guide.pokes++ > 2) this.show(line); else {
+        const thing = this.world.bodyIds.find(id => this.world.body[id]!.writable && !this.state.bodies[id]!.broken && ((b): boolean => p.at.every((c, i) => c > b.min[i]! - 0.02 && c < b.max[i]! + 0.02))(bodyBox(this.world, this.state, id)));
+        this.quiet = 4; this.hud.say(thing ? GUIDE.wood : GUIDE.paper, 4);
+      } } return;
     }
     if (p.sign !== null) {
-      if (!this.frozen) { this.freeze(true); if (!this.guide.knows('wipe 2')) { this.guide.learn(this.guide.knows('wipe') ? 'wipe 2' : 'wipe'); this.quiet = 4; this.hud.say(GUIDE.wipe, 4); } return; }
+      // Your own sign goes at once: turning back time brings it back. What Mr. Kwast wrote asks for a second tap.
+      if (!this.frozen && this.state.signs.find(g => g.id === p.sign)?.by !== 'player') { this.freeze(true); this.quiet = 4; this.hud.say(GUIDE.wipe, 4); return; }
       this.queue.push({ t: 'erase', sign: p.sign }); return;
     }
     const pending = this.state.signs.some(g => g.kind === 'equals' && !g.b);

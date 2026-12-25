@@ -82,3 +82,12 @@ test('a clock counts back while you rewind, also when you only stood still', asy
   const c = (await clock.boundingBox())!; expect(c.y + c.height).toBeLessThan(b.y);
   await touch('pointerup'); await expect(clock).toBeHidden(); expect(p.errors).toEqual([]);
 });
+
+test('one tap wipes your own sign, also while time runs', async ({ page }) => {
+  const p = await Player.open(page, '&level=r2-endless-fall'); await p.start(); await page.waitForTimeout(2000);
+  await p.tap(495, 345); await expect(page.locator('#pageui')).toBeVisible(); await page.waitForTimeout(1200);
+  await p.stroke([370, 200], [560, 196]); await p.stroke([372, 250], [562, 246]); await expect.poll(() => p.signs()).toBe(1);
+  await page.locator('#freeze.go').tap(); await expect.poll(() => page.evaluate(() => window.krijt!.state.frozen)).toBe(false); await page.waitForTimeout(800);
+  await p.tap(495, 345); await expect.poll(() => p.signs()).toBe(0);
+  expect(await page.evaluate(() => window.krijt!.state.frozen)).toBe(false); expect(p.errors).toEqual([]);
+});
