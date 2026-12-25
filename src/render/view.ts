@@ -22,6 +22,12 @@ interface SignView { a: InkMesh | null; b: InkMesh | null; sign: SignState; gone
 
 const mix = (a: number, b: number, t: number): number => a + (b - a) * t;
 
+/** A doorway in a wall: how wide, high and deep, and the middle of its threshold with +z into the room. */
+function facing(m: { min: V3; max: V3 }, l: LevelData): { w: number; h: number; deep: number; at: THREE.Matrix4 } {
+  const s = m.max.map((c, i) => c - m.min[i]!) as V3, at = m.max.map((c, i) => (c + m.min[i]!) / 2) as V3, mid = l.bounds.min.map((c, i) => (c + l.bounds.max[i]!) / 2) as V3, along = s[0] > s[2];
+  return { w: along ? s[0] : s[2], h: s[1], deep: along ? s[2] : s[0], at: T(at[0], m.min[1], at[2], 0, along ? (mid[2] >= at[2] ? 0 : Math.PI) : mid[0] >= at[0] ? PI2 : -PI2) };
+}
+
 /** Draws the world. Reads the simulation state, never changes it. */
 export class View {
   readonly renderer: THREE.WebGLRenderer;
@@ -146,9 +152,10 @@ void main(){
   /** Every way out has a wide frame with pencil marks of how tall people were. */
   private exitFrames(d: Drawing): void {
     for (const m of this.level.mechanisms) if (m.type === 'door') {
-      const w = m.max[0] - m.min[0], h = m.max[1] - m.min[1], along = w > m.max[2] - m.min[2], x = (m.min[0] + m.max[0]) / 2, z = (m.min[2] + m.max[2]) / 2;
-      d.at(T(x, m.min[1], z, 0, along ? 0 : PI2), k => {
-        const W = along ? w : m.max[2] - m.min[2];
+      const { w: W, h, at } = facing(m, this.level);
+      // A class door brings its own frame.
+      if (this.level.dressing.some(p => p.p === 'classdoor' && Math.hypot(p.at[0] - at.elements[12]!, p.at[2] - at.elements[14]!) < 0.6)) continue;
+      d.at(at, k => {
         for (const s of [-1, 1]) k.box(0.1, h + 0.05, 0.46, s * (W / 2 - 0.02), h / 2, 0.02, 'cream', KIND.wood);
         k.box(W + 0.16, 0.1, 0.46, 0, h + 0.03, 0.02, 'cream', KIND.wood);
       });
@@ -183,10 +190,10 @@ void main(){
       if (ink) { const t = texture(ink.draw(o)), k = new THREE.Mesh(new THREE.PlaneGeometry(...ink.size(o)), stainMaterial(t, ink.strength)); k.applyMatrix4(m.multiply(T(0, p.p === 'kwast' ? ink.size(o)[1] / 2 : 0, 0.004))); k.layers.set(1); k.name = 'stain'; k.renderOrder = 1; this.trash.push(t); this.add(k); }
       if (p.p === 'classdoor' && typeof o.glyph === 'string') this.picture(glyphPicture(o.glyph), 0.52, 0.39, m.multiply(T(0, 2.6, 0.03)));
     }
-    for (const m of l.mechanisms) if (m.type === 'door') {
-      const x = (m.min[0] + m.max[0]) / 2, top = m.max[1];
-      this.picture(platePicture('way out', 'down'), 1.25, 0.39, T(x, top + 0.72, m.max[2] + 0.17));
-      this.picture(heightsPicture(), 0.36, 1.44, T(m.max[0] - 0.075, m.min[1] + 1.05, m.max[2] + 0.02, 0, -PI2).multiply(T(0, 0, 0.004)));
+    if (l.room) for (const m of l.mechanisms) if (m.type === 'door') {
+      const { w, h, deep, at } = facing(m, l);
+      this.picture(platePicture('way out', 'down'), 1.25, 0.39, at.clone().multiply(T(0, h + 0.72, deep / 2 + 0.17)));
+      this.picture(heightsPicture(), 0.36, 1.44, at.clone().multiply(T(w / 2 - 0.079, 1.05, deep / 2 + 0.02, 0, -PI2)));
     }
     if (l.cat) {
       const s = l.cat.ceiling ? -1 : 1, open = texture(catPicture()), shut = texture(catPicture(true));

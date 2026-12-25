@@ -11,6 +11,8 @@ import { SOLUTIONS } from './solutions';
 const REST = 9, S = 60;
 /** Answers to something the player just tried. These come every time, one line after the other, and do not wait. */
 const ALWAYS = new Set<LineKey>(['cat', 'mixed', 'sameTarget', 'sameSign', 'noRoom', 'notYours', 'pairLimit', 'noPaper']);
+/** Too good to miss: these do not wait for the last line to fade. */
+const BIG = new Set<LineKey>(['smash', 'smashYou', 'liftOff', 'beamDone']);
 const WHY: Partial<Record<Extract<SimEvent, { t: 'refused' }>['why'], LineKey>> = { 'mixed-pair': 'mixed', 'same-target': 'sameTarget', 'same-sign': 'sameSign', 'no-room': 'noRoom', 'not-yours': 'notYours', 'pair-limit': 'pairLimit', 'no-chalk': 'noChalk' };
 
 /** Which signs have been on which things. */
@@ -27,7 +29,7 @@ export class Teacher {
   /** One line, or null when it was said before or something was said just now. */
   say(k: LineKey): string | null {
     const n = this.told.get(k) ?? 0, always = ALWAYS.has(k);
-    if (!always && (n > 0 || this.ticks < this.next)) return null;
+    if (!always && (n > 0 || (this.ticks < this.next && !BIG.has(k)))) return null;
     this.told.set(k, n + 1); this.next = this.ticks + REST * S;
     return LINES[k][n % LINES[k].length]!;
   }
@@ -136,6 +138,7 @@ export class Teacher {
       }
       case 'r2-ballast': {
         const riding = Math.abs(p.pos[0]) < 0.9 && p.pos[2] < -1 && p.grounded, plat = b.platform!;
+        if (riding && minus('platform') && minus('trunk') && plat.vel[1] > 0.5) yield 'liftOff';
         if (riding && !p.holding && minus('trunk') && Math.abs(plat.vel[1]) < 0.01 && plat.pos[1] > -0.5 && this.times('hover') === S) yield 'hover';
         if (riding && p.holding && !minus(p.holding) && plat.vel[1] < -0.3) yield 'sink';
         break;

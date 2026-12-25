@@ -21,7 +21,10 @@ export const HALL: Record<string, Draw> = {
   classdoor(d, o) {
     const w = 1.1, h = 2.2;
     for (const s of [-1, 1]) d.box(0.12, h + 0.06, 0.16, s * (w / 2 + 0.06), h / 2 + 0.03, 0.05, 'cream', WD);
-    d.box(w + 0.36, 0.14, 0.2, 0, h + 0.1, 0.06, 'cream', WD).box(w, h, 0.05, 0, h / 2, 0.02, 'green', WD);
+    d.box(w + 0.36, 0.14, 0.2, 0, h + 0.1, 0.06, 'cream', WD);
+    // There is a way through the wall here, and the door in it is a mechanism.
+    if (o.open) return;
+    d.box(w, h, 0.05, 0, h / 2, 0.02, 'green', WD);
     d.box(w - 0.34, 0.6, 0.02, 0, 0.5, 0.05, 'leaf', WD).box(w - 0.34, 0.85, 0.02, 0, 1.45, 0.05, o.light ? 'lamp' : 'slate', o.light ? LI : PL).box(0.03, 0.85, 0.03, 0, 1.45, 0.06, 'cream', WD).box(w - 0.34, 0.03, 0.03, 0, 1.45, 0.06, 'cream', WD);
     d.geo(new THREE.SphereGeometry(0.04, 10, 8), T(w / 2 - 0.12, 1.0, 0.09), 'brass', PL, 0).box(0.05, 0.14, 0.012, w / 2 - 0.12, 0.96, 0.05, 'brass');
     // Light under the door, and the strip of it on the floor.
