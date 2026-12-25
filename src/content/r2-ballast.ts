@@ -37,12 +37,15 @@ export const ballast: LevelData = {
     { type: 'zone', id: 'through', min: [-GATE.w / 2, MID - 0.5, BACK - 1.6], max: [GATE.w / 2, MID + GATE.h, BACK - 0.35], who: 'player' }],
   exits: [out.exit], solvedBy: 'through',
   dressing: [
-    ...win.props, prop('marks', [-S - 0.02, MID - 2.2, -2], EAST, { h: 2.2 }), prop('marks', [S + 0.02, MID - 2.2, -2], WEST, { h: 2.2 }), prop('labbench', [1.9, 0, Z1 - 0.05], Math.PI, { w: 2.1 }), prop('flasks', [1.6, 0.9, 3.3], Math.PI),
+    ...win.props, prop('marks', [-S - 0.02, MID - 2.2, -2], EAST, { h: 2.2 }), prop('marks', [S + 0.02, MID - 2.2, -2], WEST, { h: 2.2 }), // The ropes lead the eye down to the platform, and the map and the clock tell you which way you face down there.
+    prop('ropes', [-S + 0.12, H, BACK + 0.14], 0, { drop: H - DOWN - 0.2, n: 1 }), prop('ropes', [S - 0.12, H, BACK + 0.14], 0, { drop: H - DOWN - 0.2, n: 1 }),
+    prop('map', [0, MID - 1.6, E], Math.PI), prop('clock', [0, -0.9, E], Math.PI),
+    prop('labbench', [1.9, 0, Z1 - 0.05], Math.PI, { w: 2.1 }), prop('flasks', [1.6, 0.9, 3.3], Math.PI),
     prop('pulleys', [-2.1, 5.4, E], 0), prop('clock', [-2.1, 3.6, E], 0), prop('scales', [W - 0.5, 0, 0.6], -1.2),
     prop('lamp', [0, H, 1.8], 0, { drop: 3 }), prop('papers', [0, 0, 1.6], 0, { n: 8, w: 1.8, d: 2, seed: 14 }), prop('ladder', [-W, 0, 1.4], EAST, { h: 3.4 }),
   ],
   sun: [0.66, -0.66, -0.34],
-  board: { at: [-2.1, 1.75, E + 0.05], normal: '+z', size: [1.5, 1.2], text: ['1. Down: press', 'the button.', '2. Halfway up:', 'the door.'], hints: ['The door is halfway down the shaft. The button that opens it is at the very bottom, and needs a lot of weight.', 'Deep in the shaft lies a wooden platform. Let the caged trunk lift it: = on both, − on the trunk. With you on it, it hovers. A crate in your arms makes it sink.', 'At the bottom, write − on the crate you hold. You rise. Let go of it at the door: with only you on it, the platform hangs still.'] },
+  board: { at: [-2.1, 1.75, E + 0.05], normal: '+z', size: [1.6, 1.3], text: ['A platform waits', 'down the shaft.', '1. Down: button.', '2. Halfway up: door.'], hints: ['The door is halfway down the shaft. The button that opens it is at the very bottom, and needs a lot of weight.', 'Deep in the shaft lies a wooden platform. Let the caged trunk lift it: = on both, − on the trunk. With you on it, it hovers. A crate in your arms makes it sink.', 'At the bottom, write − on the crate you hold. You rise. Let go of it at the door: with only you on it, the platform hangs still.'] },
   cat: { at: [-2.7, 0, -0.5], ry: 0.4 },
   notes: [{ note: 'door', at: [-1.5, 0.5, Z1 - 0.01], normal: '-z', size: [0.34, 0.34] }],
 };
