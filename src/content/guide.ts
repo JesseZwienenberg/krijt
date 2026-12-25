@@ -3,7 +3,7 @@ export const GUIDE = {
   walk: 'Slide your left thumb and keep holding to walk.',
   look: 'Slide your right thumb to look around.',
   hall: 'You are locked in, and the stairs to the front door are gone. Take the open doorway.',
-  corridor: 'Start in the first classroom: the door with the − on it.',
+  corridor: 'Start in the first classroom. Its door is open: follow the arrow.',
   next: 'The next classroom is the open door.',
   last: 'The last classroom is at the end. It is shy: turn round and walk backwards.',
   wardrobe: 'The way out is behind this wardrobe. You have one piece of red chalk: tap the paper on its doors.',
