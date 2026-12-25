@@ -69,6 +69,7 @@ One line per choice that the brief left open.
 - Ink: the world outside is only paint, without pen lines, and it runs over the edge of the page. Inside is the drawing, outside is not.
 - Ink: Lemma walks backwards in the last corridor and keeps her distance. In the finale she waits on top of the stairs under the door, and runs ahead when it opens.
 - Ink: at the end of an open passage hangs a picture of the place it leads to, darker in the distance, because a bare end looked like a niche.
+- Ink: a button on a floor is low, with a slope around it, because things slide onto it. On a ceiling it sticks out, so that you see it.
 - The start of the game explains itself in plain words, against sections 6 and 11 of the brief: Jesse played it, did not know what to do, and asked for more help at the start. `src/app/guide.ts` leads through the hall, the corridor and The Wardrobe step by step, says once per room where the way out is and what is new, and points at the blackboard after 75 seconds. It can be switched off in the settings.
 - Chalk used is the most that was in use in this attempt, so a sign that was wiped off still counts, and what was rewound does not.
 - Hand: Mr. Kwast's lines appear at the top and not at the bottom, because the lower half belongs to what you carry and to your thumbs. They leave as soon as they can be read.

@@ -17,12 +17,16 @@ const value = (f: MechFrame, id: string): number => mix(f.a.mechs[id]!.value, f.
 
 function button(q: Of<'button'>, m: THREE.Material): MechView {
   const n = DIRS[q.normal], up: V3 = q.normal[1] === 'y' ? [0, 0, -1] : [0, 1, 0], [w, h] = q.size, group = new THREE.Group(), base = new Drawing(), pad = new Drawing();
-  base.weight = 1.5; base.box(w + 0.16, h + 0.16, 0.03, 0, 0, 0.012, 'dark', WD);
-  pad.weight = 1.7; pad.box(w, h, 0.16, 0, 0, 0.1, 'brass').box(w * 0.6, h * 0.6, 0.03, 0, 0, 0.19, 'lamp');
+  // On a floor things slide onto it, so there it is low and has a slope around it. Anywhere else it sticks out, to be seen.
+  const flat = q.normal === '+y', top = flat ? 0.075 : 0.205, thick = flat ? 0.05 : 0.16, sink = flat ? 0.022 : 0.185;
+  base.weight = 1.5;
+  if (flat) { const g = new THREE.CylinderGeometry(Math.SQRT1_2, Math.SQRT1_2 * 1.28, 1, 4).toNonIndexed(); g.rotateY(PI / 4); g.rotateX(PI / 2); g.computeVertexNormals(); base.geo(g, new THREE.Matrix4().makeScale(w + 0.05, h + 0.05, 0.045).setPosition(0, 0, 0.0225), 'dark', WD); }
+  else base.box(w + 0.16, h + 0.16, 0.03, 0, 0, 0.012, 'dark', WD);
+  pad.weight = 1.7; pad.box(w, h, thick, 0, 0, top - 0.025 - thick / 2, 'brass').box(w * 0.6, h * 0.6, 0.03, 0, 0, top - 0.015, 'lamp');
   // The weight it asks for is drawn on it, one small square per crate.
-  const k = Math.round(q.mass); if (k > 1 && k <= 9) for (let i = 0; i < k; i++) { const c = Math.ceil(Math.sqrt(k)), s = Math.min(w, h) * 0.13, x = ((i % c) - (c - 1) / 2) * s * 1.7, y = (Math.floor(i / c) - (Math.ceil(k / c) - 1) / 2) * s * 1.7; pad.line(x - s / 2, y - s / 2, 0.207, x + s / 2, y - s / 2, 0.207, x + s / 2, y + s / 2, 0.207, x - s / 2, y + s / 2, 0.207, x - s / 2, y - s / 2, 0.207); }
+  const k = Math.round(q.mass); if (k > 1 && k <= 9) for (let i = 0; i < k; i++) { const c = Math.ceil(Math.sqrt(k)), s = Math.min(w, h) * 0.13, x = ((i % c) - (c - 1) / 2) * s * 1.7, y = (Math.floor(i / c) - (Math.ceil(k / c) - 1) / 2) * s * 1.7; pad.line(x - s / 2, y - s / 2, top + 0.002, x + s / 2, y - s / 2, top + 0.002, x + s / 2, y + s / 2, top + 0.002, x - s / 2, y + s / 2, top + 0.002, x - s / 2, y - s / 2, top + 0.002); }
   const p = pad.mesh(m); group.add(base.mesh(m), p); group.applyMatrix4(faceMatrix(q.at, n, up));
-  return { group, update(f) { const z = -0.185 * value(f, q.id), moved = Math.abs(p.position.z - z) > 1e-4; p.position.z = z; return moved; } };
+  return { group, update(f) { const z = -sink * value(f, q.id), moved = Math.abs(p.position.z - z) > 1e-4; p.position.z = z; return moved; } };
 }
 
 function door(q: Of<'door'>, m: THREE.Material): MechView {
