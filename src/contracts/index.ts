@@ -52,7 +52,9 @@ export interface Solid { id?: string; min: V3; max: V3; look: SolidLook }
 /** A clean paper rectangle on static geometry that takes chalk. `up` is the direction of +v. */
 export interface Surface { id: string; at: V3; normal: Dir; up: Dir; size: [number, number] }
 
-export type BodyLook = 'crate' | 'wardrobe' | 'table' | 'trunk' | 'bench' | 'cabinet' | 'bookcase' | 'pan' | 'platform' | 'stack' | 'cage';
+export type BodyLook = 'crate' | 'wardrobe' | 'table' | 'trunk' | 'bench' | 'cabinet' | 'bookcase' | 'pan' | 'platform' | 'stack' | 'cage'
+  /** The end of the corridor with the last door in it. It moves. */
+  | 'endwall';
 export interface BodyDef {
   id: string;
   look: BodyLook;
@@ -87,9 +89,25 @@ export type Mechanism =
    */
   | { type: 'seesaw'; id: string; pivot: V3; axis: 'x' | 'z'; notches: number[]; preload: { mass: number; at: number }; tilt: number; width: number; side: number }
   /** Active while the player, or a body, is inside. */
-  | { type: 'zone'; id: string; min: V3; max: V3; who: 'player' | 'body' | 'any' };
+  | { type: 'zone'; id: string; min: V3; max: V3; who: 'player' | 'body' | 'any' }
+  /** Active from the start when this level was solved before. Set by `start`, never changes while playing. */
+  | { type: 'done'; id: string; level: string }
+  /**
+   * The shy end of the corridor. `body` (kinematic, only this moves it) and `exit` keep their offset to each other.
+   * A step of the player along `toward` moves it `grow` times as far away while they look at it (within 60° of `toward`),
+   * and `shrink` times as far back towards its start while they do not. It never goes further than `far` metres
+   * from its start: there, player and body both jump back by a whole number of `period`, which the
+   * repeating walls between start and far make invisible.
+   */
+  | { type: 'shy'; id: string; body: string; exit: string; toward: Dir; far: number; period: number; grow: number; shrink: number }
+  /**
+   * The assumption of the proof: an = by Mr. Kwast, as an index in `kwastSigns`. When it is erased this becomes active
+   * for good and every law ends: all signs go, his and the player's, every scale and gravity is 1 again, and no more chalk is left.
+   */
+  | { type: 'proof'; id: string; sign: number };
 
-export interface Exit { id: string; min: V3; max: V3; to: string }
+/** `needs`: mechanisms that must be active before it lets anyone out. */
+export interface Exit { id: string; min: V3; max: V3; to: string; needs?: string[] }
 
 export interface PropDef { p: string; at: V3; ry?: number; rx?: number; s?: number; o?: Record<string, unknown> }
 
@@ -109,7 +127,8 @@ export interface LevelData {
   surfaces: Surface[];
   bodies: BodyDef[];
   mechanisms: Mechanism[];
-  kwastSigns?: { kind: SignKind; a: Target; b?: Target }[];
+  /** `fixed`: cannot be erased yet, because the proof is not finished. Refused as 'not-yours'. */
+  kwastSigns?: { kind: SignKind; a: Target; b?: Target; fixed?: boolean }[];
   exits: Exit[];
   /** The room counts as solved, and the paint starts, when this mechanism becomes active. */
   solvedBy: string;
@@ -118,6 +137,10 @@ export interface LevelData {
   sun: V3;
   board: { at: V3; normal: Dir; size: [number, number]; text: string[]; hints: [string, string, string] };
   cat?: { at: V3; ry: number; ceiling?: boolean };
+  /** The large board with the proof. The app writes the lines of the finished rooms on it. */
+  proof?: { at: V3; normal: Dir; size: [number, number] };
+  /** A small hidden drawing, found by tapping it. `note` is a key of NOTES in src/content/story. */
+  notes?: { note: string; at: V3; normal: Dir; size: [number, number] }[];
 }
 
 // ---------------------------------------------------------------- state
@@ -195,6 +218,8 @@ export type SimEvent =
   | { t: 'dropped'; id: string }
   /** who is 'player' or a body id. The renderer rolls the view from the old frame to the new one. */
   | { t: 'passed'; who: string; sign: number; from: 0 | 1; scale: number; flipped: boolean }
+  /** The player and the end of the corridor went back by whole bays. Nobody may see this. */
+  | { t: 'jumped'; by: V3; body: string }
   | { t: 'flipped'; grav: 1 | -1 }
   | { t: 'mech'; id: string; active: boolean }
   | { t: 'broke'; id: string; speed: number }
@@ -207,4 +232,5 @@ export type Pick =
   /** Something that takes chalk. `sign` is set when the tap is on a sign already there. */
   | { kind: 'target'; target: Target; at: V3; normal: V3; up: V3; dist: number; sign: number | null; which: 0 | 1; through: number }
   | { kind: 'board' | 'cat' | 'blocked'; at: V3; dist: number }
+  | { kind: 'note'; note: string; at: V3; dist: number }
   | null;

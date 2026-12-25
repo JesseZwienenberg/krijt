@@ -6,11 +6,17 @@ import { chalkMaterial } from './materials';
 export type InkPoint = [number, number, number];
 export interface Handwriting { id: number; strokes: InkPoint[][] }
 
-/** A ribbon per stroke, a little ragged, with one draw order over all strokes. */
-export function handwritingGeometry(strokes: InkPoint[][], width = 0.05): THREE.BufferGeometry {
+/** A ribbon per stroke, a little ragged, with one draw order over all strokes. `patch` puts a rubbed piece of ink under all of it. */
+export function handwritingGeometry(strokes: InkPoint[][], width = 0.05, patch = false): THREE.BufferGeometry {
   const pos: number[] = [], k: number[] = [], ends: number[] = [], ix: number[] = [];
   const lens = strokes.map(s => s.reduce((n, p, i) => n + (i ? Math.hypot(p[0] - s[i - 1]![0], p[1] - s[i - 1]![1]) : 0), 0) + 0.03), total = lens.reduce((a, b) => a + b, 0) || 1;
+  const pad = 0.016;
   let done = 0, v = 0;
+  if (patch) {
+    const all = strokes.flat(), [x0, x1, y0, y1] = [Math.min(...all.map(p => p[0])), Math.max(...all.map(p => p[0])), Math.min(...all.map(p => p[1])), Math.max(...all.map(p => p[1]))], w = (x1 - x0) / 2 + 0.16, h = Math.max(0.26, (y1 - y0) / 2 + 0.16);
+    for (const [x, y] of [[-1, -1], [1, -1], [1, 1], [-1, 1]] as const) { pos.push((x0 + x1) / 2 + x * w, (y0 + y1) / 2 + y * h, 0); k.push(x * w, y * h, -1, 0); ends.push(w, h); }
+    ix.push(0, 1, 2, 0, 2, 3); v = 4;
+  }
   strokes.forEach((s, si) => {
     const pts = s.length === 1 ? [s[0]!, [s[0]![0] + 0.004, s[0]![1], s[0]![2]] as InkPoint] : s;
     let run = 0;
@@ -18,8 +24,8 @@ export function handwritingGeometry(strokes: InkPoint[][], width = 0.05): THREE.
       const p = pts[i]!, a = pts[Math.max(0, i - 1)]!, b = pts[Math.min(pts.length - 1, i + 1)]!;
       let dx = b[0] - a[0], dy = b[1] - a[1]; const l = Math.hypot(dx, dy) || 1; dx /= l; dy /= l;
       if (i) run += Math.hypot(p[0] - a[0], p[1] - a[1]);
-      const end = i === 0 ? -1 : i === pts.length - 1 ? 1 : 0, w = (width / 2) * (0.78 + 0.4 * p[2]) * 1.35, x = p[0] + end * dx * 0.016, y = p[1] + end * dy * 0.016;
-      for (const sg of [-1, 1]) { pos.push(x - dy * w * sg, y + dx * w * sg, 0); k.push(run + si * 3.1, sg * 1.35, Math.min(1, (done + run) / total), p[2]); const pad = 0.016; ends.push(run + pad, Math.max(0, lens[si]! - 0.03 - run) + pad); }
+      const end = i === 0 ? -1 : i === pts.length - 1 ? 1 : 0, w = (width / 2) * (0.78 + 0.4 * p[2]) * 1.35, x = p[0] + end * dx * pad, y = p[1] + end * dy * pad;
+      for (const sg of [-1, 1]) { pos.push(x - dy * w * sg, y + dx * w * sg, 0); k.push(run + si * 3.1, sg * 1.35, Math.min(1, (done + run) / total), p[2]); ends.push(run + pad, Math.max(0, lens[si]! - 0.03 - run) + pad); }
       if (i) ix.push(v - 2, v - 1, v, v - 1, v + 1, v);
       v += 2;
     }
@@ -55,19 +61,27 @@ export function neat(kind: 'minus' | 'equals' | 'double', half: 0 | 1 = 0): InkP
 
 /** One written sign half in the world. */
 export class InkMesh {
-  readonly mesh: THREE.Mesh; private mat: THREE.ShaderMaterial;
-  constructor(strokes: InkPoint[][], white = false, width = 0.05) {
+  readonly mesh: THREE.Mesh; private double: THREE.Mesh | null = null; private mat: THREE.ShaderMaterial;
+  constructor(strokes: InkPoint[][], private readonly white = false, private readonly width = white ? 0.065 : 0.05) {
     this.mat = chalkMaterial(white);
-    this.mesh = new THREE.Mesh(handwritingGeometry(strokes, width), this.mat);
-    this.mesh.renderOrder = 4; this.mesh.frustumCulled = false; this.mesh.matrixAutoUpdate = false;
+    this.mesh = new THREE.Mesh(handwritingGeometry(strokes, width, white), this.mat);
+    this.mesh.renderOrder = 4; this.mesh.frustumCulled = false; this.mesh.matrixAutoUpdate = false; this.mesh.layers.set(1);
   }
   set draw(v: number) { this.mat.uniforms.uDraw!.value = v; }
+  /** Hanging in an open doorway: it fades when you walk through it. */
+  set hang(on: boolean) { this.mat.uniforms.uHang!.value = on ? 1 : 0; }
   set fade(v: number) { this.mat.uniforms.uFade!.value = v; }
-  redraw(strokes: InkPoint[][]): void { this.mesh.geometry.dispose(); this.mesh.geometry = handwritingGeometry(strokes); }
+  redraw(strokes: InkPoint[][]): void { this.mesh.geometry.dispose(); this.mesh.geometry = handwritingGeometry(strokes, this.width, this.white); }
   place(at: V3, right: V3, up: V3, normal: V3, scale: number): void {
     const e = 0.004;
     this.mesh.matrix.set(right[0] * scale, up[0] * scale, normal[0], at[0] + normal[0] * e, right[1] * scale, up[1] * scale, normal[1], at[1] + normal[1] * e, right[2] * scale, up[2] * scale, normal[2], at[2] + normal[2] * e, 0, 0, 0, 1);
     this.mesh.matrixWorldNeedsUpdate = true;
   }
-  dispose(): void { this.mesh.removeFromParent(); this.mesh.geometry.dispose(); this.mat.dispose(); }
+  /** The same writing on the part of a thing that already came out of a doorway. */
+  twin(m: THREE.Matrix4 | null): void {
+    if (!m) { if (this.double) this.double.visible = false; return; }
+    if (!this.double) { this.double = new THREE.Mesh(this.mesh.geometry, this.mat); this.double.renderOrder = 4; this.double.frustumCulled = false; this.double.matrixAutoUpdate = false; this.double.layers.set(1); this.mesh.parent?.add(this.double); }
+    this.double.visible = true; this.double.matrix.multiplyMatrices(m, this.mesh.matrix); this.double.matrixWorldNeedsUpdate = true;
+  }
+  dispose(): void { this.double?.removeFromParent(); this.mesh.removeFromParent(); this.mesh.geometry.dispose(); this.mat.dispose(); }
 }

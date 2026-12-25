@@ -5,7 +5,7 @@ import { seeded, type Rnd } from './noise';
 
 export const T = (x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0, s = 1): THREE.Matrix4 =>
   new THREE.Matrix4().compose(new THREE.Vector3(x, y, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(rx, ry, rz)), new THREE.Vector3(s, s, s));
-export const KIND = { picture: 0, floor: 1, wood: 2, tiled: 3, plain: 4, chalk: 5, plaster: 6, light: 7 } as const;
+export const KIND = { picture: 0, floor: 1, wood: 2, tiled: 3, plain: 4, chalk: 5, plaster: 6, light: 7, tiles: 8 } as const;
 type Kind = (typeof KIND)[keyof typeof KIND];
 
 const STRIP = (() => {
@@ -59,7 +59,21 @@ export class Drawing {
     return this;
   }
 
-  mesh(mat: THREE.Material): THREE.Group {
+  /** Everything from another drawing, moved. */
+  take(o: Drawing, m: THREE.Matrix4): this {
+    const M = this.m.clone().multiply(m), R = new THREE.Matrix3().getNormalMatrix(M), v = new THREE.Vector3();
+    for (let i = 0; i < o.p.length; i += 3) { v.fromArray(o.p, i).applyMatrix4(M); this.p.push(v.x, v.y, v.z); v.fromArray(o.n, i).applyMatrix3(R).normalize(); this.n.push(v.x, v.y, v.z); }
+    this.c.push(...o.c); this.k.push(...o.k);
+    for (let i = 0; i < o.e.length; i += 3) { v.fromArray(o.e, i).applyMatrix4(M); this.e.push(v.x, v.y, v.z); }
+    this.w.push(...o.w);
+    return this;
+  }
+  bounds(): { min: number[]; max: number[] } { const b = new THREE.Box3().setFromArray(this.p); return { min: b.min.toArray(), max: b.max.toArray() }; }
+  get triangles(): number { return this.p.length / 9; }
+  /** Each pen line is two ribbons, 14 triangles together. */
+  get lines(): number { return this.w.length; }
+
+  mesh(mat: THREE.Material, pen: THREE.Material = lineMaterial()): THREE.Group {
     const g = new THREE.Group();
     if (this.p.length) {
       const b = new THREE.BufferGeometry(), set = (n: string, a: number[], s: number) => b.setAttribute(n, new THREE.Float32BufferAttribute(a, s));
@@ -73,7 +87,7 @@ export class Drawing {
       b.setIndex(STRIP.ix); b.setAttribute('d', STRIP.d); b.setAttribute('position', STRIP.d);
       b.setAttribute('pa', new THREE.InterleavedBufferAttribute(buf, 3, 0)); b.setAttribute('pb', new THREE.InterleavedBufferAttribute(buf, 3, 3));
       b.setAttribute('sw', new THREE.InstancedBufferAttribute(sw, 2)); b.instanceCount = n;
-      const m = new THREE.Mesh(b, lineMaterial()); m.name = 'lines'; m.frustumCulled = false; m.renderOrder = 2;
+      const m = new THREE.Mesh(b, pen); m.name = 'lines'; m.layers.set(1); m.frustumCulled = false; m.renderOrder = 2;
       g.add(m);
     }
     return g;

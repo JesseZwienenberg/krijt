@@ -3,13 +3,14 @@ import type { InkPoint } from '../render/handwriting';
 /** What passes by at the end, one card at a time. The first line of a card is written large. */
 export const CREDITS: string[][] = [
   ['Krijt'],
+  ['All handwriting', 'you'],
+  ['All mistakes', 'also you', 'Thank you for those.'],
   ['The proof', 'Mr. Kwast'],
-  ['The contradiction', 'You'],
-  ['The lemma', 'Lemma'],
-  ['The chalk', 'Every sign that drifts past here', 'was written by you'],
+  ['The contradiction', 'you'],
+  ['The lemma', 'Lemma, as herself'],
   ['The lettering', 'Caveat, by Impallari Type'],
   ['The drawing table', 'three.js'],
-  ['Which was to be shown.'],
+  ['Mr. Kwast has gone outside.', 'Which was to be shown.'],
 ];
 
 /** One sign in the player's own hand, with the grain of chalk on paper. */

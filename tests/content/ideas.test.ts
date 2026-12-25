@@ -1,0 +1,112 @@
+import { describe, expect, it } from 'vitest';
+import type { WorldState } from '../../src/contracts';
+import { levelById } from '../../src/content';
+import { paper, Pilot, thing } from '../../src/content/pilot';
+
+/** The obvious attempt at each puzzle fails, and it fails in a way that says why. */
+const at = (id: string): Pilot => new Pilot(levelById(id)!);
+const NORTH = 0, EAST = -Math.PI / 2;
+/** Holds the stick forward for a while. */
+const press = (p: Pilot, yaw: number, ticks: number): Pilot => { p.face(yaw); for (let i = 0; i < ticks && !p.s.exited; i++) p.tick({ move: [0, 1] }); return p; };
+const feet = (s: WorldState): number => s.player.pos[1] - 0.85 * s.player.scale;
+
+describe('Joint Effort', () => {
+  it('a table alone does not lift you, and flies up without you', () => {
+    const p = at('r1-joint-effort').walk(0, -1.8).write('minus', thing('table', '+y')).wait(120);
+    expect(feet(p.s)).toBeCloseTo(0.03, 2);
+    p.walk(0, 1.6).wait(120);
+    expect(p.s.bodies.table!.pos[1]).toBeGreaterThan(5);
+  });
+  it('a crate alone does not lift the table', () => { const p = at('r1-joint-effort').write('minus', thing('crate')).wait(120); expect(p.s.bodies.table!.pos[1]).toBeCloseTo(-0.045, 2); });
+});
+
+describe('The Umbrella', () => {
+  it.each([[false], [true]])('you fall short without a sign (with the crate: %s)', carry => {
+    const p = at('r1-umbrella');
+    if (carry) p.walk(-1.2, 2.9).toward(-1.2, 1.9).pick('crate').walk(0, 2.4); else p.walk(0, 3);
+    press(p, NORTH, 240);
+    expect(feet(p.s)).toBeCloseTo(-4.6, 2);
+    expect(p.had('solved')).toBe(false);
+  });
+  it('the trench leads out of the pit', () => {
+    const p = at('r1-umbrella').walk(0, 3); press(p, NORTH, 240);
+    p.walk(2.6, -0.6).walk(2.6, 5);
+    expect(feet(p.s)).toBeCloseTo(0, 2);
+  });
+});
+
+describe('Equilibrium', () => {
+  it('riding past the door does not open it', () => {
+    const p = at('r1-equilibrium').walk(-0.2, -1.1).write('minus', thing('trunk')); press(p, NORTH, 700);
+    expect(p.s.exited).toBeNull();
+  });
+  it('from the top there is a way back down', () => {
+    const p = at('r1-equilibrium').write('minus', thing('trunk')).wait(600).erase(1).wait(60);
+    expect(p.s.bodies.mine!.pos[1]).toBeCloseTo(7.18, 2);
+    p.write('minus', thing('four')).until(s => s.bodies.mine!.pos[1] < 4.24).erase(2).wait(200);
+    expect(p.s.mechs.door!.active).toBe(true);
+  });
+});
+
+it('Here Is There: the button closes again when you walk off it', () => {
+  const p = at('r2-here-is-there').write('equals', paper('wall'), paper('ceiling')).walk(4, 1.2).until(s => s.player.grounded).walk(-1.6, -4.6).wait(90);
+  expect(p.s.mechs.door!.active).toBe(true);
+  p.walk(1.3, -6); press(p, NORTH, 200);
+  expect(p.s.exited).toBeNull();
+});
+
+it('The Endless Fall: one fall is not enough', () => {
+  const p = at('r2-endless-fall').walk(-1.6, -0.4).toward(-1.6, -1.5).pick('crate').write('equals', paper('ceiling'), paper('floor')).walk(-0.36, 0).face(EAST).drop();
+  p.until(s => s.bodies.crate!.vel[1] < -11).move(p.sign('equals'), 0, paper('wall', 0, -0.5)).wait(120);
+  expect(p.had('broke')).toBe(false);
+});
+
+it('Twins: one push is 2 m, and that is not enough', () => {
+  const p = at('r2-twins').walk(-0.3, 1.38).write('equals', thing('mine'), thing('twin', '-x')).walk(-0.3, -3, { push: true }).wait(60);
+  expect(p.s.bodies.twin!.pos[2]).toBeGreaterThan(1.4 - 2.3);
+  expect(p.s.mechs.button!.active).toBe(false);
+});
+
+describe('Ballast', () => {
+  it('hovers with you, sinks with a crate', () => {
+    const p = at('r2-ballast').write('equals', thing('platform', '+y'), thing('trunk')).write('minus', thing('trunk')).until(s => s.bodies.platform!.pos[1] > -0.09).walk(0, -2).wait(120);
+    expect(p.s.bodies.platform!.pos[1]).toBeCloseTo(-0.08, 2);
+  });
+  it('the key needs more than you', () => { const p = at('r2-ballast').walk(0, 0).walk(0, -2, { limit: 2000 }).wait(120); expect(feet(p.s)).toBeLessThan(-6); expect(p.s.mechs.key!.active).toBe(false); });
+});
+
+describe('The Seesaw', () => {
+  it('is no bridge while it leans', () => {
+    const p = at('r3-seesaw').walk(-0.9, 1.2);
+    p.walk(0, 0.6, { push: true }); press(p, NORTH, 400);
+    expect(p.s.player.pos[2]).toBeGreaterThan(-5);
+    expect(p.s.exited).toBeNull();
+  });
+  it('a doubled crate is too heavy to lift', () => { const p = at('r3-seesaw').walk(3.1, 6.3).write('double', thing('crate')).toward(3.1, 5.2); expect(() => p.pick('crate')).toThrow(); });
+});
+
+it('Small Change: you do not fit through the hole at your own size', () => {
+  const p = at('r3-small-change').walk(-1.3, -2.6); press(p, NORTH, 200);
+  expect(p.s.player.pos[2]).toBeGreaterThan(-4);
+});
+
+describe('The Uneven Door', () => {
+  it('without ×2 you come up as high as you stood', () => {
+    const p = at('r3-uneven-door').write('equals', paper('step'), paper('middle')).walk(-1.2, 4.6);
+    let top = 0; p.face(NORTH);
+    for (let i = 0; i < 300; i++) { p.tick({ move: [0, 1] }); if (p.had('passed')) top = Math.max(top, feet(p.s)); }
+    expect(top).toBeLessThan(1);
+  });
+  it('up there you are too tall for the door', () => {
+    const p = at('r3-uneven-door').write('equals', paper('step'), paper('middle')).write('double', paper('middle')).walk(-1.2, 4.6).go(0, s => s.player.scale === 2).go(0, s => s.player.grounded && s.player.pos[2] < -4.8);
+    p.walk(1.7, -9, { push: true }); press(p, NORTH, 200);
+    expect(p.s.exited).toBeNull();
+  });
+});
+
+it('The Ceiling Exam: you and the crate are 3, not 4', () => {
+  const p = at('r3-ceiling-exam').walk(-1.6, 5.5).toward(-1.6, 4.4).pick('crate').write('equals', paper('west', 0, -2.5), paper('east', 0, -2.5)).write('minus', paper('west', 0, -1.5)).walk(-1, 7).walk(-5, 7).until(s => s.player.grounded);
+  p.walk(0, 6).walk(0, -5.8).wait(30);
+  expect(p.s.player.grav).toBe(-1);
+  expect(p.s.mechs.button!.active).toBe(false);
+});

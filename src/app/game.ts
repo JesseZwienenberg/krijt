@@ -1,20 +1,23 @@
 import * as THREE from 'three';
 import { TICK, type Command, type Intent, type SignKind, type SimEvent, type Target, type V3, type WorldState } from '../contracts';
-import { LEVELS, levelById } from '../content';
+import { LEVELS, levelById, PLACES, roomsDone, route, START } from '../content';
 import { LINES, type LineKey } from '../content/lines';
-import { SOLUTIONS } from '../content/solutions';
+import { ENDING, NOTES, PROOF, type NoteKey } from '../content/story';
+import { Teacher } from '../content/teacher';
 import { Back } from '../input/back';
 import { Awake, fillScreen, Install, storedOffline } from '../input/device';
 import { pairUp, recognize, type Reading } from '../input/recognize';
 import { Touch } from '../input/touch';
 import { neat, tidy, type InkPoint } from '../render/handwriting';
 import { View, type Eye } from '../render/view';
-import { bodyMass, bodyScale, chalkUsed, clone, compile, contextAction, pageSize, pick, predict, targetFrame, Timeline, whyNot, type World } from '../sim';
+import { bodyMass, bodyScale, chalkUsed, clone, compile, contextAction, doorways, gate, lawless, pageSize, pick, predict, start, targetFrame, Timeline, whyNot, type World } from '../sim';
 import { Ears } from '../audio/ears';
 import { Sound } from '../audio/sound';
+import { ending } from '../ui/ending';
 import { Hud } from '../ui/hud';
 import { Head, pageEye } from './eye';
-import { ownWay, rooms } from './progress';
+import { Finale } from './finale';
+import { rooms } from './progress';
 import { fits, fresh, load, store, wipe, type Save } from './save';
 
 const PAGE_TALL = 1.35, WAIT = 0.55, AUTOSAVE = 5;
@@ -28,22 +31,23 @@ export class Game {
   private head = new Head(); private acc = 0; private clock = 0; private last = 0; private queue: Command[] = []; private eye!: Eye;
   private running = false; private painted = false; private page: Page | null = null; private lean = 0; private leanEye: Eye | null = null;
   private rewinding = 0; private rewound = 0; private moving: { sign: number; which: 0 | 1; from: [number, number]; far: boolean; du: number; dv: number } | null = null;
-  private future = ''; private told = new Map<string, number>(); private pushed = 0; private pushing: { id: string; moved: boolean } | null = null; private hint = 0; private leaving = -1; private idle = 0;
+  private teacher = new Teacher(); private finale: Finale; private fresh = true; private hand = { at: 0, now: 0, long: 0 };
+  private future = ''; private pushed = 0; private pushing: { id: string; moved: boolean } | null = null; private hint = 0; private leaving = -1;
   private lastDrag: { x: number; y: number; t: number } | null = null; private slow = 16; private frames = 0; private maxRatio = Math.min(devicePixelRatio || 1, 2); private ratio = this.maxRatio;
   readonly q = new URLSearchParams(location.search); private debug = this.q.has('debug'); private paused = false;
 
   constructor(canvas: HTMLCanvasElement, ui: HTMLElement) {
-    this.view = new View(canvas); this.save = load(LEVELS[0]!.id);
+    this.view = new View(canvas); this.save = load(START); this.finale = new Finale(this.view, this.sound, (f, at) => this.quake(f, at));
     this.hud = new Hud(ui, {
       rewind: on => this.rewind(on), freeze: () => this.toggleFreeze(), context: () => this.queue.push({ t: 'context' }), sign: k => this.button(k), back: () => this.closePage(),
       pause: open => { this.paused = open; if (open) this.menu(); else { this.persist(); this.back.arm(); } }, cancelHalf: () => { const g = this.half; if (g) this.queue.push({ t: 'erase', sign: g.id }); },
-      change: () => this.applySettings(), reset: () => { this.wiped = true; wipe(); this.save = fresh(LEVELS[0]!.id); this.running = false; location.reload(); },
+      change: () => this.applySettings(), reset: () => { this.wiped = true; wipe(); this.save = fresh(START); this.running = false; location.reload(); },
     });
     this.touch = new Touch(canvas, { tap: (x, y) => this.tap(x, y), grab: (x, y) => this.grab(x, y), drag: (x, y, p) => this.drag(x, y, p), release: (x, y) => this.release(x, y), stick: s => this.hud.stick(s), wake: () => this.wake() });
     if (this.debug && this.q.get('r')) this.ratio = this.maxRatio = +this.q.get('r')!;
     const want = this.debug ? levelById(this.q.get('level') ?? '') : undefined;
-    if (want) { this.save.level = want.id; this.save.state = null; }
-    const at = levelById(this.save.level) ?? LEVELS[0]!; this.open(at.id, fits(at, this.save.state) ? this.save.state : null);
+    if (want && want.id !== this.save.level) { this.save.level = want.id; this.save.state = null; }
+    const at = levelById(this.save.level) ?? levelById(START)!; this.open(at.id, fits(at, this.save.state) ? this.save.state : null);
     this.applySettings(); this.resize();
     addEventListener('resize', () => this.resize());
     document.addEventListener('visibilitychange', () => { if (document.hidden) { this.persist(); this.touch.reset(); this.sound.sleep(true); } else { this.last = 0; if (this.running) this.sound.sleep(false); } });
@@ -58,6 +62,7 @@ export class Game {
   get state(): WorldState { return this.time.state; }
   private get frozen(): boolean { return this.state.frozen; }
   /** An = that still waits for its other side. */
+  private solved = (id: string): boolean => id in this.save.solved;
   private get half(): WorldState['signs'][number] | undefined { return this.state.signs.find(g => g.kind === 'equals' && !g.b && g.by === 'player'); }
 
   // ------------------------------------------------------------ menu
@@ -80,34 +85,56 @@ export class Game {
   // ------------------------------------------------------------ rooms
   open(id: string, from: WorldState | null = null): void {
     const level = levelById(id)!; this.world = compile(level);
-    this.page = null; this.lean = 0; this.leaving = -1; this.rewinding = 0; this.moving = null; this.hint = 0; this.queue = []; this.idle = 0; this.future = ''; this.view.writing(null); this.view.future.set([]);
+    this.page = null; this.lean = 0; this.leaving = -1; this.rewinding = 0; this.moving = null; this.hint = 0; this.queue = []; this.future = ''; this.view.writing(null); this.view.future.set([]);
     this.view.ink.clear(); for (const h of this.save.ink) this.view.ink.set(h.id, h);
     if (!from) { this.save.ink = []; this.view.ink.clear(); }
-    this.time = new Timeline(this.world, from ?? undefined); this.prev = clone(this.state); this.head.reset();
-    this.painted = id in this.save.solved; this.sound.painted = this.painted || this.state.solvedAt !== null;
+    this.time = new Timeline(this.world, from ?? start(this.world, Object.keys(this.save.solved))); this.prev = clone(this.state); this.head.reset(this.state.player.grav); this.teacher.enter(); this.fresh = !from;
+    this.painted = this.solved(id) || (level.room === 0 && roomsDone(this.solved) === 3); this.sound.painted = this.painted || this.state.solvedAt !== null;
     this.save.level = id; this.unsaved = 0; { const { min, max } = level.bounds; this.sound.enter(level.room, (max[0] - min[0]) * (max[1] - min[1]) * (max[2] - min[2])); } this.view.load(this.world); this.view.page = 1;
-    this.hud.setSigns(level.signs); this.hud.setChalk(level.chalk - chalkUsed(this.state), level.chalk);
+    this.hud.setSigns(level.signs); this.showChalk(); this.finale.enter(this.world, this.state); this.board();
   }
+  private get chalk(): number { return lawless(this.world, this.state) ? 0 : this.world.level.chalk - chalkUsed(this.state); }
+  private showChalk(): void { this.hud.setChalk(this.chalk, this.world.level.chalk); }
+
+  /** The large board: a line for every room that is done. A new one is written while you watch. */
+  private board(): void {
+    this.hand = { at: 0, now: 0, long: 0 }; if (!this.world.level.proof) return;
+    const n = roomsDone(this.solved), lines = [PROOF.title, ...PROOF.lines.slice(0, n)], old = n <= this.save.proof;
+    if (!old) this.hand = { at: 1.6, now: 0, long: lines[n]!.length * 0.075 }; this.view.proof(lines, old ? 1 : 0);
+  }
+  private invisible(dt: number): void {
+    const h = this.hand; if (!h.long || this.view.page > 0.2) return;
+    const was = h.now; h.now += dt; if (h.now < h.at) return;
+    if (was < h.at) this.sound.scribble(h.long);
+    const n = roomsDone(this.solved), k = Math.min(1, (h.now - h.at) / h.long), part = (t: number): number => Math.floor((t - h.at) * 14);
+    if (k === 1 || part(was) !== part(h.now)) this.view.proof([PROOF.title, ...PROOF.lines.slice(0, n)], k);
+    if (k === 1) { this.hand.long = 0; this.save.proof = n; store(this.save); }
+  }
+
   private wiped = false;
   private persist(): void { if (this.wiped) return; this.save.state = this.state.exited ? null : clone(this.state); const used = new Set(this.state.signs.flatMap(g => g.ink)); this.save.ink = [...this.view.ink.values()].filter(h => used.has(h.id)); store(this.save); }
 
   /** Writes a solved room down at once, so that it counts even when the phone closes the game on the next tick. */
   private record(to: string): void {
-    const l = this.world.level, used = chalkUsed(this.state), ink = this.state.signs.flatMap(g => g.ink).map(i => this.view.ink.get(i)).filter(h => !!h), best = this.save.solved[l.id], own = ownWay(l, SOLUTIONS, this.state.signs);
-    this.save.solved[l.id] = { chalk: Math.min(used, best?.chalk ?? 99), ink: ink.length ? ink : best?.ink ?? [], ...(own || best?.own ? { own: true } : {}) };
-    this.save.state = null; this.save.ink = []; const next = levelById(to); if (next) this.save.level = next.id; store(this.save);
+    const l = this.world.level, used = chalkUsed(this.state), ink = this.state.signs.flatMap(g => g.ink).map(i => this.view.ink.get(i)).filter(h => !!h), best = this.save.solved[l.id];
+    // After a reload nobody knows any more what was tried, so then only the chalk counts.
+    this.grade = l.room ? (this.fresh ? this.teacher.grade(l, used) : used <= l.record ? LINES.elegant[0] : LINES.sloppy[0]) : ''; const own = this.grade === LINES.own[0], next = levelById(route(to, id => id === l.id || this.solved(id)));
+    if (l.room || to === 'credits') this.save.solved[l.id] = { chalk: Math.min(used, best?.chalk ?? 99), ink: ink.length ? ink : best?.ink ?? [], ...(own || best?.own ? { own: true } : {}) };
+    this.save.state = null; this.save.ink = []; if (next) this.save.level = next.id; store(this.save);
   }
-  private finish(to: string): void {
-    const l = this.world.level, used = chalkUsed(this.state), own = ownWay(l, SOLUTIONS, this.state.signs), next = levelById(to);
+  private grade = '';
+  private finish(exit: string): void {
+    const l = this.world.level, used = chalkUsed(this.state), own = this.grade === LINES.own[0], to = route(exit, this.solved), next = levelById(to);
     this.hud.mode('none'); this.hud.hush(); this.sound.paper();
-    if (to === 'credits') { this.credits(); return; }
-    this.hud.result({ title: l.title, used, record: l.record, own, grade: used <= l.record ? LINES.elegant[0] : own ? 'That is not what I meant. Full marks.' : LINES.sloppy[0], note: next ? '' : 'The next door has not been drawn yet.' }, [
-      ...(next ? [['Next door', () => { this.open(next.id); this.enter(); }] as [string, () => void]] : []),
+    if (to === 'credits') { ending(document.getElementById('ui')!, ENDING, { scribble: s => this.sound.scribble(s), done: () => this.credits() }); return; }
+    if (!l.room && next) { this.open(next.id); this.enter(); return; }
+    this.hud.result({ title: l.title, used, record: l.record, own, grade: this.grade, note: '' }, [
+      ...(next ? [[next.room ? 'Next door' : 'Back to the hall', () => { this.open(next.id); this.enter(); }] as [string, () => void]] : []),
       ['Do it again', () => { this.open(l.id); this.enter(); }],
     ]);
   }
   /** Everything ever written drifts past, in the order of the rooms. */
-  credits(): void { this.hud.mode('none'); this.sound.painted = true; this.hud.credits(LEVELS.flatMap(l => this.save.solved[l.id]?.ink ?? []), this.save.settings.comfort, () => this.visit(LEVELS[0]!.id)); }
+  credits(): void { this.hud.mode('none'); this.sound.painted = true; this.hud.credits([...LEVELS, ...PLACES].flatMap(l => this.save.solved[l.id]?.ink ?? []), this.save.settings.comfort, () => this.visit(START)); }
   private enter(): void { this.sound.paper(); this.hud.mode('play'); }
 
   // ------------------------------------------------------------ settings and size
@@ -139,33 +166,34 @@ export class Game {
   private toggleFreeze(): void { if (this.page || this.rewinding) return; this.freeze(!this.frozen); }
   private freeze(on: boolean): void { if (on === this.frozen) return; this.queue.push({ t: 'freeze', on }); this.sound.freeze(on); }
   /** Walking lets time run again. */
-  private wake(): void { if (this.running && !this.page && this.frozen) this.freeze(false); this.idle = 0; }
+  private wake(): void { if (this.running && !this.page && this.frozen) this.freeze(false); }
   private rewind(on: boolean): void {
     if (on && (this.page || !this.running || this.leaving >= 0)) return;
     if (on === this.rewinding > 0) return;
     this.sound.rewind(on);
     if (on) { this.rewinding = 1e-6; this.rewound = 0; this.touch.reset(); this.queue = []; }
-    else { this.rewinding = 0; this.view.backwards = false; if (this.rewound > 1200) this.tell('rewound'); this.sound.painted = this.painted || this.state.solvedAt !== null; if (!this.frozen) this.sound.freeze(false); }
+    else { this.rewinding = 0; this.view.backwards = false; this.show(this.teacher.rewound(this.rewound)); this.sound.painted = this.painted || this.state.solvedAt !== null; if (!this.frozen) this.sound.freeze(false); }
   }
 
-  private pickAt(x: number, y: number): ReturnType<typeof pick> { const r = this.view.ray(x, y); return pick(this.world, this.state, r.o, r.d); }
+  /** `without` is the sign under the finger: its own doorway should not open below it. */
+  private pickAt(x: number, y: number, without = 0): ReturnType<typeof pick> { const r = this.view.ray(x, y), s = this.state; return pick(this.world, without ? { ...s, signs: s.signs.filter(g => g.id !== without) } : s, r.o, r.d); }
   private tap(x: number, y: number): void {
     if (!this.running || this.page || this.rewinding || this.leaving >= 0) return;
-    this.idle = 0;
+   
     const p = this.pickAt(x, y);
     if (!p) return;
     if (p.kind === 'board') { this.hud.say(this.world.level.board.hints[Math.min(2, this.hint++)]!, 6); this.sound.chalkDown(); this.sound.chalkUp(); return; }
-    if (p.kind === 'cat') { this.sound.purr(); this.tell('cat', true); return; }
-    if (p.kind !== 'target') { this.view.plaster.emit(p.at, 0.05, 0.3, 0.02, 6); this.sound.pick(false); this.pokes++; if (this.pokes % 4 === 3) this.tell('noPaper', true); return; }
+    if (p.kind === 'cat') { this.sound.purr(); this.show(this.teacher.say('cat')); return; }
+    if (p.kind === 'note') { this.note(p.note as NoteKey); return; }
+    if (p.kind !== 'target') { this.view.plaster.emit(p.at, 0.05, 0.3, 0.02, 6); this.sound.pick(false); this.show(this.teacher.tapped(this.world, p.at)); return; }
     if (p.sign !== null) {
       if (!this.frozen) { this.freeze(true); return; }
       this.queue.push({ t: 'erase', sign: p.sign }); return;
     }
     const pending = this.state.signs.some(g => g.kind === 'equals' && !g.b);
-    if (!pending && chalkUsed(this.state) >= this.world.level.chalk) { this.hud.noChalk(); this.sound.refused(); this.freeze(true); return; }
+    if (!pending && this.chalk <= 0) { this.hud.noChalk(); this.sound.refused(); this.freeze(true); return; }
     this.openPage(p.target);
   }
-  private pokes = 0;
 
   // ------------------------------------------------------------ writing
   private openPage(t: Target): void {
@@ -177,6 +205,11 @@ export class Game {
   }
   private closePage(): void { const p = this.page; if (!p) return; this.page = null; this.sound.chalkUp(); this.view.writing(null); this.hud.mode('play'); if (p.thawAfter) this.freeze(false); }
 
+  /** The page of a floor or a ceiling can lie a quarter or half turn from how it looks to you. This turns strokes upright, or back. */
+  private turned(raw: InkPoint[][], back = false): InkPoint[][] {
+    const f = this.page!.frame, r = new THREE.Vector3(1, 0, 0).applyQuaternion(this.leanEye!.quat), a = Math.round(Math.atan2(r.dot(new THREE.Vector3(...f.up)), r.dot(new THREE.Vector3(...f.right))) / (Math.PI / 2)) * (Math.PI / 2), c = Math.round(Math.cos(a)), s = Math.round(Math.sin(a)) * (back ? 1 : -1);
+    return c === 1 ? raw : raw.map(k => k.map(([x, y, w]) => [x * c - y * s, x * s + y * c, w] as InkPoint));
+  }
   private onPage(x: number, y: number): [number, number] {
     const { frame: f, half } = this.page!, r = this.view.ray(x, y), n = new THREE.Vector3(...f.normal), o = new THREE.Vector3(...r.o), d = new THREE.Vector3(...r.d), at = new THREE.Vector3(...f.at);
     const q = o.addScaledVector(d, at.clone().sub(o).dot(n) / Math.min(-1e-3, d.dot(n))).sub(at), t = this.page!.target, m = 0.05;
@@ -200,7 +233,7 @@ export class Game {
     const now = performance.now();
     if (this.moving) {
       const m = this.moving; if (!m.far && Math.hypot(x - m.from[0], y - m.from[1]) < 12) return;
-      m.far = true; const p = this.pickAt(x, y); if (p?.kind !== 'target') return;
+      m.far = true; const p = this.pickAt(x, y, m.sign); if (p?.kind !== 'target') return;
       const half = pageSize(this.world, p.target), k = 0.2, t = { ...p.target, u: Math.max(-half[0] + k, Math.min(half[0] - k, p.target.u + m.du)), v: Math.max(-half[1] + k, Math.min(half[1] - k, p.target.v + m.dv)) };
       const g = this.state.signs.find(s => s.id === m.sign), other = g && (m.which ? g.a : g.b);
       if (!g || (other && (other.on !== t.on || other.id === t.id)) || whyNot(this.world, this.state, g.kind, t, g)) return;
@@ -224,12 +257,12 @@ export class Game {
     }
     void x; void y;
     const p = this.page; if (!p?.now) return;
-    p.now = null; this.sound.chalkUp(); this.lastDrag = null; p.reading = recognize(p.raw); p.since = 0; this.hud.guess(p.reading.kind, p.reading.open);
+    p.now = null; this.sound.chalkUp(); this.lastDrag = null; p.reading = recognize(this.turned(p.raw)); p.since = 0; this.hud.guess(p.reading.kind, p.reading.open);
   }
   private button(k: SignKind): void {
     const p = this.page; if (!p || p.now || p.crumble >= 0) return;
     const second = k === 'equals' && this.state.signs.some(g => g.kind === 'equals' && !g.b), room = Math.min(1, (Math.min(p.half[0] * 2, 9) - 0.1) / 0.8);
-    p.raw = neat(k, second ? 1 : 0).map(s => s.map(([x, y, w]) => [x * room, y * room, w] as InkPoint)); this.commit(k, true);
+    p.raw = this.turned(neat(k, second ? 1 : 0), true).map(s => s.map(([x, y, w]) => [x * room, y * room, w] as InkPoint)); this.commit(k, true);
   }
   private commit(kind: SignKind, neatly = false): void {
     const p = this.page!, all = p.raw.flat(), xs = all.map(q => q[0]), ys = all.map(q => q[1]), cx = (Math.min(...xs) + Math.max(...xs)) / 2, cy = (Math.min(...ys) + Math.max(...ys)) / 2;
@@ -242,9 +275,11 @@ export class Game {
   }
   private refuse(why: Extract<SimEvent, { t: 'refused' }>['why'], heard = false): void {
     if (!heard) this.sound.refused(); if (why === 'no-chalk') this.hud.noChalk();
-    const line: Partial<Record<typeof why, LineKey>> = { 'mixed-pair': 'mixed', 'same-target': 'sameTarget', 'same-sign': 'sameSign', 'no-room': 'noRoom', 'not-yours': 'notYours', 'pair-limit': 'pairLimit' }; const k = line[why]; if (k) this.tell(k, true);
+    const line: Partial<Record<typeof why, LineKey>> = { 'mixed-pair': 'mixed', 'same-target': 'sameTarget', 'same-sign': 'sameSign', 'no-room': 'noRoom', 'not-yours': 'notYours', 'pair-limit': 'pairLimit' }; const k = line[why]; if (k && !heard) this.show(this.teacher.say(k));
   }
-  tell(k: LineKey, always = false): void { const n = this.told.get(k) ?? 0; if (n && !always) return; this.told.set(k, n + 1); const l = LINES[k]; this.hud.say(l[n % l.length]!); }
+  private show(line: string | null): void { if (line) this.hud.say(line, Math.max(3.6, 1.6 + line.length * 0.055)); }
+  /** One of the six drawings in the margins. */
+  private note(k: NoteKey): void { const seen = this.save.notes; if (!seen.includes(k)) { seen.push(k); store(this.save); } this.sound.paper(); this.hud.say(`${NOTES[k].text}${seen.length > 1 ? `  (${seen.length} of ${Object.keys(NOTES).length})` : ''}`, 7); }
 
   // ------------------------------------------------------------ time
   private hear(ev: SimEvent[]): void {
@@ -253,8 +288,15 @@ export class Game {
       if (e.t === 'refused') { const since = this.state.tick - this.lastRefusal; if (since > 0 && since < 60) continue; this.lastRefusal = this.state.tick; }
       this.ears.hear(e, this.world, this.state);
       switch (e.t) {
-        case 'wrote': if (!e.complete) this.tell('waiting'); this.unsaved = AUTOSAVE; break;
-        case 'refused': this.refuse(e.why, true); break;
+        case 'wrote': this.unsaved = AUTOSAVE; break;
+        case 'refused': this.refuse(e.why, true); if (e.id && this.world.surface[e.id]) this.view.balk(e.id); break;
+        case 'passed': {
+          // Signs only change at the start of a tick, so the doorway is still as it was.
+          const pair = e.who === 'player' && doorways(this.world, this.state).find(([m]) => m.sign === e.sign);
+          if (pair) this.head.pass(gate(pair[e.from]!, pair[e.from ? 0 : 1]!), this.prev, this.state);
+          break;
+        }
+        case 'jumped': for (const o of [this.prev.player, this.prev.bodies[e.body]!]) o.pos = o.pos.map((c, i) => c + e.by[i]!) as V3; break;
         case 'landed': {
           const b = e.who === 'player' ? null : this.world.body[e.who]!, m = b ? bodyMass(this.world, this.state, e.who) : 2 * this.state.player.scale ** 3; if (!b) break;
           this.view.jolt(e.who, e.at, e.speed * Math.min(1, 0.3 + m / 6), Math.max(b.size[0], b.size[2]) * bodyScale(this.state, e.who)); this.quake((e.speed * m) / 60, e.at); break;
@@ -291,12 +333,12 @@ export class Game {
       this.pushing = null; this.acc += dt; let first = true;
       while (this.acc >= TICK) {
         this.acc -= TICK; this.prev = clone(this.state);
-        const ev = this.time.advance(first ? { ...intent, commands: this.queue.splice(0) } : { ...intent, look: [0, 0] }); first = false; if (ev.length) this.hear(ev);
+        const ev = this.time.advance(first ? { ...intent, commands: this.queue.splice(0) } : { ...intent, look: [0, 0] }); first = false; if (ev.length) this.hear(ev); this.show(this.teacher.see(this.world, this.state, ev));
       }
       if (first && (look[0] || look[1])) { /* no tick this frame: keep the movement for the next one */ this.touch.giveBack(look); }
-      this.push(dt); this.linger(dt, intent);
+      this.push(dt);
     } else this.acc = 0;
-    this.writing(dt);
+    this.writing(dt); if (this.running) { this.invisible(dt); this.finale.frame(this.world, this.state, this.rewinding > 0 ? 0 : dt, this.painted); }
 
     const S = this.state, t = this.frozen && this.rewinding <= 0 ? 1 : this.acc / TICK, eye = this.head.see(this.prev, S, t, dt, this.fov);
     if (this.head.footstep && this.running && this.rewinding <= 0) this.sound.step(S.player.scale);
@@ -306,12 +348,12 @@ export class Game {
     const shown = this.lean > 0 && this.leanEye ? this.blend(eye, this.leanEye, this.lean) : eye;
 
     this.view.still += ((this.frozen && this.rewinding <= 0 ? 1 : this.rewinding > 0 ? 0.55 : 0) - this.view.still) * (1 - Math.exp(-dt * 10));
-    if (this.leaving >= 0) { this.leaving += dt; this.view.page = Math.min(1, this.leaving / 0.9); if (this.leaving > 1 && this.exitTo) { const to = this.exitTo; this.exitTo = ''; this.finish(to); } }
+    if (this.leaving >= 0) { this.leaving += dt; this.view.page = Math.min(1, this.leaving / 0.9); if (this.leaving > 1 && this.exitTo) { const to = this.exitTo; this.exitTo = ''; this.finish(to); if (this.leaving < 0) return; } }
     else this.view.page = Math.max(0, this.view.page - (this.running ? dt * 1.15 : 0));
     if (!this.running) this.view.page = 1;
     this.view.sync(this.prev, S, t, dt, this.clock, this.painted); this.foresee(); if (draw) this.view.render(shown); else this.view.aim(shown);
     if (this.running) {
-      const l = this.world.level; this.hud.setChalk(l.chalk - chalkUsed(S), l.chalk); this.hud.frozen(this.frozen); this.hud.waiting(!!this.half && this.rewinding <= 0);
+      this.showChalk(); this.hud.frozen(this.frozen); this.hud.waiting(!!this.half && this.rewinding <= 0);
       if (!this.paused && this.leaving < 0 && !this.frozen && (this.unsaved += dt) > AUTOSAVE) { this.unsaved = 0; this.persist(); }
       this.hud.context(!this.page && !this.frozen && this.leaving < 0 && this.rewinding <= 0 ? contextAction(this.world, S)?.do ?? null : null);
       this.sound.tick(this.frozen);
@@ -323,9 +365,8 @@ export class Game {
   /** The groan of something too heavy. */
   private push(dt: number): void {
     const p = this.pushing; this.sound.scrape(p ? 1 : 0, !!p?.moved); if (!p) { this.pushed = 0; return; }
-    if (!p.moved) { this.pushed += dt; if (Math.random() < dt * 7) this.view.shiver(p.id); if (this.pushed > 1.6) { this.pushed = -6; this.tell('heavy', true); } }
+    if (!p.moved) { this.pushed += dt; if (Math.random() < dt * 7) this.view.shiver(p.id); }
   }
-  private linger(dt: number, i: Intent): void { if (!this.running) return; if (i.move[0] || i.move[1] || i.look[0] || i.look[1] || this.page) { this.idle = 0; return; } this.idle += dt; if (this.idle > 75) { this.idle = -240; this.tell('still'); } }
 
   private writing(dt: number): void {
     const p = this.page; if (!p) return;
@@ -333,7 +374,7 @@ export class Game {
     if (p.now || !p.reading) return;
     p.since += dt; if (p.since < (p.reading.open ? WAIT : 0.12)) return;
     let k = p.reading.kind; p.reading = null; this.hud.guess(null, false);
-    if (k === 'minus' && this.half && whyNot(this.world, this.state, 'minus', p.target) === 'no-chalk') { k = 'equals'; p.raw = pairUp(p.raw.reduce((a, b) => (b.length > a.length ? b : a))); }
+    if (k === 'minus' && this.half && whyNot(this.world, this.state, 'minus', p.target) === 'no-chalk') { k = 'equals'; p.raw = this.turned(pairUp(this.turned([p.raw.reduce((a, b) => (b.length > a.length ? b : a))])[0]!), true); }
     if (k && this.world.level.signs.includes(k)) this.commit(k); else { this.sound.erase(); p.crumble = 0; }
   }
 
@@ -346,7 +387,7 @@ export class Game {
   }
 
   // ------------------------------------------------------------ debug
-  private debugBar(): void { const d = this.hud.debug; d.classList.remove('hidden'); const t = document.createElement('span'), s = document.createElement('select'); s.append(...LEVELS.map(l => new Option(l.id, l.id, false, l.id === this.world.level.id))); s.onchange = () => { this.open(s.value); this.hud.clear(); this.running = true; this.enter(); }; d.append(t, s); }
+  private debugBar(): void { const d = this.hud.debug; d.classList.remove('hidden'); const t = document.createElement('span'), s = document.createElement('select'); s.append(...[...PLACES, ...LEVELS].map(l => new Option(l.id, l.id, false, l.id === this.world.level.id))); s.onchange = () => { this.open(s.value); this.hud.clear(); this.running = true; this.enter(); }; d.append(t, s); }
   private shown = 0;
   private showStats(ms: number): void { this.shown = this.shown * 0.9 + ms * 0.1; const s = this.view.stats; (this.hud.debug.firstChild as HTMLElement).textContent = `${this.shown.toFixed(1)} ms  ${s.calls} calls  ${(s.triangles / 1000).toFixed(0)}k tris  ${Math.round(s.width * this.ratio)}×${Math.round(s.height * this.ratio)}  tick ${this.state.tick} `; }
 }

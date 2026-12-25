@@ -13,6 +13,8 @@ One line per choice that the brief left open.
 - Phase 0: blackboards are thinned black ink in unsolved rooms. Pure hatching made the text on them unreadable on a phone.
 - Phase 0: noise comes from one small tiling texture and not from calculations per pixel as in the reference, because that is much cheaper on a phone.
 - Phase 0: the paint flows along a distance field through the open space of the room, so it goes around corners and furniture instead of growing as a ball.
+- Phase 1: the last door of the corridor is on a wall that moves (`shy` in the contracts). Players and wall jump back together by a whole number of bays, so the corridor can grow forever in a small world.
+- Phase 1: Mr. Kwast's assumption is a mechanism (`proof`). Erasing it ends every law, his signs included, so the finale needs no special code in the signs.
 - Hand: the menu holds a list of all rooms. A room is open once the one before it is solved, so nobody gets stuck and nothing is given away: closed rooms have no name yet.
 - Hand: the phone's back button closes what is open, then opens the menu, and leaves the game only from there.
 - Hand: while an = waits for its other side, a slip of paper with "= ?" says so, and tapping it takes the half back.
@@ -29,3 +31,35 @@ One line per choice that the brief left open.
 - Phase 1: a mouth that would not fit on its paper is refused, also when ×2 is written later.
 - Phase 1: when a doorway closes or moves, whoever stood in it is put back in front of it.
 - Phase 1: the seesaw is a plank with trays beside it, so that a crate twice as big does not block the bridge.
+- School: each room only offers the signs it teaches (− in room 1, − and = in room 2, all three in room 3).
+- School: puzzle 4 puts you on the pan from the start, in a lift shaft. Its door needs the pan to stay at its height for half a second, so riding past does not count and timing never matters.
+- School: puzzle 8 has its key under the platform, and it wants 4 crates of weight: the platform, you and one crate. Jumping down with the crate also works and costs the same chalk.
+- School: puzzle 9 hangs the 16 crates under the plank, because on top of it they would block the bridge.
+- School: puzzle 11 starts from 0.8 m and not 1.25 m. A body goes through a mouth at its middle, so 0.8 m already brings the feet to 4.9 m.
+- School: in puzzles 11 and 12 the papers for the second half face away from the room. Visible from the start, they would allow a doorway straight to the end.
+- School: in the hall, a hollow of 0.4 m lies under the hanging furniture. Dropped there it cannot be pushed out, so the stairs have to be laid out on the ceiling, without a special rule.
+- School: until all rooms are done Mr. Kwast's signs in the hall cannot be erased. The two mouths of his doorway hang opposite each other at 1.6 m: looking out of the front door shows the hall itself.
+- School: the last door of the corridor leads to room 3. After each room you come back through the hall, where the next line of the proof is written.
+- School: a solution counts as "your own way" when you never did something that the reference solution does.
+- Phase 1: the handwriting of an = stays where it was written and hangs in the opening, so you can still move or erase it there. It fades when you walk through it.
+- Phase 1: doorways are drawn three deep, and at most nine views per picture. Every repetition is a little paler and the last one is blank paper.
+- Phase 1: half an = on a wall shows a dashed outline of the opening to come.
+- Phase 1: you do not see yourself through a doorway. A drawn player would block small openings and spoil the view.
+- Phase 1: a table that takes chalk wears a cloth, a cage has a slate on its bars and a bookcase has a sheet pinned over it, so that writable always means clean paper.
+- Phase 1: a button that needs more than one crate shows that number as small squares.
+- Phase 1: when frames are slow, doorways lose levels after hatching has been thinned.
+- Phase 1: the last door of the corridor is on a wall that moves (`shy` in the contracts). Players and wall jump back together by a whole number of bays, so the corridor can grow forever in a small world.
+- Phase 1: Mr. Kwast's assumption is a mechanism (`proof`). Erasing it ends every law, his signs included, so the finale needs no special code in the signs.
+- Phase 1: when a doorway turns the player, the simulation is upright at once and only the eyes swing after it, so that a turn never changes what a law does.
+- Phase 1: the corridor stops growing at a length that fits its small world: the first distance to the door plus `far` minus one bay.
+- Phase 1: the solver explores situations instead of planning towards a goal, and it is not told the idea. It proves what is possible; what it does not find is only very unlikely, and PUZZLES.md says how far it looked.
+- School: in the finale you can also bring down only the bookcase and then fall on top of it. It needs the same insight, so it stays, as "your own way".
+- Ink: white chalk does not show on pale paper, so Mr. Kwast's signs and openings lie on a patch of ink. An outline of ink would make his − look like an =.
+- Ink: whatever you can look into from a room (a hollow, the alcove behind a door) is drawn, even outside its bounds. The bounds only say where the paint flows.
+- Ink: each margin note has its line of text on the same scrap of paper, so nothing pops up on the screen.
+- Phase 2: hall and corridor have no result card. The page turns, and you are in the next place.
+- Phase 2: a line of the proof is written the first time you are in the hall after a room is done, and never again.
+- Phase 2: "your own way" looks at every sign that was tried in this visit (School's rule) and not only at the last ones. After a reload that is not known any more, so then only the chalk counts.
+- Phase 2: the finale watches the state of the world, so rewinding also undoes the noise, the silence and the lost colour.
+- Phase 2: a page on a floor or ceiling can lie a quarter turn from how it looks. The strokes are read as you see them, not as the paper lies.
+- Phase 2: while you drag an =, its own doorway stays shut under your finger, or you would drop the sign on the other side.

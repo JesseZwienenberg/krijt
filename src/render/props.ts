@@ -1,16 +1,17 @@
 import * as THREE from 'three';
-import type { BodyDef, PropDef } from '../contracts';
+import type { PropDef } from '../contracts';
 import { Drawing, KIND, T } from './draw';
 import { seeded } from './noise';
 import { BOOKS, type Paint } from './palette';
-import { drawPaper } from './room';
+import { books, num, type Draw } from './prop-kit';
+import { GYM } from './props-gym';
+import { HALL } from './props-hall';
+import { LAB } from './props-lab';
+import { DECALS, PICTURES } from './pictures';
 
 const { wood: WD, plain: PL, light: LI } = KIND, PI = Math.PI;
-type Opt = Record<string, unknown>;
-const num = (o: Opt, k: string, d: number): number => (typeof o[k] === 'number' ? (o[k] as number) : d);
-
 /** Things that stand around. They never take part in the puzzle, so they have thin lines. */
-const PROPS: Record<string, (d: Drawing, o: Opt) => void> = {
+const PROPS: Record<string, Draw> = {
   window(d, o) {
     // Centre of the opening, looking into the room along +z.
     const w = num(o, 'w', 1.7), h = num(o, 'h', 2.9), F: Paint = 'cream';
@@ -88,43 +89,14 @@ const PROPS: Record<string, (d: Drawing, o: Opt) => void> = {
   skirting(d, o) { const x = num(o, 'x', 3), a = num(o, 'z0', -5), b = num(o, 'z1', 5); for (const s of [-1, 1]) d.box(0.04, 0.16, b - a, s * (x - 0.02), 0.08, (a + b) / 2, 'wood2', WD); },
 };
 
-function books(d: Drawing, x0: number, x1: number, y: number, z: number, h: number): void {
-  let x = x0;
-  while (x < x1) { const w = d.rnd(0.035, 0.085), t = h * d.rnd(0.72, 1); d.box(w, t, 0.2, x + w / 2, y + t / 2, z, BOOKS[Math.floor(d.rnd(BOOKS.length))]!, PL, 0, 0, d.rnd() > 0.88 ? -0.12 : 0); x += w + 0.006; }
-}
-/** Props that are pictures; the view makes them. */
-export const PICTURES = new Set(['map', 'clock']);
+const ALL: Record<string, Draw> = { ...PROPS, ...LAB, ...GYM, ...HALL };
+export const PROP_NAMES = Object.keys(ALL);
+export const knownProp = (p: string): boolean => p in ALL || p in PICTURES || p in DECALS || p === 'blank';
 export function drawProp(d: Drawing, p: PropDef): void {
-  const f = PROPS[p.p];
-  if (!f) { if (!PICTURES.has(p.p)) throw new Error(`no prop ${p.p}`); return; }
+  const f = ALL[p.p];
+  if (!f) return;
   const seed = num(p.o ?? {}, 'seed', p.at[0] * 13 + p.at[2] * 7 + 50), own = new Drawing(seeded(seed));
   d.weight = 0.72;
   d.at(T(...p.at, p.rx ?? 0, p.ry ?? 0, 0, p.s ?? 1), b => { const r = b.rnd; Object.assign(b, { rnd: own.rnd }); f(b, p.o ?? {}); Object.assign(b, { rnd: r }); });
   d.weight = 1;
-}
-
-/** Things the laws act on: a heavy outline, a calm surface, and paper to write on. Drawn around the origin at size 1. */
-export function drawBody(def: BodyDef): Drawing {
-  const d = new Drawing(seeded(def.id.length * 31 + def.size[0] * 100)), [w, h, l] = def.size;
-  d.weight = 1.7;
-  const paper = (margin: number, faces: string[]): void => { for (const [f, n, a, z] of [['+z', [0, 0, 1], w, l], ['-z', [0, 0, -1], w, l], ['+x', [1, 0, 0], l, w], ['-x', [-1, 0, 0], l, w]] as const) if (faces.includes(f)) drawPaper(d, n.map(c => (c * z) / 2) as [number, number, number], [...n], [0, 1, 0], a - margin * 2, h - margin * 2); };
-  const faces = def.writable === true ? ['+z', '-z', '+x', '-x'] : def.writable || [];
-  switch (def.look) {
-    case 'wardrobe': {
-      d.box(w, h - 0.24, l - 0.06, 0, -0.02, -0.03, 'wood', WD).box(w, 0.12, l, 0, h / 2 - 0.06, 0, 'wood2', WD).box(w, 0.12, l, 0, -h / 2 + 0.06, 0, 'dark', WD);
-      const z = l / 2 - 0.02;
-      for (const s of [-1, 1]) { const x = (s * w) / 4; d.box(w / 2 - 0.05, h - 0.36, 0.03, x, 0, z - 0.012, 'wood', WD); d.geo(new THREE.SphereGeometry(0.035, 10, 8), T(s * 0.07, -0.42, z + 0.03), 'brass', PL, 0); }
-      // One sheet of paper is pasted over both doors.
-      drawPaper(d, [0, 0.25, z + 0.006], [0, 0, 1], [0, 1, 0], w - 0.3, 1.05);
-      for (const s of [-1, 1]) d.box(w / 2 - 0.22, 0.42, 0.02, (s * w) / 4, -0.72, z + 0.01, 'wood2', WD);
-      break;
-    }
-    default: {
-      const s = 0.09 * Math.min(1, Math.min(w, h, l) / 0.8);
-      d.box(w, h, l, 0, 0, 0, 'wood', WD);
-      for (const x of [-1, 1]) for (const z of [-1, 1]) d.box(s, h + 0.004, s, x * (w / 2 - s / 2 + 0.002), 0, z * (l / 2 - s / 2 + 0.002), 'wood2', WD);
-      paper(s + 0.04, faces);
-    }
-  }
-  return d;
 }
