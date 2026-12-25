@@ -15,7 +15,7 @@ export interface HudEvents {
 }
 /** One line in the list of rooms. `chalk` is set once it is solved. */
 export interface RoomRow { id: string; title: string; room: 0 | 1 | 2 | 3; open: boolean; here: boolean; record: number; chalk?: number; own?: boolean }
-export interface MenuData { title: string; settings: Settings; rooms: RoomRow[]; offline: boolean; install: (() => void) | null; restart(): void; go(id: string): void }
+export interface MenuData { title: string; settings: Settings; rooms: RoomRow[]; offline: boolean; install: (() => void) | null; restart(): void; hint: (() => void) | null; go(id: string): void }
 const ROOMS = ['The school', 'Negative Numbers', 'Equations', 'Powers'];
 const NAMES: Record<SignKind, string> = { minus: 'Write minus', equals: 'Write equals', double: 'Write times two' };
 
@@ -98,7 +98,8 @@ export class Hud {
 
   openMenu(d: MenuData): void {
     const s = this.open('menu-page', d.title), list = el('div', '', 'words');
-    list.append(this.word('resume', 'Back to the room', () => this.back()), this.word('rooms-open', 'Rooms', () => this.rooms(d)), this.word('settings-open', 'Settings', () => this.settings(d.settings)), this.sure('restart', 'Start this room again', 'Everything back? Tap again', () => { this.closeMenu(); d.restart(); }));
+    list.append(this.word('resume', 'Back to the room', () => this.back())); if (d.hint) { const f = d.hint; list.append(this.word('hint', 'Give me a hint', () => { this.closeMenu(); f(); })); }
+    list.append(this.word('rooms-open', 'Rooms', () => this.rooms(d)), this.word('settings-open', 'Settings', () => this.settings(d.settings)), this.sure('restart', 'Start this room again', 'Everything back? Tap again', () => { this.closeMenu(); d.restart(); }));
     if (d.install) { const f = d.install, b = this.word('install', 'Put it on your home screen', () => { b.remove(); f(); }); list.append(b); }
     s.append(list); if (d.offline) { const p = el('p', '', 'small'); p.textContent = 'Saved on this phone. Works without internet.'; s.append(p); }
   }

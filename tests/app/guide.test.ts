@@ -35,6 +35,13 @@ describe('the guide', () => {
   });
   it('points at the blackboard after a while, and is silent once it was asked', () => {
     const g = play('r1-umbrella', ['walk', 'look', 'write', 'goal r1-umbrella'], ['r1-wardrobe']); expect(g.see()).toBeNull();
-    expect(g.run(80 * 60)).toBe('stuck'); g.guide.asked(); expect(g.run(100 * 60)).toBeUndefined();
+    expect(g.run(90 * 60)).toBe('stuck'); g.guide.asked(); expect(g.run(10 * 60)).toBeUndefined();
+  });
+  it('does not call a plan that is still at work wrong', () => {
+    const g = play('r1-joint-effort', ['walk', 'look', 'write', 'edit', 'goal r1-joint-effort'], ['r1-wardrobe']), s = g.time.state;
+    s.player.pos = [s.bodies.table!.pos[0], s.bodies.table!.pos[1] + 1.4, s.bodies.table!.pos[2]]; g.run(30);
+    const on = (id: string) => ({ t: 'write', kind: 'minus', target: { on: 'body', id, face: '+z', u: 0, v: 0 }, ink: 1 }) as const, said = new Set<string | undefined>();
+    g.time.advance({ move: [0, 0], look: [0, 0], commands: [on('table'), on('crate')] }); for (let i = 0; i < 5 * 60; i++) said.add(g.run(1));
+    expect([...said].filter(x => x === 'rewind' || x === 'stuck')).toEqual([]);
   });
 });

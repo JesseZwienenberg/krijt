@@ -73,7 +73,7 @@ export class Game {
   // ------------------------------------------------------------ menu
   private menu(): void {
     this.touch.reset(); this.sound.scrape(0, false); this.persist();
-    this.hud.openMenu({ title: this.world.level.title, settings: this.save.settings, rooms: rooms(LEVELS, this.save), offline: storedOffline(), install: this.install.ready ? () => void this.install.ask() : null, restart: () => this.visit(this.world.level.id), go: id => this.visit(id) });
+    this.hud.openMenu({ title: this.world.level.title, settings: this.save.settings, rooms: rooms(LEVELS, this.save), offline: storedOffline(), install: this.install.ready ? () => void this.install.ask() : null, restart: () => this.visit(this.world.level.id), hint: this.world.level.room && this.state.solvedAt === null ? () => this.ask() : null, go: id => this.visit(id) });
   }
   private visit(id: string): void { this.open(id); this.persist(); this.enter(); }
   /** The back button of the phone. */
@@ -182,18 +182,20 @@ export class Game {
 
   /** `without` is the sign under the finger: its own doorway should not open below it. */
   private pickAt(x: number, y: number, without = 0): ReturnType<typeof pick> { const r = this.view.ray(x, y), s = this.state; return pick(this.world, without ? { ...s, signs: s.signs.filter(g => g.id !== without) } : s, r.o, r.d); }
+  /** The blackboard says a little more every time. */
+  private ask(): void { this.guide.asked(); this.quiet = 9; this.hud.say(this.world.level.board.hints[Math.min(2, this.hint++)]!, 8); this.sound.chalkDown(); this.sound.chalkUp(); }
   private tap(x: number, y: number): void {
     if (!this.running || this.page || this.rewinding || this.leaving >= 0) return;
    
     const p = this.pickAt(x, y);
     if (!p) return;
-    if (p.kind === 'board') { this.guide.asked(); this.quiet = 7; this.hud.say(this.world.level.board.hints[Math.min(2, this.hint++)]!, 6); this.sound.chalkDown(); this.sound.chalkUp(); return; }
+    if (p.kind === 'board') { this.ask(); return; }
     if (p.kind === 'cat') { this.sound.purr(); this.show(this.teacher.say('cat')); return; }
     if (p.kind === 'note') { this.note(p.note as NoteKey); return; }
     if (p.kind !== 'target') {
       // Chalk does not hold here: it crumbles and falls. Far away the grains are larger, so that you still see it.
       const far = Math.max(1, Math.hypot(...p.at.map((c, i) => c - this.eye.pos[i]!)) / 2.5); this.view.chalkDust.emit(p.at, 0.06 * far, 0.35 * far, 0.016 * far, 22, 1);
-      this.sound.pick(false); { const line = this.teacher.tapped(this.world, p.at); if (line || this.guide.pokes++ > 2) this.show(line); else { this.quiet = 4; this.hud.say(GUIDE.paper, 4); } } return;
+      this.sound.pick(false); { const line = this.teacher.tapped(this.world, p.at); if (line || !this.world.level.chalk || this.tip || this.guide.pokes++ > 2) this.show(line); else { this.quiet = 4; this.hud.say(GUIDE.paper, 4); } } return;
     }
     if (p.sign !== null) {
       if (!this.frozen) { this.freeze(true); return; }
@@ -290,15 +292,17 @@ export class Game {
   /** A line of Mr. Kwast. He keeps quiet while the guide talks, unless it answers what you just did. */
   private show(line: string | null, answer = false): void { if (!line || (this.tip && !answer)) return; const long = Math.max(3.6, 1.6 + line.length * 0.055); if (answer) this.quiet = long; this.hud.say(line, long); }
   /** The guide: what to do now, and where on the screen that is. */
+  private called = '';
   private lead(dt: number, context: Now['context']): void {
     this.quiet = Math.max(0, this.quiet - dt);
     const busy = !this.running || this.paused || this.leaving >= 0 || this.rewinding > 0 || this.quiet > 0 || this.view.page > 0.3 || !this.save.settings.guide;
     const tip = this.guide.see({ world: this.world, state: this.state, dt, page: !!this.page, busy, context, solved: this.solved }); if (tip && !this.tip) this.hud.hush(); this.tip = tip;
+    if (this.called !== (tip?.el ?? '')) { if (this.called) document.querySelector(this.called)?.classList.remove('call'); this.called = tip?.el ?? ''; if (this.called) document.querySelector(this.called)?.classList.add('call'); }
     if (!tip) { this.coach.show(null); return; }
-    const c: Coaching = { id: tip.id, text: tip.text, ...(tip.hand ? { hand: tip.hand } : {}) }, box = tip.el ? document.querySelector(tip.el)?.getBoundingClientRect() : null;
-    if (box?.width) c.mark = { x: box.left + box.width / 2, y: box.top + box.height / 2, kind: 'ring', turn: 0 };
+    const c: Coaching = { id: tip.id, text: tip.text, ...(tip.low ? { low: true } : {}), ...(tip.hand ? { hand: tip.hand } : {}) }, box = tip.el ? document.querySelector(tip.el)?.getBoundingClientRect() : null;
+    if (box?.width && !tip.at) c.mark = { x: box.left + box.width / 2, y: box.top + box.height / 2, kind: 'ring', turn: 0 };
     else if (tip.at && !(this.frozen && tip.id.startsWith('goal'))) {
-      const q = this.view.project(tip.at), w = innerWidth, h = innerHeight, m = 70, inside = q.ahead && q.x > m && q.x < w - m && q.y > m && q.y < h - 40, x = Math.max(m, Math.min(w - m, q.x)), y = Math.max(m + 40, Math.min(h - m, q.y));
+      const q = this.view.project(tip.at), w = innerWidth, h = innerHeight, m = 70, inside = q.ahead && q.x > m && q.x < w - m && q.y > (tip.low ? 60 : m) && q.y < h - 40, x = Math.max(m, Math.min(w - m, q.x)), y = Math.max(tip.low ? m : m + 40, Math.min(h - m, q.y));
       // Out of view: an arrow at the edge, that says which way to turn.
       c.mark = inside ? { x: q.x, y: q.y, kind: tip.tap ? 'tap' : 'arrow', turn: 0 } : { x, y, kind: 'arrow', turn: (Math.atan2(-(q.x - x) || (x > w / 2 ? -1 : 1) * 0.01, q.y - y) * 180) / Math.PI };
     }
@@ -353,7 +357,12 @@ export class Game {
     if (this.rewinding > 0) {
       // Slow at first, faster the longer the button is held.
       this.rewinding += dt; const speed = Math.min(6, 1 + this.rewinding * 0.9); this.view.backwards = true; this.acc += dt * speed;
-      while (this.acc >= TICK) { this.acc -= TICK; this.prev = clone(this.state); if (!this.time.back()) { this.acc = 0; this.prev = clone(this.state); break; } this.rewound++; }
+      while (this.acc >= TICK) {
+        this.acc -= TICK; this.prev = clone(this.state); let more = false;
+        // Time in which nothing happened passes quickly, or holding the button seems to do nothing.
+        for (let i = 0; i < 30; i++) { const was = this.state; more = this.time.back(); if (!more) break; this.rewound++; if (happened(was, this.state)) break; }
+        if (!more) { this.acc = 0; this.prev = clone(this.state); break; }
+      }
       if (this.leaving >= 0) this.leaving = -1;
     } else if (!this.paused && this.leaving < 0) {
       this.pushing = null; this.acc += dt; let first = true;
@@ -381,7 +390,7 @@ export class Game {
     if (this.running) {
       this.showChalk(); this.hud.frozen(this.frozen); this.hud.waiting(!!this.half && this.rewinding <= 0);
       if (!this.paused && this.leaving < 0 && !this.frozen && (this.unsaved += dt) > AUTOSAVE) { this.unsaved = 0; this.persist(); }
-      const context = !this.page && !this.frozen && this.leaving < 0 && this.rewinding <= 0 ? contextAction(this.world, S)?.do ?? null : null; this.hud.context(context); this.lead(dt, context);
+      const context = !this.page && !this.frozen && this.leaving < 0 && this.rewinding <= 0 ? contextAction(this.world, S) : null; this.hud.context(context?.do ?? null); this.lead(dt, context);
       this.sound.tick(this.frozen);
     }
     if (this.debug) this.showStats(raw);
@@ -417,3 +426,8 @@ export class Game {
   private shown = 0;
   private showStats(ms: number): void { this.shown = this.shown * 0.9 + ms * 0.1; const s = this.view.stats; (this.hud.debug.firstChild as HTMLElement).textContent = `${this.shown.toFixed(1)} ms  ${s.calls} calls  ${(s.triangles / 1000).toFixed(0)}k tris  ${Math.round(s.width * this.ratio)}×${Math.round(s.height * this.ratio)}  tick ${this.state.tick} `; }
 }
+/** Whether anything but the clock and the eyes of the player differs. */
+const happened = (a: WorldState, b: WorldState): boolean => {
+  const far = (p: V3, q: V3): boolean => p.some((n, i) => Math.abs(n - q[i]!) > 1e-4);
+  return far(a.player.pos, b.player.pos) || a.player.holding !== b.player.holding || JSON.stringify(a.signs) !== JSON.stringify(b.signs) || Object.entries(a.bodies).some(([k, o]) => far(o.pos, b.bodies[k]!.pos)) || Object.entries(a.mechs).some(([k, m]) => m.active !== b.mechs[k]!.active);
+};

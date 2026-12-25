@@ -51,7 +51,7 @@ test('the credits show what the player wrote and lead back', async ({ page }) =>
 
 test('the guide tells a new player what to do, above the middle of the screen', async ({ page }) => {
   const p = await Player.open(page), card = page.locator('#coach .card'); await p.start();
-  await expect(card).toHaveText('Slide your left thumb to walk.'); const at = (await card.boundingBox())!; expect(at.y + at.height).toBeLessThan(206);
+  await expect(card).toHaveText('Slide your left thumb and keep holding to walk.'); const at = (await card.boundingBox())!; expect(at.y + at.height).toBeLessThan(206);
   await p.walk(0, -50, async () => /wardrobe/.test(await card.innerText())); await p.tap(457, 235); await expect(card).toContainText('Draw one line'); await page.waitForTimeout(1200);
   await p.stroke([370, 206], [560, 204]); await expect(card).toContainText('Press play'); await page.locator('#freeze').tap(); await expect(card).toContainText('fall up'); await expect(card).toContainText('walk out');
   expect(p.errors).toEqual([]);

@@ -1,6 +1,6 @@
 /** What the guide says. Plain words, no riddles: Mr. Kwast has those. */
 export const GUIDE = {
-  walk: 'Slide your left thumb to walk.',
+  walk: 'Slide your left thumb and keep holding to walk.',
   look: 'Slide your right thumb to look around.',
   hall: 'You are locked in, and the stairs to the front door are gone. Take the open doorway.',
   corridor: 'Start in the first classroom: the door with the − on it.',
@@ -12,19 +12,21 @@ export const GUIDE = {
   play: 'Time stands still while you write. Press play.',
   open: 'A − makes things fall up. The door is open: walk out.',
   wall: 'A wall cannot fall up. Tap your − to wipe it off, and write on the wardrobe.',
-  pick: 'You can carry this. Press to pick it up.',
+  pick: 'You can carry this. Press the button with the hand.',
   drop: 'Press again to put it down.',
-  edit: 'While time stands still: drag a sign to move it, tap it to wipe it off and get the chalk back.',
+  edit: 'Time stands still until you press play or walk. Changed your mind? Tap your sign to wipe it off.',
+  weak: 'It pulls up, but alone it is not strong enough.',
+  out: 'Well done. Walk to the way out.',
   rewind: 'Went wrong? Hold this button to turn back time.',
   half: 'Now write the other = on a second paper or thing.',
   paper: 'Chalk only holds on blank white paper, not here.',
-  stuck: 'Stuck? Tap the blackboard for a hint.',
+  stuck: 'Stuck? Tap the blackboard for a hint. Tap again for more.',
 } as const;
 
 /** Said once, on entering a room: where you want to go, and what is new. */
 export const GOALS: Record<string, string> = {
   'r1-joint-effort': 'The way out is up on the ledge. You have two pieces of chalk. What could lift you?',
-  'r1-umbrella': 'The way out is across the gap, too wide to jump. What could hold you up in the air a little longer?',
+  'r1-umbrella': 'The way out is across the gap. If you just walk off, you fall too soon. What could hold you up in the air a little longer?',
   'r1-equilibrium': 'You stand in a lift. The door is higher up, and only opens when the lift hangs still in front of it.',
   'r2-here-is-there': 'New sign: = (equals). Write it on two sheets of paper, and they become one doorway.',
   'r2-endless-fall': 'The way out is behind the planks. Something fast enough would break them.',
