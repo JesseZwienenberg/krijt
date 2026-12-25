@@ -26,6 +26,14 @@ export const chalkUsed = (s: WorldState): number => s.signs.reduce((n, g) => n +
 export const links = (s: WorldState): [string, string][] =>
   s.signs.flatMap(g => (g.kind === 'equals' && g.a.on === 'body' && g.b?.on === 'body' ? [[g.a.id, g.b.id] as [string, string]] : []));
 
+/** What you lift or push when you take hold of this: everything joined to it by = comes along. */
+export function joined(s: WorldState, id: string): string[] {
+  const out = [id], all = links(s);
+  for (const x of out) for (const [a, b] of all) { const o = a === x ? b : b === x ? a : null; if (o && !out.includes(o)) out.push(o); }
+  return out;
+}
+export const joinedMass = (w: World, s: WorldState, id: string): number => joined(s, id).reduce((n, i) => n + bodyMass(w, s, i), 0);
+
 /** A doorway mouth: a frame whose x is right, y is up and z is out of the surface, as seen from the front. */
 export interface Mouth { surface: Surface; sign: number; which: 0 | 1; at: V3; right: V3; up: V3; out: V3; size: [number, number]; scale: 1 | 2; minus: boolean }
 

@@ -1,6 +1,7 @@
 import { PLAYER, SIGNS, type Command, type ContextAction, type Refusal, type SignState, type SimEvent, type Target, type V3, type WorldState } from '../contracts';
 import { add, boxAt, dot, overlaps, sweep, type Box } from './geom';
-import { bodyBox, bodyHalf, bodyMass, bodyScale, chalkUsed, has, isOn, playerBox, playerHalf, strength } from './laws';
+import { bodyBox, bodyHalf, bodyScale, chalkUsed, has, isOn, joinedMass, playerBox, playerHalf, strength } from './laws';
+import { doorways, Space } from './doors';
 import { statics, type World } from './world';
 
 const sizeOf = (w: World, s: WorldState): Map<string, number> => new Map(w.bodyIds.map(id => [id, bodyScale(s, id)]));
@@ -45,13 +46,41 @@ function resize(w: World, s: WorldState, before: Map<string, number>): boolean {
   return true;
 }
 
+/** Every mouth lies on its paper as a whole, also when ×2 makes it twice as big. */
+const mouthsFit = (w: World, s: WorldState): boolean => doorways(w, s).flat().every(m => m.size[0] <= m.surface.size[0] + 1e-6 && m.size[1] <= m.surface.size[1] + 1e-6);
+
+/** What stood halfway in a doorway that closed or moved is put back in front of it. False when there is no room. */
+function eject(w: World, s: WorldState, old: SignState[]): boolean {
+  const was = doorways(w, { ...s, signs: old }).flat();
+  if (!was.length) return true;
+  const sp = new Space(w, s);
+  for (const id of ['player', ...w.bodyIds]) {
+    if (id !== 'player' && (s.bodies[id]!.broken || id === s.player.holding)) continue;
+    const at = id === 'player' ? s.player.pos : s.bodies[id]!.pos, box = id === 'player' ? playerBox(s) : bodyBox(w, s, id);
+    if (!sp.walls(id, box).some(b => overlaps(box, b, 1e-4))) continue;
+    let done = false;
+    for (const m of was) {
+      const z = dot(add(at, m.at, -1), m.out), h = [0, 1, 2].reduce((n, i) => n + Math.abs(m.out[i]! * (box.max[i]! - box.min[i]!)) / 2, 0);
+      if (z < -0.5 || z > h + 0.01) continue;
+      const to = add(at, m.out, h - z + 1e-4), half: V3 = [(box.max[0] - box.min[0]) / 2, (box.max[1] - box.min[1]) / 2, (box.max[2] - box.min[2]) / 2], there = boxAt(to, half);
+      const others = w.bodyIds.filter(o => o !== id && o !== s.player.holding && !s.bodies[o]!.broken).map(o => bodyBox(w, s, o));
+      if ([...sp.walls(id, there), ...others].some(b => overlaps(there, b, 1e-4))) continue;
+      if (id === 'player') s.player.pos = to; else s.bodies[id]!.pos = to;
+      done = true; break;
+    }
+    if (!done) return false;
+  }
+  return true;
+}
+
 /** Changes the signs, and undoes the change when something no longer fits. */
 function change(w: World, s: WorldState, ev: SimEvent[], id: string, signs: SignState[]): boolean {
-  const old = s.signs, before = sizeOf(w, s), pos = w.bodyIds.map(i => [...s.bodies[i]!.pos] as V3);
+  const old = s.signs, before = sizeOf(w, s), pos = w.bodyIds.map(i => [...s.bodies[i]!.pos] as V3), me = [...s.player.pos] as V3;
   s.signs = signs;
-  if (resize(w, s, before)) return true;
+  if (mouthsFit(w, s) && resize(w, s, before) && eject(w, s, old)) return true;
   s.signs = old;
   w.bodyIds.forEach((i, n) => { s.bodies[i]!.pos = pos[n]!; });
+  s.player.pos = me;
   ev.push({ t: 'refused', why: 'no-room', id });
   return false;
 }
@@ -64,7 +93,7 @@ export function contextAction(w: World, s: WorldState): ContextAction {
   let best: ContextAction = null, score = 0.5;
   for (const id of w.bodyIds) {
     const def = w.body[id]!, b = s.bodies[id]!;
-    if (b.broken || def.rail || def.fixedXZ || def.strappedTo || bodyMass(w, s, id) > PLAYER.lift * strength(p.scale) + 1e-9) continue;
+    if (b.broken || def.rail || def.fixedXZ || def.strappedTo || joinedMass(w, s, id) > PLAYER.lift * strength(p.scale) + 1e-9) continue;
     const to = add(b.pos, eye, -1), box = bodyBox(w, s, id), me = playerBox(s);
     const gap = Math.hypot(...[0, 2].map(i => Math.max(0, box.min[i]! - me.max[i]!, me.min[i]! - box.max[i]!)));
     const gapY = Math.max(0, box.min[1] - me.max[1], me.min[1] - box.max[1]);
@@ -78,18 +107,32 @@ export function contextAction(w: World, s: WorldState): ContextAction {
 }
 
 /** Where a carried object is: in front of the chest, closer when there is no room. */
-export function carryAt(w: World, s: WorldState, id: string, solid: Box[]): { pos: V3; free: boolean } {
+export function carryAt(w: World, s: WorldState, id: string, sp: Space): { pos: V3; free: boolean } {
   const p = s.player, h = bodyHalf(w.body[id]!, s.bodies[id]!, bodyScale(s, id)), ph = playerHalf(p.scale);
   const f: V3 = [-Math.sin(p.yaw), 0, -Math.cos(p.yaw)], reach = Math.abs(f[0]) * (ph[0] + h[0]) + Math.abs(f[2]) * (ph[2] + h[2]);
   // Far enough that the boxes do not overlap for any angle.
   const far = Math.min((ph[0] + h[0]) / Math.max(1e-6, Math.abs(f[0])), (ph[2] + h[2]) / Math.max(1e-6, Math.abs(f[2])), reach + 1) + 0.02;
-  const blocks = [...solid, ...w.bodyIds.filter(o => o !== id && !s.bodies[o]!.broken).map(o => bodyBox(w, s, o))];
-  const y = p.grav * (-0.1 * p.scale);
+  const reachBox = boxAt(p.pos, playerHalf(p.scale)), g = sp.at('player', reachBox, 0.6 * p.scale), blocks = [...(g?.cut ?? sp.solid), ...w.bodyIds.filter(o => o !== id && !s.bodies[o]!.broken).map(o => bodyBox(w, s, o))];
+  const y = p.grav * Math.max(-0.1 * p.scale, h[1] - ph[1] + 0.02);
   for (let k = 0; k <= 8; k++) {
     const d = far * (1 - k / 8), pos = add([p.pos[0], p.pos[1] + y, p.pos[2]], f, d);
     if (!blocks.some(o => overlaps(boxAt(pos, h), o, 1e-4))) return { pos, free: k === 0 };
   }
   return { pos: add(p.pos, f, far * 0.3), free: false };
+}
+
+/** Puts down what is carried, with the speed of the player. False when there is no room for it. */
+function letGo(w: World, s: WorldState, ev: SimEvent[]): boolean {
+  const p = s.player, id = p.holding!, b = s.bodies[id]!, spot = carryAt(w, s, id, new Space(w, s));
+  if (overlaps(boxAt(spot.pos, bodyHalf(w.body[id]!, b, bodyScale(s, id))), playerBox(s), 1e-4)) return false;
+  p.holding = null; b.pos = spot.pos; b.vel = [...p.vel];
+  ev.push({ t: 'dropped', id });
+  return true;
+}
+/** What became too heavy, by a sign or by an =, slips out of your hands as soon as there is room. */
+export function tire(w: World, s: WorldState, ev: SimEvent[]): void {
+  const id = s.player.holding;
+  if (id && joinedMass(w, s, id) > PLAYER.lift * strength(s.player.scale) + 1e-9) letGo(w, s, ev);
 }
 
 export function command(w: World, s: WorldState, c: Command, ev: SimEvent[]): void {
@@ -128,12 +171,7 @@ export function command(w: World, s: WorldState, c: Command, ev: SimEvent[]): vo
       const a = contextAction(w, s), p = s.player;
       if (!a) return;
       if (a.do === 'pick') { p.holding = a.id; s.bodies[a.id]!.vel = [0, 0, 0]; ev.push({ t: 'picked', id: a.id }); return; }
-      const spot = carryAt(w, s, a.id, statics(w, s)), h = bodyHalf(w.body[a.id]!, s.bodies[a.id]!, bodyScale(s, a.id));
-      if (overlaps(boxAt(spot.pos, h), playerBox(s), 1e-4)) { ev.push({ t: 'refused', why: 'no-room', id: a.id }); return; }
-      p.holding = null;
-      const b = s.bodies[a.id]!;
-      b.pos = spot.pos; b.vel = [...p.vel];
-      ev.push({ t: 'dropped', id: a.id });
+      if (!letGo(w, s, ev)) ev.push({ t: 'refused', why: 'no-room', id: a.id });
       return;
     }
   }
