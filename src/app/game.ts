@@ -204,7 +204,7 @@ export class Game {
       this.queue.push({ t: 'erase', sign: p.sign }); return;
     }
     const pending = this.state.signs.some(g => g.kind === 'equals' && !g.b);
-    if (!pending && this.chalk <= 0) { this.hud.noChalk(); this.sound.refused(); this.freeze(true); return; }
+    if (!pending && this.chalk <= 0) { this.hud.noChalk(); this.sound.refused(); this.freeze(true); if (!lawless(this.world, this.state)) { this.quiet = 5; this.hud.say(GUIDE.spent, 5); } return; }
     this.openPage(p.target);
   }
 

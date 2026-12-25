@@ -23,6 +23,7 @@ export const GUIDE = {
   opened: 'The door is open. Now get there.',
   over: 'The = held up every sign, so your chalk is gone too. No stairs to the door yet? Hold this button to turn back time.',
   wipe: 'Time stands still. Tap the sign again to wipe it off, or drag it somewhere else.',
+  spent: 'All your chalk is on the paper. Tap one of your signs to wipe it off, and you have that chalk back.',
   sunk: 'The furniture lies too deep now. Hold this button to turn back time.',
   big: 'You are too big for the door. There is paper on the wall behind you.',
   out: 'Well done. The door is open: walk out.',
