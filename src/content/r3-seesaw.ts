@@ -1,5 +1,5 @@
 import type { LevelData } from '../contracts';
-import { box, doorHole, EAST, prop, stairs, THICK as T, wall, wayOut, WEST, windows } from './build';
+import { box, doorHole, EAST, kerb, prop, stairs, THICK as T, wall, wayOut, WEST, windows } from './build';
 
 /**
  * 9. The Seesaw. Idea: twice the size is eight times the mass, and distance multiplies again: 8 × 4 = 16 × 2.
@@ -17,6 +17,7 @@ export const seesaw: LevelData = {
   solids: [
     // The near floor leaves a slot for the plank and its trays, which stay in reach along the whole right-hand side.
     box('floor', [-W - T, PIT, 0], [-PW / 2 - 0.05, 0, Z1 + T]), box('floor', [GAP, PIT, 0], [W + T, 0, Z1 + T]),
+    kerb(-W + 1.1, -PW / 2 - 0.05, 0), kerb(GAP, W, 0),
     box('floor', [-PW / 2 - 0.05, PIT, END], [GAP, 0, Z1 + T]),
     box('stone', [-W - T, PIT - T, Z0 - T], [W + T, PIT, Z1 + T]), box('floor', [-W - T, PIT, Z0 - T], [W + T, FAR, -L - 0.05]),
     ...stairs([-W, -W + 1.1], 0, 0, -4.2, PIT, PIT),

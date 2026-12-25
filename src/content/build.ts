@@ -4,6 +4,9 @@ import type { Exit, Mechanism, PropDef, Solid, SolidLook, V3 } from '../contract
 
 export const box = (look: SolidLook, min: V3, max: V3, id?: string): Solid => ({ look, min, max, ...(id ? { id } : {}) });
 
+/** A low kerb along the edge of a drop at `z`, on the floor side (towards +z), so that nobody walks off without seeing it. */
+export const kerb = (x0: number, x1: number, z: number, y = 0): Solid => box('wood', [x0, y, z], [x1, y + 0.12, z + 0.22]);
+
 export interface Hole { from: number; to: number; y0: number; y1: number }
 
 /** A wall along x or z, `thick` metres deep, with rectangular holes for windows and doors. */

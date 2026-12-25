@@ -68,6 +68,7 @@ export const LINES = {
   tooTall: ['The door was not made for this answer. Reduce. There is paper behind you.'],
   shrink: ['One doorway made you big. The same doorway, the other way round, makes you small. Look at the back of the wall.'],
   shrinkHow: ['= on both papers up here, × 2 on the large one. Then walk in at the large one.'],
+  paperBehind: ['The door is below you, and you are not. There is paper behind you, on both sides of the gap.'],
   threeOfFour: ['Three out of four. In my lessons that is a pass. Not on this button.'],
   // In between.
   shy: ['It is shy.'],
