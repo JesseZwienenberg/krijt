@@ -8,6 +8,7 @@ First-person puzzle game in the browser. The full brief is `docs/BRIEF.md`; read
 - `npm run typecheck`, `npm test` (vitest), `npm run e2e` (Playwright by touch, needs a build first).
 - `npx playwright test -g "<name>"` for one touch test.
 - `?debug` shows frame time, draw calls and a level list, and puts the game on `window.krijt`. `?debug&level=<id>` jumps, `&r=0.4` sets the resolution. `krijt.held = true` stops the clock, and `krijt.advance(ms)` moves it by hand: use that for screenshots.
+- `/tools/gallery/` on the local server shows rooms with every body, mechanism, prop and kind of doorway. From a script: `gallery.open(id)`, `gallery.write(kind, target)`, `gallery.shot(eye, yaw, pitch)`.
 - `node tools/icon.mjs` draws the app icons again.
 
 ## Non-negotiables
@@ -35,7 +36,7 @@ First-person puzzle game in the browser. The full brief is `docs/BRIEF.md`; read
 
 - `src/contracts`: types for level data, world state, intents and events. A level is typed data (`src/content/r1-wardrobe.ts` is the example).
 - `src/sim`: `step(world, state, intent)` runs one tick of 1/60 s and returns events. `laws.ts` holds what each sign means; ask it for mass, size and gravity instead of reading signs elsewhere. `vertical.ts` puts everything that must move together in one group: total force / total mass. `Timeline` records inputs and rewinds exactly. `predict` runs ahead for the dotted line.
-- `src/render`: `View` reads the state and draws. `materials.ts` has the ink shader; `room.ts` turns solids into walls with only their real edges, and bakes a 3D grid used for corner shade and for the flow of paint. `props.ts` has the furniture. Use colours from `palette.ts` only.
+- `src/render`: `View` reads the state and draws. `materials.ts` has the ink shader; `room.ts` turns solids into walls with only their real edges, and bakes a 3D grid used for corner shade and for the flow of paint. `props.ts` has the furniture. Use colours from `palette.ts` only. `doorways.ts` draws the world again through each mouth, counting depth in the stencil: solid things are on layer 0, and lines, chalk, glass and dust on layer 1. Give a new world material to `keep()`, or it ignores the stencil. `bodies.ts`, `mechanisms.ts` and the `props*.ts` files hold the looks; a prop is one function in a table.
 - `src/app/game.ts`: the loop, writing on a page, taps, saving.
 
 ## Rules of the repository

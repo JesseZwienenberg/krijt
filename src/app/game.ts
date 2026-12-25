@@ -89,7 +89,7 @@ export class Game {
     if (ms > 400 || this.q.get('r')) return;
     this.slow = this.slow * 0.95 + ms * 0.05; if (++this.frames < 90) return;
     const d = this.view.detail;
-    if (this.slow > 21) { this.frames = 0; if (this.ratio > 0.85) this.ratio = Math.max(0.8, this.ratio * 0.86); else if (d > 0.4) { this.view.detail = d > 0.7 ? 0.5 : 0.2; return; } else if (this.ratio > 0.6) this.ratio = 0.6; else return; this.resize(); }
+    if (this.slow > 21) { this.frames = 0; if (this.ratio > 0.85) this.ratio = Math.max(0.8, this.ratio * 0.86); else if (d > 0.4) { this.view.detail = d > 0.7 ? 0.5 : 0.2; return; } else if (this.view.depth > 1) { this.view.depth--; return; } else if (this.ratio > 0.6) this.ratio = 0.6; else return; this.resize(); }
     else if (this.slow < 11 && this.frames > 900 && this.ratio < this.maxRatio) { this.frames = 0; this.ratio = Math.min(this.maxRatio, this.ratio * 1.1); this.resize(); }
   }
 
@@ -310,5 +310,5 @@ export class Game {
   // ------------------------------------------------------------ debug
   private debugBar(): void { const d = this.hud.debug; d.classList.remove('hidden'); const t = document.createElement('span'), s = document.createElement('select'); s.append(...LEVELS.map(l => new Option(l.id, l.id, false, l.id === this.world.level.id))); s.onchange = () => { this.open(s.value); this.hud.clear(); this.running = true; this.enter(); }; d.append(t, s); }
   private shown = 0;
-  private showStats(ms: number): void { this.shown = this.shown * 0.9 + ms * 0.1; const s = this.view.stats; (this.hud.debug.firstChild as HTMLElement).textContent = `${this.shown.toFixed(1)} ms  ${s.calls} calls  ${(s.triangles / 1000).toFixed(0)}k tris  ${Math.round(s.width * this.ratio)}×${Math.round(s.height * this.ratio)}  tick ${this.state.tick} `; }
+  private showStats(ms: number): void { this.shown = this.shown * 0.9 + ms * 0.1; const s = this.view.stats; (this.hud.debug.firstChild as HTMLElement).textContent = `${this.shown.toFixed(1)} ms  ${s.calls} calls  ${(s.triangles / 1000).toFixed(0)}k tris  ${s.views} views  ${Math.round(s.width * this.ratio)}×${Math.round(s.height * this.ratio)}  tick ${this.state.tick} `; }
 }

@@ -10,7 +10,7 @@ export class Dust {
   constructor(color: 'red' | 'paper', private readonly n: number) {
     this.pos = new Float32Array(n * 3); this.dot = new Float32Array(n * 2); this.vel = new Float32Array(n * 3); this.age = new Float32Array(n).fill(9); this.life = new Float32Array(n).fill(1);
     this.geo.setAttribute('position', new THREE.BufferAttribute(this.pos, 3)); this.geo.setAttribute('dot', new THREE.BufferAttribute(this.dot, 2));
-    this.points = new THREE.Points(this.geo, dotMaterial(color)); this.points.frustumCulled = false; this.points.renderOrder = 5;
+    this.points = new THREE.Points(this.geo, dotMaterial(color)); this.points.frustumCulled = false; this.points.layers.set(1); this.points.renderOrder = 5;
   }
   emit(at: V3, spread: number, speed: number, size: number, count: number, life = 0.9): void {
     for (let c = 0; c < count; c++) {
@@ -41,7 +41,7 @@ export class FuturePath {
   readonly points: THREE.Points; private geo = new THREE.BufferGeometry(); private pos = new Float32Array(256 * 3); private dot = new Float32Array(256 * 2);
   constructor() {
     this.geo.setAttribute('position', new THREE.BufferAttribute(this.pos, 3)); this.geo.setAttribute('dot', new THREE.BufferAttribute(this.dot, 2));
-    this.points = new THREE.Points(this.geo, dotMaterial('red')); this.points.frustumCulled = false; this.points.renderOrder = 6; this.points.visible = false;
+    this.points = new THREE.Points(this.geo, dotMaterial('red')); this.points.frustumCulled = false; this.points.layers.set(1); this.points.renderOrder = 6; this.points.visible = false;
   }
   set(paths: number[][][]): void {
     let n = 0;
