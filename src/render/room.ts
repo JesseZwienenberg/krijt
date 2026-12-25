@@ -5,7 +5,7 @@ import { Drawing, KIND } from './draw';
 import type { Paint } from './palette';
 
 const LOOK: Record<Exclude<SolidLook, 'none' | 'glass'>, [Paint, (typeof KIND)[keyof typeof KIND]]> = {
-  floor: ['floor', KIND.floor], wall: ['wall', KIND.tiled], plaster: ['plaster', KIND.plaster], ceiling: ['ceiling', KIND.plaster], wood: ['wood2', KIND.wood], tiles: ['tile', KIND.plain], stone: ['stone', KIND.plaster],
+  floor: ['floor', KIND.floor], wall: ['wall', KIND.tiled], plaster: ['plaster', KIND.plaster], ceiling: ['ceiling', KIND.plaster], wood: ['wood2', KIND.wood], tiles: ['tile', KIND.tiles], stone: ['stone', KIND.plaster],
 };
 const inBox = (p: V3, b: { min: V3; max: V3 }, e = 0): boolean => p[0] > b.min[0] - e && p[0] < b.max[0] + e && p[1] > b.min[1] - e && p[1] < b.max[1] + e && p[2] > b.min[2] - e && p[2] < b.max[2] + e;
 
@@ -29,6 +29,20 @@ export function drawSolids(d: Drawing, level: LevelData): void {
     }
   }
   drawEdges(d, solids, near, inside);
+}
+
+/** Panes: returns their drawing, for the glass material; the outline goes with the other lines. */
+export function drawGlass(lines: Drawing, level: LevelData): Drawing {
+  const d = new Drawing();
+  lines.weight = 0.8;
+  for (const s of level.solids) if (s.look === 'glass') {
+    const [w, h, l] = s.max.map((c, i) => c - s.min[i]!) as V3, m = new THREE.Matrix4().makeTranslation(...(s.min.map((c, i) => (c + s.max[i]!) / 2) as V3)), g = new THREE.BoxGeometry(w, h, l);
+    d.geo(g, m, 'paper', KIND.plain, 0);
+    const e = new THREE.EdgesGeometry(g).applyMatrix4(m).attributes.position!.array;
+    for (let i = 0; i < e.length; i += 6) lines.edge(e[i]!, e[i + 1]!, e[i + 2]!, e[i + 3]!, e[i + 4]!, e[i + 5]!);
+  }
+  lines.weight = 1;
+  return d;
 }
 
 function drawEdges(d: Drawing, solids: Solid[], near: (p: V3) => boolean, inside: (p: V3) => boolean): void {

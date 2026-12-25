@@ -22,6 +22,13 @@ One line per choice that the brief left open.
 - Phase 1: a mouth that would not fit on its paper is refused, also when ×2 is written later.
 - Phase 1: when a doorway closes or moves, whoever stood in it is put back in front of it.
 - Phase 1: the seesaw is a plank with trays beside it, so that a crate twice as big does not block the bridge.
+- Phase 1: the handwriting of an = stays where it was written and hangs in the opening, so you can still move or erase it there. It fades when you walk through it.
+- Phase 1: doorways are drawn three deep, and at most nine views per picture. Every repetition is a little paler and the last one is blank paper.
+- Phase 1: half an = on a wall shows a dashed outline of the opening to come.
+- Phase 1: you do not see yourself through a doorway. A drawn player would block small openings and spoil the view.
+- Phase 1: a table that takes chalk wears a cloth, a cage has a slate on its bars and a bookcase has a sheet pinned over it, so that writable always means clean paper.
+- Phase 1: a button that needs more than one crate shows that number as small squares.
+- Phase 1: when frames are slow, doorways lose levels after hatching has been thinned.
 - Phase 1: the last door of the corridor is on a wall that moves (`shy` in the contracts). Players and wall jump back together by a whole number of bays, so the corridor can grow forever in a small world.
 - Phase 1: Mr. Kwast's assumption is a mechanism (`proof`). Erasing it ends every law, his signs included, so the finale needs no special code in the signs.
 - Phase 1: when a doorway turns the player, the simulation is upright at once and only the eyes swing after it, so that a turn never changes what a law does.

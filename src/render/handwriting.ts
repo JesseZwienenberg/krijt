@@ -55,13 +55,15 @@ export function neat(kind: 'minus' | 'equals' | 'double', half: 0 | 1 = 0): InkP
 
 /** One written sign half in the world. */
 export class InkMesh {
-  readonly mesh: THREE.Mesh; private mat: THREE.ShaderMaterial;
+  readonly mesh: THREE.Mesh; private double: THREE.Mesh | null = null; private mat: THREE.ShaderMaterial;
   constructor(strokes: InkPoint[][], white = false, width = 0.05) {
     this.mat = chalkMaterial(white);
     this.mesh = new THREE.Mesh(handwritingGeometry(strokes, width), this.mat);
-    this.mesh.renderOrder = 4; this.mesh.frustumCulled = false; this.mesh.matrixAutoUpdate = false;
+    this.mesh.renderOrder = 4; this.mesh.frustumCulled = false; this.mesh.matrixAutoUpdate = false; this.mesh.layers.set(1);
   }
   set draw(v: number) { this.mat.uniforms.uDraw!.value = v; }
+  /** Hanging in an open doorway: it fades when you walk through it. */
+  set hang(on: boolean) { this.mat.uniforms.uHang!.value = on ? 1 : 0; }
   set fade(v: number) { this.mat.uniforms.uFade!.value = v; }
   redraw(strokes: InkPoint[][]): void { this.mesh.geometry.dispose(); this.mesh.geometry = handwritingGeometry(strokes); }
   place(at: V3, right: V3, up: V3, normal: V3, scale: number): void {
@@ -69,5 +71,11 @@ export class InkMesh {
     this.mesh.matrix.set(right[0] * scale, up[0] * scale, normal[0], at[0] + normal[0] * e, right[1] * scale, up[1] * scale, normal[1], at[1] + normal[1] * e, right[2] * scale, up[2] * scale, normal[2], at[2] + normal[2] * e, 0, 0, 0, 1);
     this.mesh.matrixWorldNeedsUpdate = true;
   }
-  dispose(): void { this.mesh.removeFromParent(); this.mesh.geometry.dispose(); this.mat.dispose(); }
+  /** The same writing on the part of a thing that already came out of a doorway. */
+  twin(m: THREE.Matrix4 | null): void {
+    if (!m) { if (this.double) this.double.visible = false; return; }
+    if (!this.double) { this.double = new THREE.Mesh(this.mesh.geometry, this.mat); this.double.renderOrder = 4; this.double.frustumCulled = false; this.double.matrixAutoUpdate = false; this.double.layers.set(1); this.mesh.parent?.add(this.double); }
+    this.double.visible = true; this.double.matrix.multiplyMatrices(m, this.mesh.matrix); this.double.matrixWorldNeedsUpdate = true;
+  }
+  dispose(): void { this.double?.removeFromParent(); this.mesh.removeFromParent(); this.mesh.geometry.dispose(); this.mat.dispose(); }
 }

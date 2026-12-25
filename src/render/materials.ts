@@ -19,40 +19,59 @@ export const U = {
   /** 1 while the front moves, 0 when dry. */
   uWet: { value: 0 },
   uDetail: { value: 1 },
+  /** Camera metres per world metre: not 1 when you look through a doorway that changes size. */
+  uView: { value: 1 },
+  /** 1 takes all colour out of the world again. */
+  uDrain: { value: 0 },
+  /** Parts that were never drawn: centre and radius. */
+  uBlank: { value: Array.from({ length: 4 }, () => new THREE.Vector4(0, -999, 0, 0)) },
   uG: { value: Array.from({ length: 4 }, () => new THREE.Vector4(0, -999, 0, 0)) },
 };
 export const initNoise = (): void => { U.uN.value ??= noiseTexture(); };
 
-const NOISE = `
+export const NOISE = `
 uniform sampler2D uN;
 float vn(vec2 p){return texture2D(uN,p/32.).r;}
 float vn2(vec2 p){return texture2D(uN,p/32.).a;}
 float fb(vec2 p){return texture2D(uN,p/16.).g;}
 float h2(vec2 p){return texture2D(uN,(floor(p)+.5)/256.,-16.).b;}`;
 
-/** Materials drawn inside doorways get their stencil test from here. */
-export const inkMaterials: THREE.Material[] = [];
-const keep = <T extends THREE.Material>(m: T): T => { inkMaterials.push(m); return m; };
+/** Everything in the world is only drawn where the stencil says that you look through this many doorways. */
+const inkMaterials = new Set<THREE.Material>();
+export const keep = <T extends THREE.Material>(m: T): T => {
+  m.stencilWrite = true; m.stencilFunc = THREE.EqualStencilFunc; m.stencilRef = 0;
+  inkMaterials.add(m); m.addEventListener('dispose', () => inkMaterials.delete(m));
+  return m;
+};
+export const setStencil = (level: number): void => { for (const m of inkMaterials) m.stencilRef = level; };
 
-export interface InkOptions { map?: THREE.Texture; cut?: boolean; side?: THREE.Side; calm?: number }
+const BLANK = `
+uniform vec4 uBlank[4];
+float blank(vec3 w){float b=0.;for(int i=0;i<4;i++){float r=uBlank[i].w;if(r>0.)b=max(b,smoothstep(-.12,.22,r-length(w-uBlank[i].xyz)+(vn(w.xz*1.7+w.y*1.3)-.5)*r*.55+(vn2(w.xy*5.+w.z*4.)-.5)*.3));}return b;}`;
+
+/** `cut`: only the part of the picture that is painted. `body`: can be sliced by a doorway. `wet`: always painted. */
+export interface InkOptions { map?: THREE.Texture; cut?: boolean; side?: THREE.Side; calm?: number; body?: boolean; wet?: boolean }
 
 /** Pen and watercolour. `kind` per vertex: 0 picture, 1 herringbone, 2 wood, 3 tiled wall, 4 plain, 5 chalk paper, 6 plaster, 7 light. */
 export function inkMaterial(o: InkOptions = {}): THREE.ShaderMaterial {
   return keep(new THREE.ShaderMaterial({
     side: o.side ?? THREE.FrontSide,
-    uniforms: { ...U, map: { value: o.map ?? null }, uCalm: { value: o.calm ?? 0 }, uScale: { value: 1 } },
-    defines: { ...(o.map ? { USE_PICTURE: 1 } : {}), ...(o.cut ? { CUT: 1 } : {}) },
+    uniforms: { ...U, map: { value: o.map ?? null }, uCalm: { value: o.calm ?? 0 }, uScale: { value: 1 }, uLift: { value: 0 }, uCut: { value: new THREE.Vector4(0, 0, 0, 1) } },
+    defines: { ...(o.map ? { USE_PICTURE: 1 } : {}), ...(o.cut ? { CUT: 1 } : {}), ...(o.body ? { BODY: 1 } : {}), ...(o.wet ? { WET: 1 } : {}) },
     vertexShader: `
-attribute float kind;attribute vec3 color;varying float vK;varying vec3 vW,vN2,vO,vL,vC;varying vec2 vU;varying vec4 vS;uniform mat4 uSunMat;uniform float uScale;
-void main(){vK=kind;vC=color;vU=uv;vO=position*uScale;vL=normal;vec4 w=modelMatrix*vec4(position,1.);vW=w.xyz;vN2=normalize(mat3(modelMatrix)*normal);vS=uSunMat*vec4(w.xyz+vN2*.03,1.);gl_Position=projectionMatrix*viewMatrix*w;}`,
+attribute float kind;attribute vec3 color;varying float vK;varying vec3 vW,vN2,vO,vL,vC;varying vec2 vU;varying vec4 vS;uniform mat4 uSunMat;uniform float uScale,uLift;
+void main(){vK=kind;vC=color;vU=uv;vO=position*uScale;vO.y+=uLift;vL=normal;vec4 w=modelMatrix*vec4(position,1.);vW=w.xyz;vN2=normalize(mat3(modelMatrix)*normal);vS=uSunMat*vec4(w.xyz+vN2*.03,1.);gl_Position=projectionMatrix*viewMatrix*w;}`,
     fragmentShader: `
 precision highp float;precision highp sampler3D;
 varying float vK;varying vec3 vW,vN2,vO,vL,vC;varying vec2 vU;varying vec4 vS;
-uniform sampler3D uVol;uniform vec3 uVolMin,uVolSize,uSun,uLine,uSign;uniform sampler2D uShadow;uniform float uFront,uWet,uCalm,uBoil,uDetail,uT;uniform vec4 uG[4];uniform float uRef;
+uniform sampler3D uVol;uniform vec3 uVolMin,uVolSize,uSun,uLine,uSign;uniform sampler2D uShadow;uniform float uFront,uWet,uCalm,uBoil,uDetail,uT,uView,uDrain;uniform vec4 uG[4];uniform float uRef;
 #ifdef USE_PICTURE
 uniform sampler2D map;
 #endif
-${NOISE}
+#ifdef BODY
+uniform vec4 uCut;
+#endif
+${NOISE}${BLANK}
 // Line density stays the same on screen: with distance every second line fades away, so nothing crawls.
 float hatch(vec2 p,float a,float f,float w){
   if(w<.02)return 0.;
@@ -74,6 +93,9 @@ float shade(){
   return r*.25;
 }
 void main(){
+#ifdef BODY
+  if(dot(uCut.xyz,vW)+uCut.w<0.)discard;
+#endif
   vec3 N=normalize(vN2);if(!gl_FrontFacing)N=-N;
   vec3 base=vC,aN=abs(vL);
 #ifdef USE_PICTURE
@@ -83,7 +105,7 @@ void main(){
 #endif
 #endif
   vec2 q=aN.y>.6?vO.xz:(aN.x>.6?vO.zy:vO.xy);q+=aN.zx*3.7+aN.yy*1.3;
-  float n1=fb(q*1.3),dist=length(cameraPosition-vW),crack=0.,calm=uCalm,near=1.-smoothstep(4.,13.,dist);
+  float n1=fb(q*1.3),dist=length(cameraPosition-vW)*uView,crack=0.,calm=uCalm,near=1.-smoothstep(4.,13.,dist);
   if(vK<.5){}
   else if(vK<1.5){
     vec2 p=vO.xz*1.55;float r=mod(floor(p.x),2.),yy=p.y+(r<.5?p.x:-p.x),id=floor(yy*2.2),fy=fract(yy*2.2),fx=fract(p.x);
@@ -102,6 +124,11 @@ void main(){
   }else if(vK<4.5){base*=.92+.16*n1;}
   else if(vK<5.5){base=vec3(.985,.965,.915);calm=1.;}
   else if(vK<6.5){base*=.93+.14*n1;}
+  else if(vK<7.5){}
+  else if(vK<8.5){
+    vec2 p=q*3.3,f=fract(p),aw=fwidth(q)*3.3;crack=max(pen(min(f.x,1.-f.x),.016,aw.x),pen(min(f.y,1.-f.y),.016,aw.y));
+    float t=h2(floor(p)+3.);base=mix(base*.88,base*1.14,t);if(t>.95)base=vec3(.86,.72,.44);
+  }
 
   vec3 uvw=(vW-uVolMin)/uVolSize;
   float gap=texture(uVol,uvw+N*.42/uVolSize).r*2.;
@@ -123,7 +150,10 @@ void main(){
   wash=mix(wash*vec3(.79,.80,.93),wash*vec3(1.05,1.03,.96),mix(.14+.36*ao,1.,lit));
   // The uneven wet front. It runs ahead in corners, because the flow volume is shorter there.
   float flow=texture(uVol,uvw+N*.2/uVolSize).g*40.+(fb(q*.9+3.)-.5)*3.4+(vn(q*6.)-.5)*.35-(1.-ao)*.7;
-  float edge=uFront-flow,painted=smoothstep(0.,.10,edge);
+  float edge=uFront-flow,painted=smoothstep(0.,.10,edge)*(1.-uDrain);
+#ifdef WET
+  painted=1.;
+#endif
   vec3 dry=mix(paper*(.985+.03*n1),paper*vec3(.93,.925,.93),(1.-lit)*.35+(1.-ao)*.25);
 #ifdef USE_PICTURE
   // Before the paint comes, a picture is thinned black ink.
@@ -140,9 +170,14 @@ void main(){
   ink=max(ink,crack*mix(.45,.75,near)*(1.-smoothstep(9.,15.,dist)*.6));
   vec3 col=mix(w,uLine,ink*.66);
   col=mix(col,uLine,(1.-smoothstep(.055,.10,lum))*.75);
-  if(vK>6.5)col=mix(vec3(1.,.99,.955),vec3(.93,.95,.95),smoothstep(.42,.62,fb(q*.8)));
+  if(vK>6.5&&vK<7.5)col=mix(vec3(1.,.99,.955),vec3(.93,.95,.95),smoothstep(.42,.62,fb(q*.8)));
   col=mix(col,paper,smoothstep(7.,24.,dist)*.35);
   col=mix(col,col*mix(vec3(1.),uSign*1.25,.5),clamp(length(gl)*.45,0.,.5));
+  col=mix(col,paper,blank(vW));
+#ifdef WET
+  // The only place that was ever finished.
+  col=mix(paper,pow(pic.rgb,vec3(.92)),.96)*(1.-.10*smoothstep(.035,.0,abs(bl-.5)));
+#endif
   gl_FragColor=vec4(col,1.);
 }`,
   }));
@@ -150,16 +185,18 @@ void main(){
 
 /** Pen lines: one instance per edge, a tapered, crooked, doubled ribbon that overshoots its corners. */
 let line: THREE.ShaderMaterial | null = null;
-export const lineMaterial = (): THREE.ShaderMaterial => (line ??= keep(new THREE.ShaderMaterial({
-  uniforms: U, transparent: true, depthWrite: false, side: THREE.DoubleSide,
+export const lineMaterial = (): THREE.ShaderMaterial => (line ??= penMaterial());
+/** A pen of its own, for things that a doorway can slice. */
+export const penMaterial = (): THREE.ShaderMaterial => keep(new THREE.ShaderMaterial({
+  uniforms: { ...U, uCut: { value: new THREE.Vector4(0, 0, 0, 1) } }, transparent: true, depthWrite: false, side: THREE.DoubleSide,
   vertexShader: `
-attribute vec3 d,pa,pb;attribute vec2 sw;uniform float uLw,uBoil,uRef;uniform vec2 uRes;varying float vA,vD;
+attribute vec3 d,pa,pb;attribute vec2 sw;uniform float uLw,uBoil,uRef;uniform vec2 uRes;varying float vA,vD;varying vec3 vW;
 float h(float n){return fract(sin(n)*43758.5453);}
 void main(){
   float t=d.x,sd=d.y,lay=d.z,s=sw.x;
   vec4 a=modelViewMatrix*vec4(pa,1.),b=modelViewMatrix*vec4(pb,1.);float L=length(a.xyz-b.xyz);
   vec3 dir=(b.xyz-a.xyz)/max(L,1e-4);float ov=min(.05,L*.07)*(.4+h(s));a.xyz-=dir*ov;b.xyz+=dir*ov;
-  gl_Position=vec4(2.,2.,2.,1.);vA=0.;vD=0.;
+  gl_Position=vec4(2.,2.,2.,1.);vA=0.;vD=0.;vW=(modelMatrix*vec4(mix(pa,pb,t),1.)).xyz;
   float nz=-.06;if(a.z>nz&&b.z>nz)return;
   if(a.z>nz)a=mix(a,b,(nz-a.z)/(b.z-a.z));if(b.z>nz)b=mix(b,a,(nz-b.z)/(a.z-b.z));
   vec4 ca=projectionMatrix*a,cb=projectionMatrix*b,m=mix(a,b,t),c=projectionMatrix*m;
@@ -174,8 +211,34 @@ void main(){
   vec4 cz=projectionMatrix*vec4(m.xyz*.9955,1.);c.z=cz.z/cz.w*c.w;
   gl_Position=c;vD=c.w;vA=lay>.5?.55:.92;
 }`,
-  fragmentShader: `uniform vec3 uLine;varying float vA,vD;void main(){gl_FragColor=vec4(uLine,vA*(1.-smoothstep(5.,26.,vD)*.45));}`,
+  fragmentShader: `uniform vec3 uLine;uniform vec4 uCut;varying float vA,vD;varying vec3 vW;${NOISE}${BLANK}void main(){if(dot(uCut.xyz,vW)+uCut.w<0.)discard;gl_FragColor=vec4(uLine,vA*(1.-smoothstep(5.,26.,vD)*.45)*(1.-blank(vW)));}`,
+}));
+
+/** Window glass: almost nothing, with a few slanted strokes to say that it is there. */
+let glass: THREE.ShaderMaterial | null = null;
+export const glassMaterial = (): THREE.ShaderMaterial => (glass ??= keep(new THREE.ShaderMaterial({
+  uniforms: U, transparent: true, depthWrite: false, side: THREE.DoubleSide,
+  vertexShader: 'varying vec3 vW,vN2;void main(){vec4 w=modelMatrix*vec4(position,1.);vW=w.xyz;vN2=normal;gl_Position=projectionMatrix*viewMatrix*w;}',
+  fragmentShader: `varying vec3 vW,vN2;uniform vec3 uLine;uniform float uFront,uDrain;${NOISE}
+void main(){vec3 a=abs(vN2);vec2 q=a.y>.6?vW.xz:(a.x>.6?vW.zy:vW.xy);
+  float s=q.x*.8+q.y*.62,id=floor(s*.9),f=fract(s*.9),on=step(.45,h2(vec2(id,7.)));
+  float along=q.y*.8-q.x*.62,len=smoothstep(.45,.62,vn(vec2(along*.8,id*5.3)));
+  float px=fwidth(s*.9),w=.010+px*.5,st=0.;for(int i=0;i<3;i++){float o=.3+.09*float(i);st=max(st,1.-smoothstep(w,w+px,abs(f-o)));}
+  float ink=st*on*len*.34*smoothstep(.12,.03,px),shine=smoothstep(.2,.5,f)*smoothstep(.75,.5,f)*on*len*.22;
+  vec3 tint=mix(vec3(.93,.94,.93),vec3(.70,.86,.88),step(0.,uFront)*(1.-uDrain));
+  gl_FragColor=vec4(mix(mix(tint,vec3(1.),shine*2.),uLine,ink),clamp(.13+shine+ink,0.,1.));}`,
 })));
+
+/** A thin wash of ink on whatever is behind it: blots, and somebody's shadow. */
+export const stainMaterial = (map: THREE.Texture, strength: number): THREE.ShaderMaterial => keep(new THREE.ShaderMaterial({
+  uniforms: { ...U, map: { value: map }, uStrength: { value: strength } }, transparent: true, depthWrite: false,
+  vertexShader: 'varying vec2 vU,vP;void main(){vU=uv;vP=position.xy;vec4 p=modelViewMatrix*vec4(position,1.);gl_Position=projectionMatrix*p;vec4 z=projectionMatrix*vec4(p.xyz*.994,1.);gl_Position.z=z.z/z.w*gl_Position.w;}',
+  fragmentShader: `varying vec2 vU,vP;uniform sampler2D map;uniform float uStrength,uBoil;uniform vec3 uLine;${NOISE}
+void main(){float m=texture2D(map,vU+(vec2(vn(vP*7.+uBoil*.2),vn2(vP*7.))-.5)*.012).a;if(m<.02)discard;
+  float x=(vP.x*.7+vP.y*.72)*26.+(vn(vP*4.)-.5)*1.2,d=abs(fract(x)-.5)*2.,aa=min(fwidth(x)*2.,1.),h=smoothstep(.55+aa,.55-aa,d);h=mix(h,.5,smoothstep(.5,1.,aa));
+  float pool=smoothstep(.05,.45,m)*smoothstep(.95,.5,m);
+  gl_FragColor=vec4(uLine,m*mix(uStrength*(.55+.35*fb(vP*2.)+.25*pool)+h*.22*(1.-uStrength),1.,step(.95,uStrength)));}`,
+}));
 
 /** Depth from the sun. Window light does not cast a shadow. */
 export const shadowMaterial = (): THREE.ShaderMaterial => new THREE.ShaderMaterial({ side: THREE.DoubleSide, colorWrite: false, vertexShader: 'attribute float kind;varying float k;void main(){k=kind;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}', fragmentShader: 'varying float k;void main(){if(k>6.5)discard;gl_FragColor=vec4(1.);}' });
@@ -184,10 +247,10 @@ export const shadowMaterial = (): THREE.ShaderMaterial => new THREE.ShaderMateri
 export function chalkMaterial(white = false): THREE.ShaderMaterial {
   return keep(new THREE.ShaderMaterial({
     transparent: true, depthWrite: false, side: THREE.DoubleSide,
-    uniforms: { ...U, uDraw: { value: 1 }, uFade: { value: 1 }, uInkColor: white ? U.uWhite : U.uSign },
-    vertexShader: `attribute vec4 k;attribute vec2 e;varying vec4 vK;varying vec2 vP,vE;void main(){vK=k;vE=e;vP=position.xy;vec4 p=modelViewMatrix*vec4(position,1.);gl_Position=projectionMatrix*p;vec4 z=projectionMatrix*vec4(p.xyz*.99,1.);gl_Position.z=z.z/z.w*gl_Position.w;}`,
+    uniforms: { ...U, uDraw: { value: 1 }, uFade: { value: 1 }, uHang: { value: 0 }, uInkColor: white ? U.uWhite : U.uSign },
+    vertexShader: `attribute vec4 k;attribute vec2 e;varying vec4 vK;varying vec2 vP,vE;varying float vNear;uniform float uHang;void main(){vK=k;vE=e;vP=position.xy;vec4 p=modelViewMatrix*vec4(position,1.);vNear=mix(1.,smoothstep(.12,.7,abs(dot(normalize((modelViewMatrix*vec4(0.,0.,1.,0.)).xyz),p.xyz))),uHang);gl_Position=projectionMatrix*p;vec4 z=projectionMatrix*vec4(p.xyz*.99,1.);gl_Position.z=z.z/z.w*gl_Position.w;}`,
     fragmentShader: `
-varying vec4 vK;varying vec2 vP,vE;uniform float uDraw,uFade,uT;uniform vec3 uInkColor;${NOISE}
+varying vec4 vK;varying vec2 vP,vE;varying float vNear;uniform float uDraw,uFade,uT;uniform vec3 uInkColor;${NOISE}
 void main(){
   if(vK.z>uDraw)discard;
   // The tooth of the paper: chalk only touches the high parts, more so when it is pressed.
@@ -200,7 +263,7 @@ void main(){
   float dust=smoothstep(1.45,.3,across)*.17;
   // Erasing: the felt takes the dust off unevenly.
   float wipe=smoothstep(uFade-.25,uFade+.02,fb(vP*5.)*.9+.05);if(uFade<1.)a*=1.-wipe;
-  a=max(a*.96,dust*step(.999,uFade))*min(1.,uFade*4.);if(a<.02)discard;
+  a=max(a*.96,dust*step(.999,uFade))*min(1.,uFade*4.)*vNear;if(a<.02)discard;
   gl_FragColor=vec4(uInkColor*(1.06-.20*tooth)+.05*streak*(1.-tooth),a);
 }`,
   }));
@@ -210,8 +273,7 @@ void main(){
 export function dotMaterial(color: 'red' | 'paper'): THREE.ShaderMaterial {
   return keep(new THREE.ShaderMaterial({
     transparent: true, depthWrite: false, uniforms: { ...U, uDot: color === 'red' ? U.uSign : { value: new THREE.Color(PAPER).multiplyScalar(0.86) } },
-    vertexShader: `attribute vec2 dot;uniform vec2 uRes;varying float vA;void main(){vA=dot.y;vec4 v=modelViewMatrix*vec4(position,1.);gl_Position=projectionMatrix*v;gl_PointSize=dot.y>0.?max(2.,uRes.y*dot.x/-v.z):0.;}`,
+    vertexShader: `attribute vec2 dot;uniform vec2 uRes;uniform float uView;varying float vA;void main(){vA=dot.y;vec4 v=modelViewMatrix*vec4(position,1.);gl_Position=projectionMatrix*v;gl_PointSize=dot.y>0.?max(2.,uRes.y*dot.x*uView/-v.z):0.;}`,
     fragmentShader: `uniform vec3 uDot;varying float vA;void main(){float r=length(gl_PointCoord-.5);if(r>.5)discard;gl_FragColor=vec4(uDot,vA*smoothstep(.5,.34,r));}`,
   }));
 }
-export { NOISE };
