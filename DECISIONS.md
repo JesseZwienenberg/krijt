@@ -17,7 +17,7 @@ One line per choice that the brief left open.
 - Phase 1: Mr. Kwast's assumption is a mechanism (`proof`). Erasing it ends every law, his signs included, so the finale needs no special code in the signs.
 - Hand: the menu holds a list of all rooms. A room is open once the one before it is solved, so nobody gets stuck and nothing is given away: closed rooms have no name yet.
 - Hand: the phone's back button closes what is open, then opens the menu, and leaves the game only from there.
-- Hand: while an = waits for its other side, a slip of paper with "= ?" says so, and tapping it takes the half back.
+- Hand: while an = waits for its other side, a slip of paper with "= ?" says so, and tapping its × takes the half back.
 - Hand: when an = waits and there is no chalk for a −, a single stroke counts as the second =. The game doubles the player's own stroke.
 - Hand: you hear a sound straight and through every doorway. Through a mouth that makes things look twice as big it also sounds an octave lower.
 - Hand: each room has its own key for the piano, and an echo that fits its size.
@@ -69,6 +69,9 @@ One line per choice that the brief left open.
 - Ink: the world outside is only paint, without pen lines, and it runs over the edge of the page. Inside is the drawing, outside is not.
 - Ink: Lemma walks backwards in the last corridor and keeps her distance. In the finale she waits on top of the stairs under the door, and runs ahead when it opens.
 - Ink: at the end of an open passage hangs a picture of the place it leads to, darker in the distance, because a bare end looked like a niche.
+- The start of the game explains itself in plain words, against sections 6 and 11 of the brief: Jesse played it, did not know what to do, and asked for more help at the start. `src/app/guide.ts` leads through the hall, the corridor and The Wardrobe step by step, says once per room where the way out is and what is new, and points at the blackboard after 75 seconds. It can be switched off in the settings.
+- Chalk used is the most that was in use in this attempt, so a sign that was wiped off still counts, and what was rewound does not.
 - Hand: Mr. Kwast's lines appear at the top and not at the bottom, because the lower half belongs to what you carry and to your thumbs. They leave as soon as they can be read.
 - Hand: in portrait the sign buttons lie in a row at the bottom, so that they do not cover the page you write on.
 - Hand: picking up is drawn as a hand under a box and putting down as a box above the floor. A blind player read an arrow up as climbing.
+- Hand: the "= ?" slip lies beside the chalk and only its × takes a touch. In the middle it lay over the ceiling paper that a blind player wanted to write on.

@@ -15,14 +15,14 @@ export interface HudEvents {
 }
 /** One line in the list of rooms. `chalk` is set once it is solved. */
 export interface RoomRow { id: string; title: string; room: 0 | 1 | 2 | 3; open: boolean; here: boolean; record: number; chalk?: number; own?: boolean }
-export interface MenuData { title: string; settings: Settings; rooms: RoomRow[]; offline: boolean; install: (() => void) | null; restart(): void; go(id: string): void }
+export interface MenuData { title: string; settings: Settings; rooms: RoomRow[]; offline: boolean; install: (() => void) | null; restart(): void; hint: (() => void) | null; go(id: string): void }
 const ROOMS = ['The school', 'Negative Numbers', 'Equations', 'Powers'];
 const NAMES: Record<SignKind, string> = { minus: 'Write minus', equals: 'Write equals', double: 'Write times two' };
 
 export class Hud {
   private chalk = el('div', 'chalk'); private knob: SVGElement; private stickEl = el('div', 'stick', 'hidden', '<svg viewBox="-62 -62 124 124"><path d="M0 -57C34 -58 57 -33 56 1C55 33 32 57 -2 56C-34 55 -57 32 -56 -2C-55 -34 -31 -57 4 -57" stroke-width="2"/><circle class="knob" r="22" stroke-width="2.4"/></svg>');
   private menu = this.button('menu', 'Menu', ICON.menu); private rewindB = this.button('rewind', 'Rewind', ICON.rewind); private freezeB = this.button('freeze', 'Stop time', ICON.freeze); private contextB = this.button('context', 'Pick up', ICON.pick);
-  private page = el('div', 'pageui', 'hidden'); private signs = el('div', 'signs'); private guessEl = el('div', 'guess'); private sayEl = el('div', 'say', 'hidden'); private sheet: HTMLElement | null = null; private halfB = el('button', 'half', 'hidden', HALF);
+  private page = el('div', 'pageui', 'hidden'); private signs = el('div', 'signs'); private guessEl = el('div', 'guess'); private sayEl = el('div', 'say', 'hidden'); private sheet: HTMLElement | null = null; private halfB = el('div', 'half', 'hidden', HALF);
   /** Open menu pages, the last one on top. */
   private pages: HTMLElement[] = [];
   private sayTimer = 0; private seen = { chalk: '', context: '', go: false, guess: '', half: false };
@@ -32,7 +32,7 @@ export class Hud {
     this.knob = this.stickEl.querySelector('.knob')!;
     const back = this.button('back', 'Back', ICON.back);
     this.page.append(this.signs, back, this.guessEl);
-    this.sayEl.setAttribute('role', 'status'); this.contextB.classList.add('hidden'); this.halfB.setAttribute('aria-label', 'Take back the first half'); this.tap(this.halfB, () => on.cancelHalf());
+    this.sayEl.setAttribute('role', 'status'); this.contextB.classList.add('hidden'); { const x = el('button', 'half-back'); x.setAttribute('aria-label', 'Take back the first half'); this.tap(x, () => on.cancelHalf()); this.halfB.append(x); }
     root.append(this.chalk, this.stickEl, this.menu, this.rewindB, this.freezeB, this.contextB, this.halfB, this.page, this.sayEl, this.debug);
     this.tap(this.freezeB, () => on.freeze()); this.tap(this.contextB, () => on.context()); this.tap(back, () => on.back()); this.tap(this.menu, () => this.on.pause(true));
     const hold = (v: boolean) => (e: Event): void => { e.preventDefault(); this.rewindB.classList.toggle('held', v); on.rewind(v); };
@@ -51,7 +51,7 @@ export class Hud {
     this.chalk.classList.toggle('hidden', m === 'none'); if (m !== 'play') this.context(null);
     this.halfB.style.display = m === 'play' ? '' : 'none'; this.page.classList.toggle('hidden', m !== 'write'); if (m !== 'write') this.guess(null, false);
   }
-  setChalk(left: number, total: number): void { const k = `${left}/${total}`; if (k === this.seen.chalk) return; this.seen.chalk = k; this.chalk.innerHTML = Array.from({ length: total }, (_, i) => stick(i < left)).join(''); this.chalk.setAttribute('aria-label', `${left} of ${total} pieces of chalk left`); }
+  setChalk(left: number, total: number): void { const k = `${left}/${total}`; if (k === this.seen.chalk) return; this.seen.chalk = k; this.root.style.setProperty('--sticks', `${total}`); this.chalk.innerHTML = Array.from({ length: total }, (_, i) => stick(i < left)).join(''); this.chalk.setAttribute('aria-label', `${left} of ${total} pieces of chalk left`); }
   noChalk(): void { this.chalk.classList.remove('pulse'); void this.chalk.offsetWidth; this.chalk.classList.add('pulse'); }
   frozen(on: boolean): void { if (on === this.seen.go) return; this.seen.go = on; this.freezeB.classList.toggle('go', on); this.freezeB.innerHTML = round(on ? ICON.go : ICON.freeze); this.freezeB.setAttribute('aria-label', on ? 'Let time run' : 'Stop time'); }
   context(a: 'pick' | 'drop' | 'use' | null): void { const k = a ?? ''; if (k === this.seen.context) return; this.seen.context = k; this.contextB.classList.toggle('hidden', !a); if (a) { this.contextB.innerHTML = round(ICON[a]); this.contextB.setAttribute('aria-label', { pick: 'Pick up', drop: 'Put down', use: 'Use' }[a]); } }
@@ -98,7 +98,8 @@ export class Hud {
 
   openMenu(d: MenuData): void {
     const s = this.open('menu-page', d.title), list = el('div', '', 'words');
-    list.append(this.word('resume', 'Back to the room', () => this.back()), this.word('rooms-open', 'Rooms', () => this.rooms(d)), this.word('settings-open', 'Settings', () => this.settings(d.settings)), this.sure('restart', 'Start this room again', 'Everything back? Tap again', () => { this.closeMenu(); d.restart(); }));
+    list.append(this.word('resume', 'Back to the room', () => this.back())); if (d.hint) { const f = d.hint; list.append(this.word('hint', 'Give me a hint', () => { this.closeMenu(); f(); })); }
+    list.append(this.word('rooms-open', 'Rooms', () => this.rooms(d)), this.word('settings-open', 'Settings', () => this.settings(d.settings)), this.sure('restart', 'Start this room again', 'Everything back? Tap again', () => { this.closeMenu(); d.restart(); }));
     if (d.install) { const f = d.install, b = this.word('install', 'Put it on your home screen', () => { b.remove(); f(); }); list.append(b); }
     s.append(list); if (d.offline) { const p = el('p', '', 'small'); p.textContent = 'Saved on this phone. Works without internet.'; s.append(p); }
   }

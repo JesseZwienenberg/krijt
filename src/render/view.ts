@@ -409,6 +409,11 @@ void main(){
   /** Calls and triangles of the heaviest view; `views` is how many were drawn, doorways included. */
   get stats(): { calls: number; triangles: number; views: number; width: number; height: number } { const o = this.openings; return { calls: o.maxCalls, triangles: o.maxTriangles, views: o.views, width: Math.round(this.w), height: Math.round(this.h) }; }
 
+  /** Where a point in the room is on the screen, in pixels of the page. `ahead` is false when it is behind you. */
+  project(at: V3): { x: number; y: number; ahead: boolean } {
+    const c = new THREE.Vector3(...at).applyMatrix4(this.camera.matrixWorldInverse), ahead = c.z < -0.05; if (!ahead) return { x: this.w / 2 + c.x * 999, y: this.h / 2 - c.y * 99, ahead };
+    c.applyMatrix4(this.camera.projectionMatrix); return { x: ((c.x + 1) / 2) * this.w, y: ((1 - c.y) / 2) * this.h, ahead };
+  }
   /** A ray through a point on the screen, in pixels of the page. */
   ray(x: number, y: number): { o: V3; d: V3 } {
     const v = new THREE.Vector3((x / this.w) * 2 - 1, 1 - (y / this.h) * 2, 0.5).unproject(this.camera).sub(this.camera.position).normalize(), p = this.camera.position;

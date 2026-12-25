@@ -14,12 +14,14 @@ export interface Save {
   proof: number;
   /** Drawings found in the margins. */
   notes: string[];
+  /** What the guide does not have to explain again. */
+  learned: string[];
   settings: Settings;
 }
 /** `own` is set once the player has solved it in a way that is not the reference. */
 export interface Solved { chalk: number; ink: Handwriting[]; own?: boolean }
 const KEY = 'krijt.v1';
-export const fresh = (level: string): Save => ({ v: 1, level, state: null, ink: [], nextInk: 1, solved: {}, proof: 0, notes: [], settings: { ...DEFAULTS } });
+export const fresh = (level: string): Save => ({ v: 1, level, state: null, ink: [], nextInk: 1, solved: {}, proof: 0, notes: [], learned: [], settings: { ...DEFAULTS } });
 
 export function load(first: string): Save {
   try {

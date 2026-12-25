@@ -143,12 +143,16 @@ export class Hands {
       case 'context': { const was = (await this.tick(1)).player.holding; for (let i = 0; i < 3 && (await this.tick(2)).player.holding === was; i++) await this.button('#context'); expect((await this.tick(1)).player.holding).not.toBe(was); break; }
     }
   }
+  /** With SHOTS=<folder>, a picture after every step, to look at. */
+  async picture(name: string): Promise<void> {
+    if (!process.env.SHOTS) return;
+    await this.page.evaluate(() => { const g = window.krijt!; g.view.page = 0; g.advance(1000 / 60); }); await this.page.screenshot({ path: `${process.env.SHOTS}/${name}.jpg`, type: 'jpeg', quality: 80 });
+  }
   /** Plays the reference solution of this room. */
   async solve(level: LevelData, name?: string): Promise<void> {
     this.room(level); const sol = SOLUTIONS.find(x => x.level === level.id && (!name || x.name === name))!, d = new Dictation(level, new Timeline(compile(level), start(compile(level), this.solved))); sol.play(d);
     for (const [i, q] of d.steps.entries()) {
-      try { await this.do(q); } catch (e) { const s = await this.tick(0); await this.page.evaluate(() => { window.krijt!.advance(1); window.krijt!.view.page = 0; window.krijt!.advance(1); }); throw new Error(`${level.id}, step ${i} ${JSON.stringify(q)}: ${(e as Error).message}\nplayer ${JSON.stringify(s.player)}\nbodies ${JSON.stringify(Object.fromEntries(Object.entries(s.bodies).map(([k, b]) => [k, b.pos.map(n => +n.toFixed(2))])))}\nsigns ${s.signs.map(g => [g.a, g.b].map(t => t && `${t.id} ${t.u.toFixed(2)} ${t.v.toFixed(2)}`).join(' ') + ' ' + g.kind).join('; ')}`); }
-      if (process.env.SHOTS) { await this.page.evaluate(() => { const g = window.krijt!; g.view.page = 0; g.advance(16, true); }); await this.page.screenshot({ path: `${process.env.SHOTS}/${level.id}-${String(i).padStart(2, '0')}-${q.do}.jpg`, type: 'jpeg', quality: 80 }); }
+      try { await this.do(q); await this.picture(`${level.id}-${String(i).padStart(2, '0')}`); } catch (e) { const s = await this.tick(0); await this.page.evaluate(() => { window.krijt!.advance(1); window.krijt!.view.page = 0; window.krijt!.advance(1); }); throw new Error(`${level.id}, step ${i} ${JSON.stringify(q)}: ${(e as Error).message}\nplayer ${JSON.stringify(s.player)}\nbodies ${JSON.stringify(Object.fromEntries(Object.entries(s.bodies).map(([k, b]) => [k, b.pos.map(n => +n.toFixed(2))])))}\nsigns ${s.signs.map(g => [g.a, g.b].map(t => t && `${t.id} ${t.u.toFixed(2)} ${t.v.toFixed(2)}`).join(' ') + ' ' + g.kind).join('; ')}`); }
     }
     if (!(await this.tick(1)).exited) throw new Error(`${level.id}: did not get out`);
     this.solved.push(level.id);
