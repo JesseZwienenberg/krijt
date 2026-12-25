@@ -59,3 +59,16 @@ test('the guide tells a new player what to do, above the middle of the screen', 
   await p.stroke([370, 206], [560, 204]); await expect(card).toContainText('Press play'); await page.locator('#freeze').tap(); await expect(card).toContainText('fall up'); await expect(card).toContainText('walk out');
   expect(p.errors).toEqual([]);
 });
+
+test('a swipe to look around is not the second half of an =, one level stroke is', async ({ page }) => {
+  const p = await Player.open(page, '&level=r2-here-is-there'); await p.start(); await page.waitForTimeout(1500);
+  // The first half is there and the page for the second one is open, without the player having noticed.
+  await page.evaluate(async () => {
+    const g = window.krijt! as unknown as { queue: unknown[]; openPage(t: unknown): void }; g.queue.push({ t: 'write', kind: 'equals', target: { on: 'surface', id: 'wall', u: 0, v: 0 }, ink: 0 }, { t: 'freeze', on: true });
+    await new Promise(r => setTimeout(r, 400)); g.openPage({ on: 'surface', id: 'ceiling', u: 0, v: 0 });
+  });
+  const whole = (): Promise<boolean> => page.evaluate(() => !!window.krijt!.state.signs[0]?.b); await page.waitForTimeout(1200);
+  await p.stroke([420, 300], [500, 120]); await page.waitForTimeout(1800); expect(await whole()).toBe(false); await expect(page.locator('#pageui')).toBeVisible();
+  await p.stroke([370, 210], [560, 204]); await expect.poll(whole).toBe(true);
+  expect(p.errors).toEqual([]);
+});

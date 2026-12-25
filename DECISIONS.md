@@ -69,3 +69,4 @@ One line per choice that the brief left open.
 - Hand: in portrait the sign buttons lie in a row at the bottom, so that they do not cover the page you write on.
 - Hand: picking up is drawn as a hand under a box and putting down as a box above the floor. A blind player read an arrow up as climbing.
 - Hand: the "= ?" slip lies beside the chalk and only its × takes a touch. In the middle it lay over the ceiling paper that a blind player wanted to write on.
+- Hand: the second half of an = has to be one to four roughly level strokes above each other. A blind player who did not see the open page swiped to look around, and that counted as the second =.
