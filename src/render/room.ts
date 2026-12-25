@@ -1,0 +1,149 @@
+import * as THREE from 'three';
+import type { LevelData, Solid, SolidLook, V3 } from '../contracts';
+import { cross, DIRS } from '../sim/geom';
+import { Drawing, KIND } from './draw';
+import type { Paint } from './palette';
+
+const LOOK: Record<Exclude<SolidLook, 'none' | 'glass'>, [Paint, (typeof KIND)[keyof typeof KIND]]> = {
+  floor: ['floor', KIND.floor], wall: ['wall', KIND.tiled], plaster: ['plaster', KIND.plaster], ceiling: ['ceiling', KIND.plaster], wood: ['wood2', KIND.wood], tiles: ['tile', KIND.plain], stone: ['stone', KIND.plaster],
+};
+const inBox = (p: V3, b: { min: V3; max: V3 }, e = 0): boolean => p[0] > b.min[0] - e && p[0] < b.max[0] + e && p[1] > b.min[1] - e && p[1] < b.max[1] + e && p[2] > b.min[2] - e && p[2] < b.max[2] + e;
+
+/** Walls and floors from the solids: only faces you can see, and only the edges of the joined shape. */
+export function drawSolids(d: Drawing, level: LevelData): void {
+  const solids = level.solids.filter(s => s.look !== 'none' && s.look !== 'glass'), inside = (p: V3): boolean => solids.some(s => inBox(p, s));
+  const near = (p: V3): boolean => inBox(p, level.bounds, 0.001);
+  for (const s of solids) {
+    const [paint, kind] = LOOK[s.look as keyof typeof LOOK];
+    for (const axis of [0, 1, 2] as const) for (const sg of [-1, 1] as const) {
+      const a = ((axis + 1) % 3) as 0 | 1 | 2, b = ((axis + 2) % 3) as 0 | 1 | 2, x = sg > 0 ? s.max[axis] : s.min[axis];
+      let seen = false;
+      for (const u of [0.02, 0.25, 0.5, 0.75, 0.98]) for (const v of [0.02, 0.25, 0.5, 0.75, 0.98]) {
+        const p: V3 = [0, 0, 0]; p[axis] = x + sg * 0.004; p[a] = s.min[a] + (s.max[a] - s.min[a]) * u; p[b] = s.min[b] + (s.max[b] - s.min[b]) * v;
+        if (near(p) && !inside(p)) seen = true;
+      }
+      if (!seen) continue;
+      const q = (u: 0 | 1, v: 0 | 1): V3 => { const p: V3 = [0, 0, 0]; p[axis] = x; p[a] = u ? s.max[a] : s.min[a]; p[b] = v ? s.max[b] : s.min[b]; return p; };
+      const n: V3 = [0, 0, 0]; n[axis] = sg;
+      d.quad((sg > 0 ? [q(0, 0), q(1, 0), q(1, 1), q(0, 1)] : [q(0, 0), q(0, 1), q(1, 1), q(1, 0)]).flat(), n, paint, kind);
+    }
+  }
+  drawEdges(d, solids, near, inside);
+}
+
+function drawEdges(d: Drawing, solids: Solid[], near: (p: V3) => boolean, inside: (p: V3) => boolean): void {
+  const key = (n: number): number => Math.round(n * 1000);
+  for (const axis of [0, 1, 2] as const) {
+    const a = ((axis + 1) % 3) as 0 | 1 | 2, b = ((axis + 2) % 3) as 0 | 1 | 2;
+    const rows = new Map<string, { u: number; v: number; spans: [number, number][] }>();
+    for (const s of solids) for (const u of [s.min[a], s.max[a]]) for (const v of [s.min[b], s.max[b]]) {
+      const id = `${key(u)},${key(v)}`, r = rows.get(id) ?? { u, v, spans: [] };
+      r.spans.push([s.min[axis], s.max[axis]]);
+      rows.set(id, r);
+    }
+    const cuts = [...new Set(solids.flatMap(s => [key(s.min[axis]), key(s.max[axis])]))].sort((x, y) => x - y).map(n => n / 1000);
+    for (const { u, v, spans } of rows.values()) {
+      let from: number | null = null;
+      const end = (t: number): void => {
+        if (from === null) return;
+        const p: V3 = [0, 0, 0], q: V3 = [0, 0, 0]; p[a] = q[a] = u; p[b] = q[b] = v; p[axis] = from; q[axis] = t;
+        // Long lines are drawn in pieces, the way a hand would.
+        const n = Math.max(1, Math.round((t - from) / 4));
+        for (let i = 0; i < n; i++) d.edge(...(p.map((c, k) => c + ((q[k]! - c) * i) / n) as V3), ...(p.map((c, k) => c + ((q[k]! - c) * (i + 1)) / n) as V3));
+        from = null;
+      };
+      for (let i = 1; i < cuts.length; i++) {
+        const lo = cuts[i - 1]!, hi = cuts[i]!, mid = (lo + hi) / 2;
+        let draw = false;
+        if (hi - lo > 1e-3 && spans.some(([x, y]) => mid > x && mid < y)) {
+          const full = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([x, y]) => { const p: V3 = [0, 0, 0]; p[axis] = mid; p[a] = u + x! * 0.004; p[b] = v + y! * 0.004; return { in: inside(p), near: near(p) }; });
+          const n = full.filter(f => f.in).length;
+          draw = full.some(f => !f.in && f.near) && (n === 1 || n === 3 || (n === 2 && full[0]!.in === full[2]!.in));
+        }
+        if (draw) from ??= lo; else end(lo);
+      }
+      end(cuts[cuts.length - 1]!);
+    }
+  }
+}
+
+/** Clean paper with a thin double frame: this is what takes chalk. */
+export function drawPaper(d: Drawing, at: V3, normal: V3, up: V3, w: number, h: number): void {
+  const r = cross(up, normal), P = (x: number, y: number, z: number): V3 => at.map((c, i) => c + r[i]! * x + up[i]! * y + normal[i]! * z) as V3;
+  const a = P(-w / 2, -h / 2, 0.006), b = P(w / 2, -h / 2, 0.006), c = P(w / 2, h / 2, 0.006), e = P(-w / 2, h / 2, 0.006);
+  d.quad([a, b, c, e].flat(), normal as [number, number, number], 'paper', KIND.chalk);
+  for (const [i, wt] of [[0, 1.25], [0.055, 0.6]] as const) {
+    const q = [P(-w / 2 + i, -h / 2 + i, 0.008), P(w / 2 - i, -h / 2 + i, 0.008), P(w / 2 - i, h / 2 - i, 0.008), P(-w / 2 + i, h / 2 - i, 0.008)];
+    d.weight = wt;
+    q.forEach((p, k) => d.edge(...p, ...q[(k + 1) % 4]!));
+  }
+  d.weight = 1;
+}
+export const drawSurfaces = (d: Drawing, l: LevelData): void => l.surfaces.forEach(s => drawPaper(d, s.at, DIRS[s.normal], DIRS[s.up], s.size[0], s.size[1]));
+
+/** The empty space of a room on a coarse grid: how close the nearest wall is, and how far the paint has to flow. */
+export class Volume {
+  readonly min: V3; readonly n: V3; readonly tex: THREE.Data3DTexture;
+  private data: Uint8Array; private solid: Uint8Array;
+  readonly size: V3;
+  constructor(level: LevelData, readonly cell = 0.2) {
+    const pad = 0.4;
+    this.min = level.bounds.min.map(c => c - pad) as V3;
+    this.n = level.bounds.max.map((c, i) => Math.ceil((c + pad - this.min[i]!) / cell)) as V3;
+    this.size = this.n.map(c => c * cell) as V3;
+    const [nx, ny, nz] = this.n;
+    this.data = new Uint8Array(nx * ny * nz * 2); this.solid = new Uint8Array(nx * ny * nz);
+    const boxes = level.solids.filter(s => s.look !== 'glass');
+    for (let z = 0, i = 0; z < nz; z++) for (let y = 0; y < ny; y++) for (let x = 0; x < nx; x++, i++) {
+      const px = this.min[0] + (x + 0.5) * cell, py = this.min[1] + (y + 0.5) * cell, pz = this.min[2] + (z + 0.5) * cell;
+      let best = 0.5;
+      for (const b of boxes) {
+        const dx = Math.max(b.min[0] - px, 0, px - b.max[0]), dy = Math.max(b.min[1] - py, 0, py - b.max[1]), dz = Math.max(b.min[2] - pz, 0, pz - b.max[2]);
+        const q = dx * dx + dy * dy + dz * dz;
+        if (q < best * best) best = Math.sqrt(q);
+      }
+      this.data[i * 2] = best * 510; this.solid[i] = best <= 0 ? 1 : 0;
+    }
+    this.tex = new THREE.Data3DTexture(this.data, nx, ny, nz);
+    this.tex.format = THREE.RGFormat; this.tex.minFilter = this.tex.magFilter = THREE.LinearFilter; this.tex.unpackAlignment = 1; this.tex.needsUpdate = true;
+  }
+
+  /** Distance from the signs through the open space, with a queue per rounded distance. Returns the largest distance. */
+  flow(from: V3[]): number {
+    const [nx, ny, nz] = this.n, far = 1e9, dist = new Float32Array(nx * ny * nz).fill(far), buckets: number[][] = [[]], cell = this.cell;
+    const at = (x: number, y: number, z: number): number => x + nx * (y + ny * z);
+    for (const p of from) {
+      const c = p.map((v, i) => Math.max(1, Math.min(this.n[i]! - 2, Math.floor((v - this.min[i]!) / cell)))) as V3;
+      for (let z = -1; z <= 1; z++) for (let y = -1; y <= 1; y++) for (let x = -1; x <= 1; x++) { const i = at(c[0] + x, c[1] + y, c[2] + z); dist[i] = Math.hypot(x, y, z) * cell; buckets[0]!.push(i); }
+    }
+    const steps: [number, number, number, number][] = [];
+    for (let z = -1; z <= 1; z++) for (let y = -1; y <= 1; y++) for (let x = -1; x <= 1; x++) if (x || y || z) steps.push([x, y, z, Math.hypot(x, y, z) * cell]);
+    let max = 0;
+    for (let b = 0; b < buckets.length; b++) for (const i of buckets[b] ?? []) {
+      const di = dist[i]!;
+      if (Math.floor(di / cell) < b) continue;
+      const x = i % nx, y = Math.floor(i / nx) % ny, z = Math.floor(i / (nx * ny));
+      for (const [sx, sy, sz, l] of steps) {
+        const X = x + sx, Y = y + sy, Z = z + sz;
+        if (X < 0 || Y < 0 || Z < 0 || X >= nx || Y >= ny || Z >= nz) continue;
+        const j = at(X, Y, Z);
+        if (this.solid[j]) continue;
+        const nd = di + l;
+        if (nd < dist[j]! - 1e-4) { dist[j] = nd; if (nd > max) max = nd; const q = Math.floor(nd / cell); (buckets[q] ??= []).push(j); }
+      }
+    }
+    // Walls take the value next to them, so that the texture blends well at their skin.
+    for (let i = 0; i < dist.length; i++) {
+      let v = dist[i]!;
+      if (v === far) {
+        const x = i % nx, y = Math.floor(i / nx) % ny, z = Math.floor(i / (nx * ny));
+        for (const [sx, sy, sz] of steps) { const X = x + sx, Y = y + sy, Z = z + sz; if (X >= 0 && Y >= 0 && Z >= 0 && X < nx && Y < ny && Z < nz) { const n = dist[at(X, Y, Z)]!; if (n < v && !this.solid[at(X, Y, Z)]) v = n; } }
+        if (v === far) v = max;
+      }
+      this.data[i * 2 + 1] = Math.min(255, (v / 40) * 255);
+    }
+    this.tex.needsUpdate = true;
+    return Math.min(40, max);
+  }
+  dispose(): void { this.tex.dispose(); }
+}
