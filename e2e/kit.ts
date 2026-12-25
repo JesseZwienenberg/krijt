@@ -6,12 +6,14 @@ export class Player {
   private constructor(readonly page: Page, private readonly cdp: CDPSession) {}
   static async open(page: Page, query = ''): Promise<Player> {
     const p = new Player(page, await page.context().newCDPSession(page));
+    if (process.env.SLOW) await p.cdp.send('Emulation.setCPUThrottlingRate', { rate: +process.env.SLOW });
     page.on('console', m => { if (m.type() === 'error') p.errors.push(m.text()); }); page.on('pageerror', e => p.errors.push(String(e)));
     await page.goto(`./?debug&r=0.35${query}`); await expect(page.locator('#start')).toBeVisible();
     return p;
   }
   private send(type: 'touchStart' | 'touchMove' | 'touchEnd', touchPoints: { x: number; y: number; id: number }[]): Promise<unknown> { return this.cdp.send('Input.dispatchTouchEvent', { type, touchPoints }); }
-  async tap(x: number, y: number): Promise<void> { await this.send('touchStart', [{ x, y, id: 1 }]); await this.send('touchEnd', []); }
+  /** Both events at once: waiting for a slow frame in between would turn the tap into a long press. */
+  async tap(x: number, y: number): Promise<void> { await Promise.all([this.send('touchStart', [{ x, y, id: 1 }]), this.send('touchEnd', [])]); }
   async stroke(from: [number, number], to: [number, number], steps = 14): Promise<void> {
     await this.send('touchStart', [{ x: from[0], y: from[1], id: 1 }]);
     for (let i = 1; i <= steps; i++) await this.send('touchMove', [{ x: from[0] + ((to[0] - from[0]) * i) / steps, y: from[1] + ((to[1] - from[1]) * i) / steps + Math.sin(i) * 1.5, id: 1 }]);

@@ -9,7 +9,7 @@ export interface TouchEvents {
   wake(): void;
 }
 
-const REACH = 56, TAP_MS = 280, TAP_PX = 12;
+const REACH = 56, TAP_MS = 350, TAP_PX = 12;
 
 export class Touch {
   move: [number, number] = [0, 0];
@@ -49,7 +49,7 @@ export class Touch {
     try { this.el.setPointerCapture(e.pointerId); } catch { /* a synthetic pointer */ }
     const x = e.clientX, y = e.clientY;
     if (this.grabId < 0 && this.on.grab(x, y)) { this.grabId = e.pointerId; return; }
-    this.down.set(e.pointerId, { x, y, t: performance.now(), far: false });
+    this.down.set(e.pointerId, { x, y, t: e.timeStamp, far: false });
     const left = x < innerWidth * 0.42 !== this.leftHanded;
     if (left && this.stickId < 0 && e.pointerType !== 'mouse') { this.stickId = e.pointerId; this.origin = [x, y]; }
     else if (this.lookId < 0) { this.lookId = e.pointerId; this.last = [x, y]; }
@@ -74,6 +74,6 @@ export class Touch {
     const d = this.down.get(e.pointerId); this.down.delete(e.pointerId);
     if (e.pointerId === this.stickId) { this.stickId = -1; this.move = [0, 0]; this.on.stick(null); }
     if (e.pointerId === this.lookId) this.lookId = -1;
-    if (d && ok && !d.far && performance.now() - d.t < TAP_MS) this.on.tap(e.clientX, e.clientY);
+    if (d && ok && !d.far && e.timeStamp - d.t < TAP_MS) this.on.tap(e.clientX, e.clientY);
   }
 }
