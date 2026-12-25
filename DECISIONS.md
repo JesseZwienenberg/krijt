@@ -45,6 +45,6 @@ One line per choice that the brief left open.
 - Phase 1: the corridor stops growing at a length that fits its small world: the first distance to the door plus `far` minus one bay.
 - Phase 1: the solver explores situations instead of planning towards a goal, and it is not told the idea. It proves what is possible; what it does not find is only very unlikely, and PUZZLES.md says how far it looked.
 - School: in the finale you can also bring down only the bookcase and then fall on top of it. It needs the same insight, so it stays, as "your own way".
-- Ink: white chalk does not show on pale paper, so Mr. Kwast's signs and openings lie on a smudge of ink. They are still white.
+- Ink: white chalk does not show on pale paper, so Mr. Kwast's signs and openings lie on a patch of ink. An outline of ink would make his − look like an =.
 - Ink: whatever you can look into from a room (a hollow, the alcove behind a door) is drawn, even outside its bounds. The bounds only say where the paint flows.
 - Ink: each margin note has its line of text on the same scrap of paper, so nothing pops up on the screen.

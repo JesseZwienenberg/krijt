@@ -18,12 +18,14 @@ export function drawBody(def: BodyDef): Drawing {
   d.weight = 1.7;
   const faces: Dir[] = def.writable === true ? SIDES : def.writable || [];
   /** Paper on every face that takes chalk. `out` lifts it off, for faces with something on them. */
-  const paper = (margin: number, out = 0, skip: Dir[] = []): void => {
-    for (const f of faces) if (!skip.includes(f)) {
+  const paper = (margin: number, out = 0, skip: Dir[] = [], on = faces): void => {
+    for (const f of on) if (!skip.includes(f)) {
       const n = DIRS[f], flat = f[1] === 'y', a = f[1] === 'x' ? l : w, b = flat ? l : h;
       drawPaper(d, n.map((c, i) => c * (def.size[i]! / 2 + out)) as V3, n, flat ? [0, 0, -1] : [0, 1, 0], a - margin * 2, b - margin * 2);
     }
   };
+  /** The top and the underside, where a lid or a foot sticks out. */
+  const flat = faces.filter(f => f[1] === 'y');
   const posts = (s: number, c: Paint, y0 = -h / 2, y1 = h / 2): void => { for (const x of [-1, 1]) for (const z of [-1, 1]) d.box(s, y1 - y0, s, x * (w / 2 - s / 2), (y0 + y1) / 2, z * (l / 2 - s / 2), c, WD); };
   switch (def.look) {
     case 'wardrobe': {
@@ -62,12 +64,13 @@ export function drawBody(def: BodyDef): Drawing {
       const t = Math.min(0.07, h * 0.2);
       d.box(w, t, l, 0, h / 2 - t / 2, 0, 'wood', WD).box(w - 0.06, h - t, l - 0.06, 0, -t / 2, 0, 'wood2', WD);
       for (const f of faces) if (f[1] !== 'y') drawPaper(d, DIRS[f].map((c, i) => (i === 1 ? -t / 2 : c * (def.size[i]! / 2 - 0.028))) as V3, DIRS[f], [0, 1, 0], (f[1] === 'x' ? l : w) - 0.16, h - t - 0.06);
+      paper(0.1, 0.002, [], flat);
       break;
     }
     case 'cabinet': {
       const t = 0.05, z = l / 2;
       d.box(w, t, l, 0, h / 2 - t / 2, 0, 'wood2', WD).box(w - 0.04, h - t - 0.07, l - 0.04, 0, 0.01, 0, 'wood', WD).box(w, 0.06, l, 0, -h / 2 + 0.03, 0, 'dark', WD);
-      paper(0.13, -0.017, ['+z']);
+      paper(0.13, -0.017, ['+z', ...flat]); paper(0.1, 0.002, [], flat);
       for (const s of [-1, 1]) { d.box(w / 2 - 0.05, h - 0.18, 0.02, (s * w) / 4, 0, z - 0.012, 'wood', WD); if (!faces.includes('+z')) d.box(w / 2 - 0.2, h - 0.36, 0.012, (s * w) / 4, 0, z, 'wood2', WD); }
       if (faces.includes('+z')) drawPaper(d, [0, 0.02, z + 0.002], [0, 0, 1], [0, 1, 0], w - 0.24, h - 0.3);
       for (const s of [-1, 1]) d.geo(new THREE.SphereGeometry(0.022, 8, 6), T(s * 0.04, h / 2 - 0.13, z + 0.012), 'brass', PL, 0);
