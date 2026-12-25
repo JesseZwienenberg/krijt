@@ -200,7 +200,7 @@ export class Game {
       this.sound.pick(false); { const line = this.teacher.tapped(this.world, p.at); if (line || !this.world.level.chalk || this.tip || this.guide.pokes++ > 2) this.show(line); else { this.quiet = 4; this.hud.say(GUIDE.paper, 4); } } return;
     }
     if (p.sign !== null) {
-      if (!this.frozen) { this.freeze(true); return; }
+      if (!this.frozen) { this.freeze(true); if (!this.guide.knows('wipe 2')) { this.guide.learn(this.guide.knows('wipe') ? 'wipe 2' : 'wipe'); this.quiet = 4; this.hud.say(GUIDE.wipe, 4); } return; }
       this.queue.push({ t: 'erase', sign: p.sign }); return;
     }
     const pending = this.state.signs.some(g => g.kind === 'equals' && !g.b);

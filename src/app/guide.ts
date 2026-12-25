@@ -66,6 +66,8 @@ export class Guide {
 
     // Every other room: first where to go, then only what is new.
     if (l.id === 'finale' && lawless(w, s)) return (this.won += dt) > 16 && this.won < 40 ? { id: 'over', text: GUIDE.over, el: '#rewind' } : null;
+    // What fell into the hollow cannot be lifted out again.
+    if (l.id === 'finale' && l.bodies.some(b => s.bodies[b.id]!.pos[1] - b.size[1] / 2 < -0.3) && !this.knows('sunk') && this.spend('sunk', dt, 14)) return { id: 'sunk', text: GUIDE.sunk, el: '#rewind' };
     const door = l.mechanisms.some(m => m.type === 'door' && s.mechs[m.id]!.active), back = l.surfaces.find(f => l.id === 'r3-uneven-door' && f.id === 'big');
     if (back && door && p.scale > 1 && p.grounded) {
       const there = mine.some(q => q.kind === 'equals' && [q.a, q.b].some(t => t?.on === 'surface' && t.id === 'big'));
