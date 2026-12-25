@@ -137,8 +137,9 @@ void main(){
     grain=1.;
     vec2 g=aN.y>.6?vO.zx:(aN.x>.6?vO.yz:vO.yx);base*=.84+.3*vn(g*vec2(26.,3.));
   }else if(vK<3.5){
-    float y=vO.y;
-    if(y<1.32){vec2 p=vec2(aN.x>.6?vO.z:vO.x,y)*vec2(3.3,6.6);p.x+=mod(floor(p.y),2.)*.5;vec2 f=fract(p),aw=fwidth(vec2(aN.x>.6?vO.z:vO.x,y))*vec2(3.3,6.6);
+    // A flat top has one height, right on a joint, where rounding would pick a row per pixel. So it has tiles of its own.
+    float y=vO.y;vec2 on=aN.y>.6?vO.xz:vec2(aN.x>.6?vO.z:vO.x,y);
+    if(y<1.32){vec2 p=on*vec2(3.3,6.6);p.x+=mod(floor(p.y),2.)*.5;vec2 f=fract(p),aw=fwidth(on)*vec2(3.3,6.6);
       crack=max(pen(min(f.x,1.-f.x),.016,aw.x),pen(min(f.y,1.-f.y),.035,aw.y));
       float t=h2(floor(p)+3.);base=mix(uTile[0],uTile[1],t);if(t>.93)base=vec3(.86,.72,.44);base*=.94+.18*smoothstep(.3,.9,f.y);}
     else if(y<1.42)base=vec3(.58,.42,.28);
@@ -178,7 +179,9 @@ void main(){
   vec3 paper=vec3(.972,.948,.890);
   vec3 wash=mix(paper,pow(base,vec3(.8))*1.18+.10,.86);
   float bl=fb(q*2.3+9.);
-  wash=mix(wash,paper,smoothstep(.52,.72,bl)*mix(.5,.14,grain)*(1.-calm));wash*=1.-mix(.17,.07,smoothstep(.55,.8,lum))*smoothstep(.030,.0,abs(bl-.5))*(1.-calm*.7)*smoothstep(.35,.75,vn2(q*.8));
+  // On a pale wall a stain is a thicker layer of its own ochre. Bare paper next to it would look pink, and that is too close to red.
+  vec3 stain=mix(paper,wash*vec3(.86,.845,.70),smoothstep(.62,.8,lum));
+  wash=mix(wash,stain,smoothstep(.52,.72,bl)*mix(.5,.14,grain)*(1.-calm));wash*=1.-mix(.17,.07,smoothstep(.55,.8,lum))*smoothstep(.030,.0,abs(bl-.5))*(1.-calm*.7)*smoothstep(.35,.75,vn2(q*.8));
   wash=mix(wash*vec3(.79,.80,.93),wash*vec3(1.05,1.03,.96),mix(.14+.36*ao,1.,lit));
   // The uneven wet front. It runs ahead in corners, because the flow volume is shorter there.
   float flow=texture(uVol,uvw+N*.2/uVolSize).g*40.+(fb(q*.9+3.)-.5)*3.4+(vn(q*6.)-.5)*.35-(1.-ao)*.7;
