@@ -37,7 +37,7 @@ function moveTrain(w: World, s: WorldState, ids: Set<string>, axis: 0 | 2, d: nu
 
 /** Walking straight at the edge of an opening slides you into it, when it is no more than a shoulder's width aside. */
 function round(w: World, s: WorldState, axis: 0 | 2, dir: number, wish: readonly [number, number], sp: Space, dt: number): void {
-  const p = s.player, o = axis === 0 ? 2 : 0, along = Math.abs(wish[axis / 2]!), aside = wish[o / 2]!, me = playerBox(s), far = 0.35 * p.scale, top = PLAYER.walk * p.scale;
+  const p = s.player, o = axis === 0 ? 2 : 0, along = Math.abs(wish[axis / 2]!), aside = wish[o / 2]!, me = playerBox(s), far = 0.35 * Math.max(1, p.scale), top = PLAYER.walk * p.scale;
   if (along < 0.3 * top || Math.abs(aside) > along * 0.6) return;
   const free = (b: Box, a: 0 | 2, d: number): boolean => sp.move('player', b, a, d) === d && w.bodyIds.every(id => s.bodies[id]!.broken || id === p.holding || sweep(b, a, d, [bodyBox(w, s, id)]) === d);
   for (const side of [1, -1]) {
