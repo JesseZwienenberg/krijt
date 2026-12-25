@@ -6,7 +6,7 @@ import { recognize, type Reading } from '../input/recognize';
 import { Touch } from '../input/touch';
 import { neat, tidy, type InkPoint } from '../render/handwriting';
 import { View, type Eye } from '../render/view';
-import { bodyMass, bodyScale, chalkUsed, clone, compile, contextAction, pageSize, pick, predict, targetFrame, Timeline, whyNot, type World } from '../sim';
+import { bodyMass, bodyScale, chalkUsed, clone, compile, contextAction, doorways, gate, lawless, pageSize, pick, predict, start, targetFrame, Timeline, whyNot, type World } from '../sim';
 import { Sound } from '../audio/sound';
 import { Hud } from '../ui/hud';
 import { Head, pageEye } from './eye';
@@ -57,11 +57,13 @@ export class Game {
     this.page = null; this.lean = 0; this.leaving = -1; this.rewinding = 0; this.moving = null; this.hint = 0; this.queue = []; this.idle = 0; this.future = ''; this.view.writing(null); this.view.future.set([]);
     this.view.ink.clear(); for (const h of this.save.ink) this.view.ink.set(h.id, h);
     if (!from) { this.save.ink = []; this.view.ink.clear(); }
-    this.time = new Timeline(this.world, from ?? undefined); this.prev = clone(this.state); this.head.reset();
+    this.time = new Timeline(this.world, from ?? start(this.world, Object.keys(this.save.solved))); this.prev = clone(this.state); this.head.reset(this.state.player.grav);
     this.painted = id in this.save.solved && !from; this.sound.painted = this.painted || this.state.solvedAt !== null;
     this.save.level = id; this.view.load(this.world); this.view.page = 1;
-    this.hud.setSigns(level.signs); this.hud.setChalk(level.chalk - chalkUsed(this.state), level.chalk);
+    this.hud.setSigns(level.signs); this.showChalk();
   }
+  private get chalk(): number { return lawless(this.world, this.state) ? 0 : this.world.level.chalk - chalkUsed(this.state); }
+  private showChalk(): void { this.hud.setChalk(this.chalk, this.world.level.chalk); }
   private persist(): void { this.save.state = this.state.exited ? null : clone(this.state); const used = new Set(this.state.signs.flatMap(g => g.ink)); this.save.ink = [...this.view.ink.values()].filter(h => used.has(h.id)); store(this.save); }
 
   private finish(to: string): void {
@@ -128,7 +130,7 @@ export class Game {
       this.queue.push({ t: 'erase', sign: p.sign }); return;
     }
     const pending = this.state.signs.some(g => g.kind === 'equals' && !g.b);
-    if (!pending && chalkUsed(this.state) >= this.world.level.chalk) { this.hud.noChalk(); this.sound.refused(); this.freeze(true); return; }
+    if (!pending && this.chalk <= 0) { this.hud.noChalk(); this.sound.refused(); this.freeze(true); return; }
     this.openPage(p.target);
   }
   private pokes = 0;
@@ -224,6 +226,13 @@ export class Game {
       }
       case 'mech': { const m = this.world.mech[e.id]!; if (m.type === 'button') { this.sound.button(e.active); this.sound.buzz(15); } else if (m.type === 'door') this.sound.door(e.active); break; }
       case 'pushing': this.pushing = { id: e.id, moved: e.moved }; break;
+      case 'passed': {
+        // Signs only change at the start of a tick, so the doorway is still as it was.
+        const pair = doorways(this.world, this.state).find(([m]) => m.sign === e.sign); if (!pair) break;
+        if (e.who === 'player') { this.head.pass(gate(pair[e.from]!, pair[e.from ? 0 : 1]!), this.prev, this.state); this.sound.paper(); this.sound.buzz(20); }
+        break;
+      }
+      case 'jumped': for (const o of [this.prev.player, this.prev.bodies[e.body]!]) o.pos = o.pos.map((c, i) => c + e.by[i]!) as V3; break;
       case 'picked': this.sound.pick(true); break;
       case 'dropped': this.sound.pick(false); break;
       case 'solved': this.sound.solved(); break;
@@ -275,7 +284,7 @@ export class Game {
     if (!this.running) this.view.page = 1;
     this.view.sync(this.prev, S, t, dt, this.clock, this.painted); this.foresee(); if (draw) this.view.render(shown); else this.view.aim(shown);
     if (this.running) {
-      const l = this.world.level; this.hud.setChalk(l.chalk - chalkUsed(S), l.chalk); this.hud.frozen(this.frozen);
+      this.showChalk(); this.hud.frozen(this.frozen);
       this.hud.context(!this.page && !this.frozen && this.leaving < 0 && this.rewinding <= 0 ? contextAction(this.world, S)?.do ?? null : null);
       this.sound.tick(this.frozen);
     }

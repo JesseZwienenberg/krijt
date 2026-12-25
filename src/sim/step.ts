@@ -1,10 +1,11 @@
-import { TICK, type Intent, type Mechanism, type SimEvent, type WorldState } from '../contracts';
+import { TICK, type Intent, type Mechanism, type SimEvent, type V3, type WorldState } from '../contracts';
 import { axisOf, overlapsOn, signOf, type Box } from './geom';
 import { bodyBox, bodyGrav, bodyMass, playerBox } from './laws';
 import { carryAt, command, tire } from './commands';
 import { slide, walk } from './horizontal';
 import { vertical } from './vertical';
 import { Space } from './doors';
+import { exitBox, shy } from './special';
 import { seesaw } from './seesaw';
 import type { World } from './world';
 import { PLAYER } from '../contracts';
@@ -27,14 +28,16 @@ export function step(w: World, s: WorldState, intent: Intent): SimEvent[] {
     const box = id === 'player' ? playerBox(s) : bodyBox(w, s, id), at = id === 'player' ? p.pos : s.bodies[id]!.pos, push = sp.centre(id, box, TICK);
     for (const axis of [0, 2] as const) if (push[axis]) at[axis] += sp.move(id, box, axis, push[axis]);
   }
+  const from: V3 = [...p.pos];
   walk(w, s, intent.move, sp, TICK, ev);
   slide(w, s, sp, TICK, ev);
+  for (const m of w.level.mechanisms) if (m.type === 'shy') shy(w, s, m, from, ev);
   vertical(w, s, sp, TICK, ev);
   if (sp.gates.length) sp.pass(ev);
   if (p.holding) s.bodies[p.holding]!.pos = carryAt(w, s, p.holding, sp).pos;
   mechanisms(w, s, ev);
   const me = playerBox(s);
-  for (const x of w.level.exits) if (inside(me, x)) { s.exited = x.id; ev.push({ t: 'exit', id: x.id, to: x.to }); break; }
+  for (const x of w.level.exits) if (inside(me, exitBox(w, s, x.id))) { s.exited = x.id; ev.push({ t: 'exit', id: x.id, to: x.to }); break; }
   return ev;
 }
 

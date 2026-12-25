@@ -20,3 +20,5 @@ One line per choice that the brief left open.
 - Phase 1: a mouth that would not fit on its paper is refused, also when ×2 is written later.
 - Phase 1: when a doorway closes or moves, whoever stood in it is put back in front of it.
 - Phase 1: the seesaw is a plank with trays beside it, so that a crate twice as big does not block the bridge.
+- Phase 1: the last door of the corridor is on a wall that moves (`shy` in the contracts). Players and wall jump back together by a whole number of bays, so the corridor can grow forever in a small world.
+- Phase 1: Mr. Kwast's assumption is a mechanism (`proof`). Erasing it ends every law, his signs included, so the finale needs no special code in the signs.
