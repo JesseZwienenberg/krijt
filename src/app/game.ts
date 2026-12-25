@@ -175,7 +175,8 @@ export class Game {
     else { this.rewinding = 0; this.view.backwards = false; this.show(this.teacher.rewound(this.rewound)); this.sound.painted = this.painted || this.state.solvedAt !== null; if (!this.frozen) this.sound.freeze(false); }
   }
 
-  private pickAt(x: number, y: number): ReturnType<typeof pick> { const r = this.view.ray(x, y); return pick(this.world, this.state, r.o, r.d); }
+  /** `without` is the sign under the finger: its own doorway should not open below it. */
+  private pickAt(x: number, y: number, without = 0): ReturnType<typeof pick> { const r = this.view.ray(x, y), s = this.state; return pick(this.world, without ? { ...s, signs: s.signs.filter(g => g.id !== without) } : s, r.o, r.d); }
   private tap(x: number, y: number): void {
     if (!this.running || this.page || this.rewinding || this.leaving >= 0) return;
    
@@ -204,6 +205,11 @@ export class Game {
   }
   private closePage(): void { const p = this.page; if (!p) return; this.page = null; this.sound.chalkUp(); this.view.writing(null); this.hud.mode('play'); if (p.thawAfter) this.freeze(false); }
 
+  /** The page of a floor or a ceiling can lie a quarter or half turn from how it looks to you. This turns strokes upright, or back. */
+  private turned(raw: InkPoint[][], back = false): InkPoint[][] {
+    const f = this.page!.frame, r = new THREE.Vector3(1, 0, 0).applyQuaternion(this.leanEye!.quat), a = Math.round(Math.atan2(r.dot(new THREE.Vector3(...f.up)), r.dot(new THREE.Vector3(...f.right))) / (Math.PI / 2)) * (Math.PI / 2), c = Math.round(Math.cos(a)), s = Math.round(Math.sin(a)) * (back ? 1 : -1);
+    return c === 1 ? raw : raw.map(k => k.map(([x, y, w]) => [x * c - y * s, x * s + y * c, w] as InkPoint));
+  }
   private onPage(x: number, y: number): [number, number] {
     const { frame: f, half } = this.page!, r = this.view.ray(x, y), n = new THREE.Vector3(...f.normal), o = new THREE.Vector3(...r.o), d = new THREE.Vector3(...r.d), at = new THREE.Vector3(...f.at);
     const q = o.addScaledVector(d, at.clone().sub(o).dot(n) / Math.min(-1e-3, d.dot(n))).sub(at), t = this.page!.target, m = 0.05;
@@ -227,7 +233,7 @@ export class Game {
     const now = performance.now();
     if (this.moving) {
       const m = this.moving; if (!m.far && Math.hypot(x - m.from[0], y - m.from[1]) < 12) return;
-      m.far = true; const p = this.pickAt(x, y); if (p?.kind !== 'target') return;
+      m.far = true; const p = this.pickAt(x, y, m.sign); if (p?.kind !== 'target') return;
       const half = pageSize(this.world, p.target), k = 0.2, t = { ...p.target, u: Math.max(-half[0] + k, Math.min(half[0] - k, p.target.u + m.du)), v: Math.max(-half[1] + k, Math.min(half[1] - k, p.target.v + m.dv)) };
       const g = this.state.signs.find(s => s.id === m.sign), other = g && (m.which ? g.a : g.b);
       if (!g || (other && (other.on !== t.on || other.id === t.id)) || whyNot(this.world, this.state, g.kind, t, g)) return;
@@ -251,12 +257,12 @@ export class Game {
     }
     void x; void y;
     const p = this.page; if (!p?.now) return;
-    p.now = null; this.sound.chalkUp(); this.lastDrag = null; p.reading = recognize(p.raw); p.since = 0; this.hud.guess(p.reading.kind, p.reading.open);
+    p.now = null; this.sound.chalkUp(); this.lastDrag = null; p.reading = recognize(this.turned(p.raw)); p.since = 0; this.hud.guess(p.reading.kind, p.reading.open);
   }
   private button(k: SignKind): void {
     const p = this.page; if (!p || p.now || p.crumble >= 0) return;
     const second = k === 'equals' && this.state.signs.some(g => g.kind === 'equals' && !g.b), room = Math.min(1, (Math.min(p.half[0] * 2, 9) - 0.1) / 0.8);
-    p.raw = neat(k, second ? 1 : 0).map(s => s.map(([x, y, w]) => [x * room, y * room, w] as InkPoint)); this.commit(k, true);
+    p.raw = this.turned(neat(k, second ? 1 : 0), true).map(s => s.map(([x, y, w]) => [x * room, y * room, w] as InkPoint)); this.commit(k, true);
   }
   private commit(kind: SignKind, neatly = false): void {
     const p = this.page!, all = p.raw.flat(), xs = all.map(q => q[0]), ys = all.map(q => q[1]), cx = (Math.min(...xs) + Math.max(...xs)) / 2, cy = (Math.min(...ys) + Math.max(...ys)) / 2;
@@ -342,7 +348,7 @@ export class Game {
     const shown = this.lean > 0 && this.leanEye ? this.blend(eye, this.leanEye, this.lean) : eye;
 
     this.view.still += ((this.frozen && this.rewinding <= 0 ? 1 : this.rewinding > 0 ? 0.55 : 0) - this.view.still) * (1 - Math.exp(-dt * 10));
-    if (this.leaving >= 0) { this.leaving += dt; this.view.page = Math.min(1, this.leaving / 0.9); if (this.leaving > 1 && this.exitTo) { const to = this.exitTo; this.exitTo = ''; this.finish(to); } }
+    if (this.leaving >= 0) { this.leaving += dt; this.view.page = Math.min(1, this.leaving / 0.9); if (this.leaving > 1 && this.exitTo) { const to = this.exitTo; this.exitTo = ''; this.finish(to); if (this.leaving < 0) return; } }
     else this.view.page = Math.max(0, this.view.page - (this.running ? dt * 1.15 : 0));
     if (!this.running) this.view.page = 1;
     this.view.sync(this.prev, S, t, dt, this.clock, this.painted); this.foresee(); if (draw) this.view.render(shown); else this.view.aim(shown);
@@ -368,7 +374,7 @@ export class Game {
     if (p.now || !p.reading) return;
     p.since += dt; if (p.since < (p.reading.open ? WAIT : 0.12)) return;
     let k = p.reading.kind; p.reading = null; this.hud.guess(null, false);
-    if (k === 'minus' && this.half && whyNot(this.world, this.state, 'minus', p.target) === 'no-chalk') { k = 'equals'; p.raw = pairUp(p.raw.reduce((a, b) => (b.length > a.length ? b : a))); }
+    if (k === 'minus' && this.half && whyNot(this.world, this.state, 'minus', p.target) === 'no-chalk') { k = 'equals'; p.raw = this.turned(pairUp(this.turned([p.raw.reduce((a, b) => (b.length > a.length ? b : a))])[0]!), true); }
     if (k && this.world.level.signs.includes(k)) this.commit(k); else { this.sound.erase(); p.crumble = 0; }
   }
 

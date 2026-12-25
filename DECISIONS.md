@@ -57,3 +57,9 @@ One line per choice that the brief left open.
 - Ink: white chalk does not show on pale paper, so Mr. Kwast's signs and openings lie on a smudge of ink. They are still white.
 - Ink: whatever you can look into from a room (a hollow, the alcove behind a door) is drawn, even outside its bounds. The bounds only say where the paint flows.
 - Ink: each margin note has its line of text on the same scrap of paper, so nothing pops up on the screen.
+- Phase 2: hall and corridor have no result card. The page turns, and you are in the next place.
+- Phase 2: a line of the proof is written the first time you are in the hall after a room is done, and never again.
+- Phase 2: "your own way" looks at every sign that was tried in this visit (School's rule) and not only at the last ones. After a reload that is not known any more, so then only the chalk counts.
+- Phase 2: the finale watches the state of the world, so rewinding also undoes the noise, the silence and the lost colour.
+- Phase 2: a page on a floor or ceiling can lie a quarter turn from how it looks. The strokes are read as you see them, not as the paper lies.
+- Phase 2: while you drag an =, its own doorway stays shut under your finger, or you would drop the sign on the other side.

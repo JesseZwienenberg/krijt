@@ -6,6 +6,8 @@ First-person puzzle game in the browser. The full brief is `docs/BRIEF.md`; read
 
 - `npm run dev`: local server. `npm run build`: production build in `dist/`.
 - `npm run typecheck`, `npm test` (vitest), `npm run e2e` (Playwright by touch, needs a build first).
+- `npm run solve -- <level>` searches a room for solutions and shortcuts, `npm run solve -- --report` writes `PUZZLES.md`. After changing a room, do both.
+- `e2e/school.spec.ts` plays the whole game with real touches, `e2e/rooms.spec.ts` one room at a time. They follow `src/content/solutions.ts`, and `e2e/hands.ts` turns that into thumbs.
 - `npx playwright test -g "<name>"` for one touch test.
 - `?debug` shows frame time, draw calls and a level list, and puts the game on `window.krijt`. `?debug&level=<id>` jumps, `&r=0.4` sets the resolution. `krijt.held = true` stops the clock, and `krijt.advance(ms)` moves it by hand: use that for screenshots.
 - `/tools/gallery/` on the local server shows rooms with every body, mechanism, prop and kind of doorway. From a script: `gallery.open(id)` (any level too), `gallery.write(kind, target)`, `gallery.shot(eye, yaw, pitch)`.

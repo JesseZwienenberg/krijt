@@ -16,8 +16,8 @@ test('menu, rooms, settings and the back button of the phone', async ({ page }) 
 });
 
 test('half an = waits, survives a reload and can be taken back', async ({ page }) => {
-  const p = await Player.open(page); await p.start(); await page.waitForTimeout(2000);
-  await p.tap(457, 235); await expect(page.locator('#pageui')).toBeVisible(); await page.waitForTimeout(1200);
+  const p = await Player.open(page, '&level=r2-endless-fall'); await p.start(); await page.waitForTimeout(2000);
+  await p.tap(800, 190); await expect(page.locator('#pageui')).toBeVisible(); await page.waitForTimeout(1200);
   await p.stroke([370, 200], [560, 196]); await p.stroke([372, 250], [562, 246]);
   await expect.poll(() => p.signs()).toBe(1); await expect(page.locator('#half')).toBeVisible();
   expect(await page.evaluate(() => window.krijt!.state.signs[0]!.b)).toBeNull();

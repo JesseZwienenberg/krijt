@@ -196,3 +196,19 @@ Ways out:
 Ways out:
 
 - 3 chalk, about 15 s of walking and waiting: = east~west + − west, then = east~west + ×2 crate + − west, then = back-east~back-west + ×2 crate + − back-west
+
+## The Front Hall
+
+`finale`. 2 chalk, record 2. He wrote the assumption, so he holds up everything. Move the furniture first, and take back the = last.
+
+| Question | Answer | Situations |
+|---|---|---|
+| Can you get out with all 2 chalk? | Yes | 136,175 |
+| Can you get out with 1 chalk? | No way out found | 107,834 |
+| Can you get out without walking on the ceiling? | No way out found | 127,887 |
+
+Ways out:
+
+- 2 chalk, about 19 s of walking and waiting: = tall-east~tall-south + − tall-south
+
+Taking back the − of the bookcase first, and then falling on top of it, also works. It needs the same insight about what he wrote, so it stays.
