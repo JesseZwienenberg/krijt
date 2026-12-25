@@ -34,6 +34,13 @@ export const SOLUTIONS: Solution[] = [
     }, chalk: 0,
   },
   {
+    // Found by the solver, and kept: the player is something that can be thrown, too.
+    level: 'r2-endless-fall', name: 'in person', play: p => {
+      p.write('equals', paper('floor'), paper('ceiling')).go(-Math.PI / 2, s => s.player.pos[0] > 0.3).until(s => s.player.vel[1] < -19).move(p.sign('equals'), 1, paper('wall', 0, -0.5));
+      p.until(s => s.mechs.planks!.active).until(s => s.player.grounded).wait(30).walk(2.4, -4.9).leave(2.4, -8.2);
+    },
+  },
+  {
     level: 'r2-twins', name: 'erase, step back, again', play: p => {
       p.walk(-0.3, 1.38).write('equals', thing('mine'), thing('twin', '-x')).walk(-0.3, -3, { push: true }).erase(p.sign('equals')).pick('mine').walk(-1.2, 0.3).walk(-1.2, 1.3);
       p.face(0).drop().wait(5);
@@ -46,6 +53,14 @@ export const SOLUTIONS: Solution[] = [
       p.walk(0, -0.75).write('equals', thing('platform', '+y', 0, 0.55)).walk(0.8, 1.2).write('equals', thing('trunk')).write('minus', thing('trunk')).until(y('platform', -0.09));
       p.walk(0, 1.4).walk(-1.6, 1.4).toward(-1.7, 0.4).pick('crate').walk(0, 0.2).walk(0, -1.4).face(0).until(s => s.mechs.key!.active).wait(20);
       p.write('minus', thing('crate')).until(y('platform', -3.2 - 0.08 - 0.85)).drop().wait(150).leave(0, -5.2);
+    },
+  },
+  {
+    // Found by the solver, and kept: turn the platform around and step off on the way past.
+    level: 'r2-ballast', name: 'turn the lift around', play: p => {
+      p.walk(0, -0.75).write('equals', thing('platform', '+y', 0, 0.55)).walk(0.8, 1.2).write('equals', thing('trunk')).write('minus', thing('trunk')).until(y('platform', -0.09));
+      p.walk(0, 1.4).walk(-1.6, 1.4).toward(-1.7, 0.4).pick('crate').walk(0, 0.2).walk(0, -1.4).face(0).until(s => s.mechs.key!.active).wait(20);
+      p.write('minus', thing('platform', '+y', 0, -0.4)).until(y('platform', -4)).leave(0, -5.2);
     },
   },
   {
