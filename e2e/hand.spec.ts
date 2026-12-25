@@ -16,7 +16,9 @@ test('menu, rooms, settings and the back button of the phone', async ({ page }) 
 });
 
 test('half an = waits, survives a reload and can be taken back', async ({ page }) => {
-  const p = await Player.open(page, '&level=r2-endless-fall'); await p.start(); await page.waitForTimeout(2000);
+  const p = await Player.open(page, '&level=r2-endless-fall'); await p.start();
+  // Mr. Kwast keeps quiet while the guide talks, and this is about him.
+  await page.evaluate(() => { window.krijt!.save.settings.guide = false; }); await page.waitForTimeout(2000);
   await p.tap(800, 190); await expect(page.locator('#pageui')).toBeVisible(); await page.waitForTimeout(1200);
   await p.stroke([370, 200], [560, 196]); await p.stroke([372, 250], [562, 246]);
   await expect.poll(() => p.signs()).toBe(1); await expect(page.locator('#half')).toBeVisible();
@@ -44,5 +46,13 @@ test('the credits show what the player wrote and lead back', async ({ page }) =>
   expect(await page.locator('#credits canvas').count()).toBeGreaterThan(5);
   await page.waitForTimeout(1700); for (let i = 0; i < 8; i++) await page.locator('#credits').tap({ position: { x: 60, y: 200 } });
   await page.locator('#credits-done').tap(); await expect(page.locator('#credits')).toHaveCount(0); await expect(page.locator('#menu')).toBeVisible();
+  expect(p.errors).toEqual([]);
+});
+
+test('the guide tells a new player what to do, above the middle of the screen', async ({ page }) => {
+  const p = await Player.open(page), card = page.locator('#coach .card'); await p.start();
+  await expect(card).toHaveText('Slide your left thumb to walk.'); const at = (await card.boundingBox())!; expect(at.y + at.height).toBeLessThan(206);
+  await p.walk(0, -50, async () => /wardrobe/.test(await card.innerText())); await p.tap(457, 235); await expect(card).toContainText('Draw one line'); await page.waitForTimeout(1200);
+  await p.stroke([370, 206], [560, 204]); await expect(card).toContainText('Press play'); await page.locator('#freeze').tap(); await expect(card).toContainText('fall up'); await expect(card).toContainText('walk out');
   expect(p.errors).toEqual([]);
 });

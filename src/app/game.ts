@@ -42,7 +42,7 @@ export class Game {
 
   constructor(canvas: HTMLCanvasElement, ui: HTMLElement) {
     this.view = new View(canvas); this.save = load(START); this.finale = new Finale(this.view, this.sound, (f, at) => this.quake(f, at));
-    this.guide = new Guide(this.save.learned, () => store(this.save)); this.coach = new Coach(ui);
+    this.guide = new Guide(this.save.learned, () => { if (!this.wiped) store(this.save); }); this.coach = new Coach(ui);
     this.hud = new Hud(ui, {
       rewind: on => this.rewind(on), freeze: () => this.toggleFreeze(), context: () => this.queue.push({ t: 'context' }), sign: k => this.button(k), back: () => this.closePage(),
       pause: open => { this.paused = open; if (open) this.menu(); else { this.persist(); this.back.arm(); } }, cancelHalf: () => { const g = this.half; if (g) this.queue.push({ t: 'erase', sign: g.id }); },

@@ -56,9 +56,9 @@ export class Guide {
 
     // Every other room: first where to go, then only what is new.
     if (s.solvedAt !== null) return null;
+    if (mine.some(q => q.kind === 'equals' && !q.b) && !this.knows('half')) { if (this.spend('half', dt, 9)) return { id: 'half', text: GUIDE.half }; }
     const goal = GOALS[l.id], g = `goal ${l.id}`;
     if (goal && !this.knows(g)) { this.goal += dt; if (this.goal > 3 + goal.length * 0.07) this.learn(g); return { id: g, text: goal, ...(l.id === 'finale' ? { at: [0, 2.7, -10] as V3 } : out ? { at: out } : {}) }; }
-    if (mine.some(q => q.kind === 'equals' && !q.b) && !this.knows('half')) { if (this.spend('half', dt, 9)) return { id: 'half', text: GUIDE.half }; }
     if (s.frozen && mine.length && !this.knows('edit') && this.spend('edit', dt, 8)) { const q = mine[mine.length - 1]!; return { id: 'edit', text: GUIDE.edit, at: targetFrame(w, s, q.a).at }; }
     if (n.context === 'pick' && !this.knows('pick')) return { id: 'pick', text: GUIDE.pick, el: '#context', tap: true };
     if (p.holding && !this.knows('drop') && this.spend('drop', dt, 6)) return { id: 'drop', text: GUIDE.drop, el: '#context' };
