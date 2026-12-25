@@ -27,7 +27,8 @@ test('starts offline and resumes where it was', async ({ page, context }) => {
   const p = await Player.open(page);
   await page.evaluate(() => navigator.serviceWorker.ready);
   await p.start(); await p.walk(0, -55, async () => (await p.where())[2]! < 1.2);
-  await page.waitForTimeout(600); const was = await p.where();
+  // On a slow machine the thumb comes up a few frames late, so wait until the player really stands still.
+  let was: number[] = []; await expect.poll(async () => { const now = await p.where(), still = now.every((n, i) => Math.abs(n - (was[i] ?? 99)) < 1e-4); was = now; return still; }, { intervals: [400] }).toBe(true);
   await context.setOffline(true); await page.reload(); await expect(page.locator('#start')).toHaveText('Go on');
   const now = await p.where(); now.forEach((n, i) => expect(n).toBeCloseTo(was[i]!, 1));
   await p.start(); await page.waitForTimeout(500);
