@@ -36,7 +36,7 @@ export const wardrobe: LevelData = {
   title: 'The Wardrobe',
   chalk: 1,
   record: 1,
-  signs: ['minus', 'equals', 'double'],
+  signs: ['minus'],
   spawn: { at: [0, 0, 2.3], yaw: 0, pitch: 0.12 },
   bounds: { min: [-W, 0, -7.4], max: [W, H, FRONT] },
   solids: [

@@ -1,4 +1,4 @@
-import type { Solid, SolidLook, V3 } from '../contracts';
+import type { Exit, Mechanism, PropDef, Solid, SolidLook, V3 } from '../contracts';
 
 /** Helpers for writing rooms down. All of them return plain level data. */
 
@@ -23,3 +23,49 @@ export function wall(axis: 'x' | 'z', at: [number, number], from: number, to: nu
   put(p, to, y0, y1);
   return out;
 }
+
+export const THICK = 0.3;
+export const DOOR = { w: 1.2, h: 2.15 } as const;
+
+/** The hole for `wayOut` in a wall along x. */
+export const doorHole = (x: number, y = 0): Hole => ({ from: x - DOOR.w / 2, to: x + DOOR.w / 2, y0: y, y1: y + DOOR.h });
+
+/** A door in the back wall (at `z`, seen from +z) with a bit of corridor behind it, where the level ends. */
+export function wayOut(x: number, y: number, z: number, to: string, needs: string[], o: { latch?: boolean } = {}): { solids: Solid[]; door: Mechanism; exit: Exit } {
+  const w = DOOR.w / 2, a = z - THICK, e = z - 2.4;
+  return {
+    solids: [
+      box('floor', [x - w - 0.3, y - 0.3, e - 0.3], [x + w + 0.3, y, a]),
+      box('plaster', [x - w - 0.3, y, e], [x - w, y + 2.5, a]),
+      box('plaster', [x + w, y, e], [x + w + 0.3, y + 2.5, a]),
+      box('plaster', [x - w - 0.3, y, e - 0.3], [x + w + 0.3, y + 2.5, e]),
+      box('ceiling', [x - w - 0.3, y + 2.5, e - 0.3], [x + w + 0.3, y + 2.7, a]),
+    ],
+    door: { type: 'door', id: 'door', min: [x - w, y, z - 0.25], max: [x + w, y + DOOR.h, z - 0.15], needs, swing: 'left', ...(o.latch ? { latch: true } : {}) },
+    exit: { id: 'out', min: [x - w, y, e + 0.2], max: [x + w, y + 2.2, e + 1.1], to },
+  };
+}
+
+/** Steps along z of at most 0.45 m, from `z0` at height `y0` to `z1` at height `y1`, solid down to `bottom`. */
+export function stairs(x: [number, number], z0: number, y0: number, z1: number, y1: number, bottom: number, look: SolidLook = 'wood'): Solid[] {
+  const n = Math.ceil(Math.abs(y1 - y0) / 0.43), out: Solid[] = [];
+  for (let i = 1; i < n; i++) {
+    const a = z0 + ((z1 - z0) * (i - 1)) / (n - 1), b = z0 + ((z1 - z0) * i) / (n - 1), y = y0 + ((y1 - y0) * i) / n;
+    if (y > bottom + 1e-6) out.push(box(look, [x[0], bottom, Math.min(a, b)], [x[1], y, Math.max(a, b)]));
+  }
+  return out;
+}
+
+/** Tall windows in a side wall: the holes, an invisible pane so that nothing falls out, and the drawing. */
+export function windows(side: 1 | -1, x: number, y: number, zs: number[], o: { w?: number; h?: number; radiator?: boolean } = {}): { holes: Hole[]; panes: Solid[]; props: PropDef[] } {
+  const w = o.w ?? 1.7, h = o.h ?? 2.8;
+  return {
+    holes: zs.map(z => ({ from: z - w / 2, to: z + w / 2, y0: y - h / 2, y1: y + h / 2 })),
+    panes: zs.map(z => box('none', side > 0 ? [x + 0.12, y - h / 2, z - w / 2] : [x - THICK, y - h / 2, z - w / 2], side > 0 ? [x + THICK, y + h / 2, z + w / 2] : [x - 0.12, y + h / 2, z + w / 2])),
+    props: zs.map(z => ({ p: 'window', at: [x, y, z] as V3, ry: (-side * Math.PI) / 2, o: { w, h, radiator: o.radiator ?? false } })),
+  };
+}
+
+export const prop = (p: string, at: V3, ry = 0, o: Record<string, unknown> = {}, s = 1): PropDef => ({ p, at, ry, o, ...(s === 1 ? {} : { s }) });
+/** Which way a prop looks: its front is +z. */
+export const EAST = Math.PI / 2, WEST = -Math.PI / 2, SOUTH = 0, NORTH = Math.PI;

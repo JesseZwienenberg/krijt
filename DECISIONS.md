@@ -22,6 +22,16 @@ One line per choice that the brief left open.
 - Phase 1: a mouth that would not fit on its paper is refused, also when ×2 is written later.
 - Phase 1: when a doorway closes or moves, whoever stood in it is put back in front of it.
 - Phase 1: the seesaw is a plank with trays beside it, so that a crate twice as big does not block the bridge.
+- School: each room only offers the signs it teaches (− in room 1, − and = in room 2, all three in room 3).
+- School: puzzle 4 puts you on the pan from the start, in a lift shaft. Its door needs the pan to stay at its height for half a second, so riding past does not count and timing never matters.
+- School: puzzle 8 has its key under the platform, and it wants 4 crates of weight: the platform, you and one crate. Jumping down with the crate also works and costs the same chalk.
+- School: puzzle 9 hangs the 16 crates under the plank, because on top of it they would block the bridge.
+- School: puzzle 11 starts from 0.8 m and not 1.25 m. A body goes through a mouth at its middle, so 0.8 m already brings the feet to 4.9 m.
+- School: in puzzles 11 and 12 the papers for the second half face away from the room. Visible from the start, they would allow a doorway straight to the end.
+- School: in the hall, a hollow of 0.4 m lies under the hanging furniture. Dropped there it cannot be pushed out, so the stairs have to be laid out on the ceiling, without a special rule.
+- School: until all rooms are done Mr. Kwast's signs in the hall cannot be erased. The two mouths of his doorway hang opposite each other at 1.6 m: looking out of the front door shows the hall itself.
+- School: the last door of the corridor leads to room 3. After each room you come back through the hall, where the next line of the proof is written.
+- School: a solution counts as "your own way" when you never did something that the reference solution does.
 - Phase 1: the handwriting of an = stays where it was written and hangs in the opening, so you can still move or erase it there. It fades when you walk through it.
 - Phase 1: doorways are drawn three deep, and at most nine views per picture. Every repetition is a little paler and the last one is blank paper.
 - Phase 1: half an = on a wall shows a dashed outline of the opening to come.
@@ -34,3 +44,4 @@ One line per choice that the brief left open.
 - Phase 1: when a doorway turns the player, the simulation is upright at once and only the eyes swing after it, so that a turn never changes what a law does.
 - Phase 1: the corridor stops growing at a length that fits its small world: the first distance to the door plus `far` minus one bay.
 - Phase 1: the solver explores situations instead of planning towards a goal, and it is not told the idea. It proves what is possible; what it does not find is only very unlikely, and PUZZLES.md says how far it looked.
+- School: in the finale you can also bring down only the bookcase and then fall on top of it. It needs the same insight, so it stays, as "your own way".

@@ -1,0 +1,109 @@
+import { describe, expect, it } from 'vitest';
+import type { V3 } from '../../src/contracts';
+import { LEVELS, levelById, PLACES, roomsDone, route } from '../../src/content';
+import { LINES } from '../../src/content/lines';
+import { Pilot, thing } from '../../src/content/pilot';
+import { SOLUTIONS } from '../../src/content/solutions';
+import { NOTES } from '../../src/content/story';
+import { Teacher } from '../../src/content/teacher';
+import { compile, start, Timeline } from '../../src/sim';
+
+const ALL = [...LEVELS, ...PLACES];
+const watched = (id: string, play: (p: Pilot, said: string[]) => void): { said: string[]; t: Teacher } => {
+  const p = new Pilot(levelById(id)!), t = new Teacher(), said: string[] = [], tick = p.tick.bind(p);
+  t.enter();
+  p.tick = i => { const n = p.events.length; tick(i); const l = t.see(p.world, p.s, p.events.slice(n)); if (l) said.push(l); };
+  play(p, said);
+  return { said, t };
+};
+
+describe('the world', () => {
+  it('every exit leads somewhere, and the puzzles follow each other', () => {
+    for (const l of ALL) for (const x of l.exits) if (x.to !== 'credits') expect(levelById(x.to), `${l.id} → ${x.to}`).toBeDefined();
+    LEVELS.forEach((l, i) => { if (LEVELS[i + 1]?.room === l.room) expect(l.exits[0]!.to).toBe(LEVELS[i + 1]!.id); else expect(l.exits[0]!.to).toBe('hall'); });
+  });
+  it('the hall becomes the finale after three rooms', () => {
+    const done = new Set(['r1-equilibrium', 'r2-ballast']), solved = (id: string): boolean => done.has(id);
+    expect(roomsDone(solved)).toBe(2); expect(route('hall', solved)).toBe('hall');
+    done.add('r3-ceiling-exam'); expect(route('hall', solved)).toBe('finale');
+  });
+  it('ids are unique and mechanisms refer to things that exist', () => {
+    expect(new Set(ALL.map(l => l.id)).size).toBe(ALL.length);
+    for (const l of ALL) {
+      const ids = new Set(l.mechanisms.map(m => m.id));
+      if (l.solvedBy) expect(ids).toContain(l.solvedBy);
+      for (const m of l.mechanisms) if (m.type === 'door') for (const n of m.needs) expect(ids).toContain(n);
+      for (const x of l.exits) for (const n of x.needs ?? []) expect(ids).toContain(n);
+    }
+  });
+  it('papers, boards and notes lie on a wall and not inside one', () => {
+    for (const l of ALL) for (const f of [...l.surfaces, l.board, ...(l.proof ? [l.proof] : []), ...(l.notes ?? [])]) {
+      const i = 'xyz'.indexOf(f.normal[1]!), s = f.normal[0] === '+' ? 1 : -1;
+      const inside = (d: number): boolean => { const p = [...f.at] as V3; p[i]! += d * s; const doors = l.mechanisms.filter(m => m.type === 'door'); return [...l.solids, ...doors].some(b => p.every((n, j) => n > b.min[j]! && n < b.max[j]!)); };
+      expect(inside(-0.08), `${l.id}: nothing behind ${JSON.stringify(f.at)}`).toBe(true);
+      expect(inside(0.08), `${l.id}: ${JSON.stringify(f.at)} is inside something`).toBe(false);
+    }
+  });
+  it('all six margin notes can be found', () => { expect(ALL.flatMap(l => (l.id === 'finale' ? [] : l.notes ?? [])).map(n => n.note).sort()).toEqual(Object.keys(NOTES).sort()); });
+});
+
+describe('Mr. Kwast', () => {
+  it('has at least 50 different things to say', () => { const all = Object.values(LINES).flat(); expect(new Set(all).size).toBe(all.length); expect(all.length).toBeGreaterThanOrEqual(50); });
+  it('grades', () => {
+    const play = SOLUTIONS.find(s => s.level === 'r1-equilibrium')!.play, l = levelById('r1-equilibrium')!;
+    expect(watched(l.id, play).t.grade(l, 1)).toBe('Elegant.');
+    expect(watched(l.id, play).t.grade(l, 2)).toBe('Sloppy. But correct.');
+    expect(watched(l.id, p => p.write('minus', thing('four'))).t.grade(l, 1)).toBe('That is not what I meant. Full marks.');
+  });
+  it('notices a table that left, and does not talk all the time', () => {
+    const { said } = watched('r1-joint-effort', p => { p.write('minus', thing('table', '+y')).wait(600); });
+    expect(said).toContain(LINES.tableGone[0]); expect(said.length).toBeLessThan(3);
+  });
+  it('answers every try to join a wall and a crate', () => {
+    const { said } = watched('r2-here-is-there', p => { for (let i = 0; i < 2; i++) p.write('equals', thing('crate'), { on: 'surface', id: 'wall', u: 0, v: 0 }); });
+    expect(said.filter(l => l === 'Apples and walls.').length).toBeGreaterThan(0);
+  });
+});
+
+describe('the hall', () => {
+  it('furniture dropped where it hangs cannot leave the hollow', () => {
+    const p = new Pilot(levelById('finale')!);
+    for (const id of ['bookcase', 'cabinet', 'bench']) p.erase(p.s.signs.find(g => g.kind === 'minus' && g.a.id === id)!.id);
+    p.wait(180);
+    p.walk(-4.9, 1).walk(-4.9, -0.4).walk(2, -0.4, { push: true, limit: 2000 });
+    for (const id of ['bookcase', 'cabinet', 'bench']) expect(p.s.bodies[id]!.pos[0]).toBeLessThan(-2.9);
+  });
+  it('cannot be ended early', () => {
+    const p = new Pilot(levelById('hall')!), n = p.s.signs.length;
+    p.erase(1);
+    expect(p.s.signs.length).toBe(n); expect(p.had('refused')).toBe(true);
+  });
+  it('without stairs the open door stays out of reach', () => {
+    const p = new Pilot(levelById('finale')!).erase(1).wait(200);
+    expect(p.s.signs).toEqual([]);
+    p.walk(0, 0).walk(0, -9.7, { push: true }).wait(60);
+    expect(p.s.mechs.front!.active).toBe(false);
+  });
+});
+
+describe('the corridor', () => {
+  const there = (): Pilot => new Pilot(levelById('corridor')!, new Timeline(compile(levelById('corridor')!), start(compile(levelById('corridor')!), ['r1-equilibrium', 'r2-ballast'])));
+  it('never lets you reach the last door while you look at it', () => {
+    const p = there().face(0);
+    for (let i = 0; i < 60 * 60; i++) p.tick({ move: [0, 1] });
+    expect(p.s.exited).toBeNull();
+  });
+  it('gives in when you walk backwards', () => {
+    const p = there().walk(0, -14).face(Math.PI);
+    for (let i = 0; i < 60 * 30 && !p.s.exited; i++) p.tick({ move: [0, -1] });
+    expect(p.s.exited).toBe('last');
+  });
+  it('opens the rooms one after another', () => {
+    const fresh = new Pilot(levelById('corridor')!);
+    fresh.walk(0, -8).walk(-3, -8, { push: true });
+    expect(fresh.s.exited).toBeNull();
+    fresh.walk(0, -2.6).leave(4, -2.6);
+    const p = there().wait(90).walk(0, -8).leave(-4, -8);
+    expect(p.s.exited).toBe('room-2');
+  });
+});
