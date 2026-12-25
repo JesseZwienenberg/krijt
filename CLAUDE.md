@@ -1,0 +1,45 @@
+# Krijt
+
+First-person puzzle game in the browser. The full brief is `docs/BRIEF.md`; read the sections you touch. Choices that the brief leaves open go in `DECISIONS.md`, one line each.
+
+## Commands
+
+- `npm run dev`: local server. `npm run build`: production build in `dist/`.
+- `npm run typecheck`, `npm test` (vitest), `npm run e2e` (Playwright by touch, needs a build first).
+- `npx playwright test -g "<name>"` for one touch test.
+- `?debug` shows frame time, draw calls and a level list, and puts the game on `window.krijt`. `?debug&level=<id>` jumps, `&r=0.4` sets the resolution. `krijt.held = true` stops the clock, and `krijt.advance(ms)` moves it by hand: use that for screenshots.
+- `node tools/icon.mjs` draws the app icons again.
+
+## Non-negotiables
+
+1. One rule per sign, no exceptions. If a puzzle needs a special case, change the puzzle.
+2. Thinking, not reflexes. The player can freeze time at any moment.
+3. Red belongs to the player. Nothing else is red (`tests/render/palette.test.ts` checks this).
+4. The simulation is pure and deterministic. It never touches the DOM or Three.js.
+5. Every puzzle ships with a solver report and a recorded solution that runs in CI.
+6. Readable on a 6-inch screen. Beauty never hides what you need to see.
+7. Free and offline. No accounts, server, tracking or runtime downloads.
+
+## Who owns what
+
+| Thread | Folders |
+|---|---|
+| Laws | `src/sim`, `tools/solver` |
+| Ink | `src/render` |
+| Hand | `src/input`, `src/ui`, `src/audio` |
+| School | `src/content` |
+
+`src/contracts` belongs to everyone: change it in a small pull request of its own. `src/app` connects the parts.
+
+## How it fits together
+
+- `src/contracts`: types for level data, world state, intents and events. A level is typed data (`src/content/r1-wardrobe.ts` is the example).
+- `src/sim`: `step(world, state, intent)` runs one tick of 1/60 s and returns events. `laws.ts` holds what each sign means; ask it for mass, size and gravity instead of reading signs elsewhere. `vertical.ts` puts everything that must move together in one group: total force / total mass. `Timeline` records inputs and rewinds exactly. `predict` runs ahead for the dotted line.
+- `src/render`: `View` reads the state and draws. `materials.ts` has the ink shader; `room.ts` turns solids into walls with only their real edges, and bakes a 3D grid used for corner shade and for the flow of paint. `props.ts` has the furniture. Use colours from `palette.ts` only.
+- `src/app/game.ts`: the loop, writing on a page, taps, saving.
+
+## Rules of the repository
+
+- Pull requests to `main` are merged by their thread once CI is green. Never force-push `main`.
+- Limits per drawn view: 150 draw calls and 200,000 triangles.
+- Everything the player reads is in English.
