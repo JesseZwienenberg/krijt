@@ -64,6 +64,7 @@ export class Guide {
 
     // Every other room: first where to go, then only what is new.
     if (s.solvedAt !== null) return l.room && out && (l.room === 1 || (this.won += dt) < 9) ? { id: 'out', text: GUIDE.out, at: out, low: true } : null;
+    if (l.room && out && l.mechanisms.some(m => m.type === 'door' && s.mechs[m.id]!.active) && (this.won += dt) < 7) return { id: 'opened', text: GUIDE.opened, at: out, low: true };
     if (mine.some(q => q.kind === 'equals' && !q.b) && !this.knows('half')) { if (this.spend('half', dt, 9)) return { id: 'half', text: GUIDE.half }; }
     const goal = GOALS[l.id], g = `goal ${l.id}`;
     if (mine.length) this.learn(g);
