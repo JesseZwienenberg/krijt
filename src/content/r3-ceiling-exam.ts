@@ -29,8 +29,10 @@ export const ceilingExam: LevelData = {
     { id: 'back-east', at: [2.6, H / 2, FAR - T], normal: '-z', up: '+y', size: [2.2, H - 0.04] },
   ],
   bodies: [{ id: 'crate', look: 'crate', at: [-1.6, 0.4, 4.4], size: [0.8, 0.8, 0.8], mass: 1, writable: true }],
-  mechanisms: [{ type: 'button', id: 'button', at: [0, H, -5.8], normal: '-y', size: [1.2, 1.2], mass: 4 }, out.door],
-  exits: [out.exit], solvedBy: 'button',
+  mechanisms: [{ type: 'button', id: 'button', at: [0, H, -5.8], normal: '-y', size: [1.2, 1.2], mass: 4 }, out.door,
+    // The button opens the door. The room is done when you stand in it, the right way up.
+    { type: 'zone', id: 'through', min: [-0.6, 0, Z0 - 1.6], max: [0.6, 2.2, Z0 - 0.35], who: 'player' }],
+  exits: [out.exit], solvedBy: 'through',
   dressing: [
     ...win.props, prop('wallbars', [-W, 0, 3.4], EAST, { w: 2.4, h: 3 }), prop('mats', [-3.2, 0, 1], 0, { n: 6 }), prop('vault', [1.8, 0, 8.6], 0.2),
     prop('chair', [-3, 0, -18], 0.4, {}, 2), prop('bigpencil', [2.9, 0, -17.6], 0.5, { l: 3 }), prop('hoop', [2.4, 3.4, Z0], 0), prop('clock', [-2.2, 5.4, Z0], 0),

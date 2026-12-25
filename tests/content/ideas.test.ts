@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { WorldState } from '../../src/contracts';
 import { levelById } from '../../src/content';
 import { paper, Pilot, thing } from '../../src/content/pilot';
+import { sees } from '../../tools/solver/search';
 
 /** The obvious attempt at each puzzle fails, and it fails in a way that says why. */
 const at = (id: string): Pilot => new Pilot(levelById(id)!);
@@ -131,8 +132,17 @@ describe('The Uneven Door', () => {
   });
   it('up there you are too tall for the door', () => {
     const p = at('r3-uneven-door').write('equals', paper('step'), paper('middle')).write('double', paper('middle')).walk(-1.2, 4.6).go(0, s => s.player.scale === 2).go(0, s => s.player.grounded && s.player.pos[2] < -4.8);
-    p.walk(1.7, -9, { push: true }); press(p, NORTH, 200);
-    expect(p.s.exited).toBeNull();
+    p.walk(0.1, -9, { push: true }); press(p, NORTH, 200);
+    expect(p.s.exited).toBeNull(); expect(p.s.mechs.door!.active).toBe(true); expect(p.had('solved'), 'a giant is not done yet').toBe(false);
+    p.walk(1.7, -6).move(p.sign('equals'), 0, paper('small')).walk(1.7, -4.5).move(p.sign('equals'), 1, paper('big')).move(p.sign('double'), 0, paper('big')).walk(-3.1, -7).walk(-3.1, -3).wait(30);
+    expect(p.s.player.scale).toBe(1); expect(p.had('solved')).toBe(true);
+  });
+  it('the papers on the ledge are out of sight from below', () => {
+    const p = at('r3-uneven-door');
+    for (const scale of [1, 2] as const) for (let x = -4; x <= 4; x += 0.5) for (let z = -3.2; z <= 5.4; z += 0.4) for (const id of ['big', 'small']) for (const u of [-1, 0, 1]) for (const v of [-2, 0, 2]) {
+      p.s.player.scale = scale; p.s.player.pos = [x, (z > 3.6 ? 0.8 : 0) + 0.85 * scale, z];
+      expect(sees(p.world, p.s, paper(id, u / 2, v / 2)), `${id} from ${x}, ${z}, size ${scale}`).toBe(false);
+    }
   });
 });
 

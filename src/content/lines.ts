@@ -65,7 +65,9 @@ export const LINES = {
   beamPlank: ['Not on the plank. The trays beside it stand at 1, 2, 3 and 4 metres.'],
   beamFloor: ['It is too wide for the plank, so the floor helps to carry it. Use a tray.'],
   beamDone: ['Sixteen times two is eight times four. I could look at it all day.'],
-  tooTall: ['The door was not made for this answer. Reduce.'],
+  tooTall: ['The door was not made for this answer. Reduce. There is paper behind you.'],
+  shrink: ['One doorway made you big. The same doorway, the other way round, makes you small. Look at the back of the wall.'],
+  shrinkHow: ['= on both papers up here, × 2 on the large one. Then walk in at the large one.'],
   threeOfFour: ['Three out of four. In my lessons that is a pass. Not on this button.'],
   // In between.
   shy: ['It is shy.'],

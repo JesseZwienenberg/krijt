@@ -65,6 +65,12 @@ describe('The Seesaw', () => {
   it('tips over for too much', () => { const t = game(level); run(t, 100); t.state.bodies.c!.scale = 1; t.world.body.c!.mass = 2; write(t, 'double', on('c')); run(t, 300); expect(t.state.mechs.s).toEqual({ active: false, value: 1 }); t.world.body.c!.mass = 1; });
 });
 
+it('a zone with `fits` does not count a player who is too big', () => {
+  const t = game(hall({ spawn: { at: [0, 0, 0], yaw: 0 }, mechanisms: [{ type: 'zone', id: 'any', min: [-2, 0, -2], max: [2, 4, 2], who: 'player' }, { type: 'zone', id: 'fit', min: [-2, 0, -2], max: [2, 4, 2], who: 'player', fits: 1 }] }));
+  run(t, 2); expect([t.state.mechs.any!.active, t.state.mechs.fit!.active]).toEqual([true, true]);
+  t.state.player.scale = 2; t.state.player.pos[1] = 1.7; run(t, 2); expect([t.state.mechs.any!.active, t.state.mechs.fit!.active]).toEqual([true, false]);
+});
+
 it('a barricade breaks at its speed and not below', () => {
   for (const [v, breaks] of [[20, true], [15, false]] as const) {
     const t = game(hall({ mechanisms: [{ type: 'barricade', id: 'b', min: [-1, 0, -5.2], max: [1, 2, -5], speed: 18 }], bodies: [crate('c', [0, 1, -2])] }));

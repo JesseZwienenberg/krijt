@@ -23,8 +23,10 @@ describe.each([...LEVELS, finale])('$id', level => {
     p.tick = i => { tick(i); most = Math.max(most, p.chalk); };
     // Nobody can write on what they cannot see from where they stand.
     const write = p.write.bind(p), move = p.move.bind(p), look = (t: Target): void => expect(sees(p.world, p.s, t), `${t.id} is not in sight at tick ${p.s.tick}`).toBe(true);
-    p.write = (kind, ...on) => { for (const t of on) { look(t); write(kind, t); } return p; };
-    p.move = (id, which, t) => { look(t); return move(id, which, t); };
+    // Colour means done, so from then on there is only walking left.
+    const todo = (): void => { if (level.room) expect(p.had('solved'), 'the room is painted, but there is still something to write').toBe(false); };
+    p.write = (kind, ...on) => { todo(); for (const t of on) { look(t); write(kind, t); } return p; };
+    p.move = (id, which, t) => { todo(); look(t); return move(id, which, t); };
     sol.play(p);
     expect(p.events.filter(e => e.t === 'refused')).toEqual([]);
     expect(p.had('solved')).toBe(true);

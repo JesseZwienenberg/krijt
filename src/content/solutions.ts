@@ -83,7 +83,7 @@ export const SOLUTIONS: Solution[] = [
       // The ×2 lies down there: it can only be taken along from the edge.
       p.walk(1.7, -4.5);
       p.move(p.sign('equals'), 0, paper('small')).move(p.sign('equals'), 1, paper('big')).move(p.sign('double'), 0, paper('big'));
-      p.walk(-3.1, -7).walk(-3.1, -3).wait(30).walk(1.7, -7).leave(1.7, -12.6);
+      p.walk(-3.1, -7).walk(-3.1, -3).wait(30).walk(0.1, -7).leave(0.1, -12.6);
     },
   },
   {

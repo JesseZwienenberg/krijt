@@ -89,3 +89,4 @@ One line per choice that the brief left open.
 - A seesaw stops when something it carries comes to rest on the floor. Before, a doubled crate sank into the floor. The slot beside the plank in The Seesaw has room for a doubled crate on every tray.
 - The seesaw comes into balance when its load balances, whoever stands on the plank. A blind player crossed it while it was still sinking, and that was a matter of not stopping.
 - A sign that fills the screen cannot be dragged: a finger looks around there, and a tap still wipes.
+- A room turns to colour only when nothing is left to write. A zone may say `fits: 1`, and then a larger player does not count. In The Uneven Door the door opens for a giant, and the room is done once you are small again on the ledge. The Ceiling Exam is done in the doorway, not at the button.

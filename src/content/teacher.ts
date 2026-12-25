@@ -167,7 +167,10 @@ export class Teacher {
         if (s.mechs.beam!.active) yield 'beamDone';
         else if (p.holding !== 'crate' && b.crate!.pos[2] > 1.5 && b.crate!.pos[2] < 4.4 && Math.abs(b.crate!.pos[0] - 1.55) < 0.1 && this.times('tray') === 2 * S) yield 'beamBack';
         break;
-      case 'r3-uneven-door': if (p.scale > 1 && feet > 4 && p.pos[2] < -9 && Math.abs(p.pos[0] - 1.7) < 1.2) yield 'tooTall'; break;
+      case 'r3-uneven-door': if (p.scale > 1 && feet > 4 && p.pos[2] < -9 && Math.abs(p.pos[0] - 0.1) < 1.4) yield 'tooTall';
+        // The board stays below, so its hints come along.
+        if (p.scale > 1 && feet > 4 && p.pos[2] < -4) { const n = this.times('giant'); if (n > 25 * S) yield 'shrink'; if (n > 70 * S) yield 'shrinkHow'; }
+        break;
       case 'r3-ceiling-exam': if (p.grav < 0 && !s.mechs.button!.active && Math.hypot(p.pos[0], p.pos[2] + 5.8) < 0.7 && this.times('three') === S) yield 'threeOfFour'; break;
       case 'corridor': {
         const m = s.mechs.shy;
