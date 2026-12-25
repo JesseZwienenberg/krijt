@@ -1,6 +1,7 @@
 import type { BodyDef, LevelData, Mechanism, Surface, V3, WorldState } from '../contracts';
 import { PLAYER } from '../contracts';
 import type { Box } from './geom';
+import { beamBoxes, beamStart } from './seesaw';
 
 /** A level prepared for the simulation. Never changes while playing. */
 export interface World {
@@ -10,6 +11,8 @@ export interface World {
   surface: Record<string, Surface>;
   mech: Record<string, Mechanism>;
   solids: Box[];
+  /** What a finger can point at: everything but glass. */
+  opaque: Box[];
 }
 
 export function compile(level: LevelData): World {
@@ -18,7 +21,12 @@ export function compile(level: LevelData): World {
     for (const x of xs) { if (out[x.id]) throw new Error(`${level.id}: duplicate id ${x.id}`); out[x.id] = x; }
     return out;
   };
-  return { level, body: byId(level.bodies), bodyIds: level.bodies.map(b => b.id), surface: byId(level.surfaces), mech: byId(level.mechanisms), solids: level.solids.map(({ min, max }) => ({ min, max })) };
+  return { level, body: byId(level.bodies), bodyIds: level.bodies.map(b => b.id), surface: byId(level.surfaces), mech: byId(level.mechanisms), ...split(level) };
+}
+
+function split(level: LevelData): { solids: Box[]; opaque: Box[] } {
+  const all = level.solids.map(({ min, max, look }) => ({ look, box: { min, max } }));
+  return { solids: all.map(a => a.box), opaque: all.filter(a => a.look !== 'glass').map(a => a.box) };
 }
 
 export function start(w: World): WorldState {
@@ -29,7 +37,7 @@ export function start(w: World): WorldState {
     bodies: Object.fromEntries(l.bodies.map(b => [b.id, { pos: [...b.at] as V3, vel: [0, 0, 0] as V3, scale: 1, grav: 1 as const, rot: 0, broken: false }])),
     signs: (l.kwastSigns ?? []).map((k, i) => ({ id: i + 1, kind: k.kind, a: k.a, b: k.b ?? null, ink: [0, 0], by: 'kwast' })),
     nextSign: (l.kwastSigns?.length ?? 0) + 1,
-    mechs: Object.fromEntries(l.mechanisms.map(m => [m.id, { active: false, value: 0 }])),
+    mechs: Object.fromEntries(l.mechanisms.map(m => [m.id, m.type === 'seesaw' ? beamStart(m) : { active: false, value: 0 }])),
     frozen: false,
     solvedAt: null,
     exited: null,
@@ -45,13 +53,13 @@ export const clone = (s: WorldState): WorldState => ({
 });
 
 /** Everything that blocks and does not move by itself: walls, closed doors, unbroken barricades. */
-export function statics(w: World, s: WorldState): Box[] {
-  let out = w.solids;
+export function statics(w: World, s: WorldState, base: Box[] = w.solids): Box[] {
+  let out = base.slice();
   for (const m of w.level.mechanisms) {
     if ((m.type === 'door' && s.mechs[m.id]!.value < 0.6) || (m.type === 'barricade' && !s.mechs[m.id]!.active)) {
-      if (out === w.solids) out = w.solids.slice();
       out.push(m);
     }
+    if (m.type === 'seesaw') out = out.concat(beamBoxes(m, s.mechs[m.id]!));
   }
   return out;
 }

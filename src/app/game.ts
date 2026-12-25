@@ -249,6 +249,8 @@ export class Game {
   // ------------------------------------------------------------ time
   private hear(ev: SimEvent[]): void {
     for (const e of ev) {
+      // Walking against a mouth that does not fit refuses on every tick: once is enough. Commands in frozen time always count.
+      if (e.t === 'refused') { const since = this.state.tick - this.lastRefusal; if (since > 0 && since < 60) continue; this.lastRefusal = this.state.tick; }
       this.ears.hear(e, this.world, this.state);
       switch (e.t) {
         case 'wrote': if (!e.complete) this.tell('waiting'); this.unsaved = AUTOSAVE; break;
@@ -265,7 +267,7 @@ export class Game {
     }
   }
   private quake(force: number, at: V3): void { const d = Math.hypot(...at.map((c, i) => c - this.state.player.pos[i]!)); this.shake = Math.max(this.shake, Math.min(1, force) / (1 + d * 0.12)); }
-  private shake = 0; private exitTo = '';
+  private lastRefusal = -99; private shake = 0; private exitTo = '';
 
   private frame(ms: number): void {
     requestAnimationFrame(t => this.frame(t));

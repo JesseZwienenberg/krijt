@@ -79,8 +79,13 @@ export type Mechanism =
   | { type: 'barricade'; id: string; min: V3; max: V3; speed: number }
   /** Two railed bodies on one rope: a goes up exactly as far as b goes down. */
   | { type: 'pulley'; id: string; a: string; b: string }
-  /** A beam with notches. Distances are positive on the player's side. Locks as a bridge when it balances. */
-  | { type: 'seesaw'; id: string; pivot: V3; axis: 'x' | 'z'; notches: number[]; preload: { mass: number; at: number }; tilt: number }
+  /**
+   * A plank on a pivot that is also the bridge. The player's side is the positive side of the axis; the preload hangs at
+   * -preload.at. `pivot` is the middle of the top of the plank when level, `width` its width. The notches are trays beside
+   * the plank, `side` metres from its middle line. `tilt` is the largest angle in radians. value goes from -1 to 1,
+   * positive when the player's side is down. active means balanced, and locked for good.
+   */
+  | { type: 'seesaw'; id: string; pivot: V3; axis: 'x' | 'z'; notches: number[]; preload: { mass: number; at: number }; tilt: number; width: number; side: number }
   /** Active while the player, or a body, is inside. */
   | { type: 'zone'; id: string; min: V3; max: V3; who: 'player' | 'body' | 'any' };
 

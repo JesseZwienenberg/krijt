@@ -22,3 +22,10 @@ One line per choice that the brief left open.
 - Hand: "your own way" compares the signs that stand at the end with those of the reference solutions, not the route.
 - Hand: a stored attempt is dropped when an update has changed the room. Solved rooms, records and handwriting stay.
 - Hand: in a browser tab the game asks for the full screen and landscape on the first tap, and keeps the screen on while you play.
+- Phase 1: something passes a doorway when its middle passes the paper. For the player falling into a floor mouth this counts from the middle of the body (0.85 m), so with ×2 the feet reach 4h + 1.7 m after a step from a height h.
+- Phase 1: the player stays upright when a doorway turns the world, so passing also needs room to stand on the other side. Without it the mouth refuses.
+- Phase 1: the edge of a mouth steers gently towards its middle, so that nobody has to aim a fall.
+- Phase 1: two objects joined by = are one body, so lifting one lifts both weights. What becomes too heavy while you carry it slips out of your hands.
+- Phase 1: a mouth that would not fit on its paper is refused, also when ×2 is written later.
+- Phase 1: when a doorway closes or moves, whoever stood in it is put back in front of it.
+- Phase 1: the seesaw is a plank with trays beside it, so that a crate twice as big does not block the bridge.
