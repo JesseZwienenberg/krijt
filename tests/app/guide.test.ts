@@ -37,6 +37,11 @@ describe('the guide', () => {
     const g = play('r1-umbrella', ['walk', 'look', 'write', 'goal r1-umbrella'], ['r1-wardrobe']); expect(g.see()).toBeNull();
     expect(g.run(90 * 60)).toBe('stuck'); g.guide.asked(); expect(g.run(10 * 60)).toBeUndefined();
   });
+  it('says that a page is open when a sign is new', () => {
+    const g = play('r2-here-is-there', ['walk', 'look', 'write'], ['r1-wardrobe']); expect(g.see({ page: true })?.id).toBe('equals');
+    g.time.advance({ move: [0, 0], look: [0, 0], commands: [{ t: 'write', kind: 'equals', target: { on: 'surface', id: g.time.world.level.surfaces[0]!.id, u: 0, v: 0 }, ink: 1 }] });
+    expect(g.see({ page: true })?.id).toBe('second'); expect(play('r3-seesaw', ['walk', 'look', 'write'], ['r1-wardrobe']).see({ page: true })?.id).toBe('double');
+  });
   it('does not call a plan that is still at work wrong', () => {
     const g = play('r1-joint-effort', ['walk', 'look', 'write', 'edit', 'goal r1-joint-effort'], ['r1-wardrobe']), s = g.time.state;
     s.player.pos = [s.bodies.table!.pos[0], s.bodies.table!.pos[1] + 1.4, s.bodies.table!.pos[2]]; g.run(30);

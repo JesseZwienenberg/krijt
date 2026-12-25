@@ -13,7 +13,7 @@ export interface Now { world: World; state: WorldState; dt: number; page: boolea
  */
 export class Guide {
   private level = ''; private walked = 0; private turned = 0; private last: { pos: V3; yaw: number; pitch: number } | null = null;
-  private shown = 0; private goal = 0; private stuck = 0; private tries = 0; private hinted = false; private wrote = 0; private calm = 0; private empty = 0;
+  private shown = 0; private goal = 0; private stuck = 0; private tries = 0; private hinted = false; private wrote = 0; private calm = 0; private empty = 0; private won = 0;
   /** Taps on things that take no chalk. */
   pokes = 0;
   constructor(readonly learned: string[], private readonly save: () => void) {}
@@ -28,7 +28,7 @@ export class Guide {
 
   see(n: Now): Tip | null {
     const { world: w, state: s, dt } = n, p = s.player, l = w.level;
-    if (this.level !== l.id) { this.level = l.id; this.shown = this.goal = this.stuck = this.wrote = this.tries = this.calm = this.empty = 0; this.hinted = false; }
+    if (this.level !== l.id) { this.level = l.id; this.shown = this.goal = this.stuck = this.wrote = this.tries = this.calm = this.empty = this.won = 0; this.hinted = false; }
     if (n.busy) return null;
     if (this.last) {
       const d = Math.hypot(p.pos[0] - this.last.pos[0], p.pos[2] - this.last.pos[2]); if (d < 1) this.walked += d;
@@ -42,7 +42,13 @@ export class Guide {
     // While something rises or falls, the plan is still at work: nobody is stuck then.
     const moving = !s.frozen && [p, ...Object.values(s.bodies)].some(b => Math.abs(b.vel[1]) > 0.05); this.calm = moving ? 0 : this.calm + dt; if (moving) { this.wrote = 0; this.stuck = Math.min(this.stuck, 55); }
     const mine = s.signs.filter(g => g.by === 'player');
-    if (n.page) return this.knows('write') ? null : this.tries > 1 ? { id: 'button', text: GUIDE.button, el: '#sign-minus', tap: true } : { id: 'stroke', text: GUIDE.stroke, hand: 'stroke' };
+    for (const q of mine) this.learn(q.kind === 'equals' && !q.b ? 'half equals' : q.kind);
+    if (n.page && this.knows('write')) {
+      if (mine.some(q => q.kind === 'equals' && !q.b)) return this.knows('equals') ? null : { id: 'second', text: GUIDE.second };
+      if (l.signs.includes('double') && !this.knows('double')) return { id: 'double', text: GUIDE.double, el: '#sign-double' };
+      return l.signs.includes('equals') && !l.signs.includes('double') && !this.knows('half equals') ? { id: 'equals', text: GUIDE.equals, el: '#sign-equals' } : null;
+    }
+    if (n.page) return this.tries > 1 ? { id: 'button', text: GUIDE.button, el: '#sign-minus', tap: true } : { id: 'stroke', text: GUIDE.stroke, hand: 'stroke' };
     if (l.id === 'r1-wardrobe' && s.solvedAt === null) { const t = this.wardrobe(n, mine); if (t) return t; }
     if (l.id === 'r1-wardrobe' && s.solvedAt !== null) return n.solved(l.id) ? null : { id: 'open', text: GUIDE.open, at: [0, 1.3, -5] };
     if (!s.frozen && !this.knows('walk')) return { id: 'walk', text: GUIDE.walk, hand: 'walk' };
@@ -57,7 +63,7 @@ export class Guide {
     }
 
     // Every other room: first where to go, then only what is new.
-    if (s.solvedAt !== null) return l.room === 1 && out ? { id: 'out', text: GUIDE.out, at: out, low: true } : null;
+    if (s.solvedAt !== null) return l.room && out && (l.room === 1 || (this.won += dt) < 9) ? { id: 'out', text: GUIDE.out, at: out, low: true } : null;
     if (mine.some(q => q.kind === 'equals' && !q.b) && !this.knows('half')) { if (this.spend('half', dt, 9)) return { id: 'half', text: GUIDE.half }; }
     const goal = GOALS[l.id], g = `goal ${l.id}`;
     if (mine.length) this.learn(g);
