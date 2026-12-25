@@ -1,0 +1,45 @@
+import type { LevelData } from '../contracts';
+import { box, doorHole, EAST, prop, THICK as T, wall, wayOut, WEST } from './build';
+
+/**
+ * 11. The Uneven Door. Idea: twice as big and twice as fast is four times as high, and the way back makes you small again.
+ * Off a platform of 0.8 m the feet reach 4 × 0.8 + 1.7 = 4.9 m. The papers on the ledge face away from the room,
+ * so nobody can write on them before being up there. The skylight does not take chalk.
+ */
+const W = 4.6, H = 9.8, Z0 = -10.4, Z1 = 6, UP = 4.2, EDGE = -3.8, STEP = 0.8, SZ = 3.6;
+const out = wayOut(1.7, UP, Z0, 'r3-ceiling-exam', ['small']);
+
+export const unevenDoor: LevelData = {
+  id: 'r3-uneven-door', room: 3, title: 'The Uneven Door', chalk: 2, record: 2, signs: ['minus', 'equals', 'double'],
+  spawn: { at: [-0.4, STEP, 5.2], yaw: -0.1, pitch: 0.12 },
+  bounds: { min: [-W, 0, Z0], max: [W, H, Z1] },
+  solids: [
+    box('floor', [-W - T, -T, Z0 - T], [W + T, 0, Z1 + T]), box('glass', [-W - T, H, Z0 - T], [W + T, H + T, Z1 + T]),
+    box('wood', [-W, 0, SZ], [W, STEP, Z1]), box('wood', [3.4, 0, SZ - 0.5], [W, STEP / 2, SZ]),
+    box('wood', [-W, 0, Z0], [W, UP, EDGE]),
+    ...wall('z', [-W - T, -W], Z0 - T, Z1 + T, 0, H), ...wall('z', [W, W + T], Z0 - T, Z1 + T, 0, H), ...wall('x', [Z1, Z1 + T], -W, W, 0, H),
+    // The front of the ledge: open on the right, a wall on the left with paper on its back.
+    ...wall('x', [EDGE - T, EDGE], -W, W, UP, H, [{ from: 0, to: 3.6, y0: UP, y1: H }]),
+    ...wall('x', [Z0 - T, Z0], -W, W, 0, H, [doorHole(1.7, UP)]),
+    ...out.solids,
+  ],
+  surfaces: [
+    { id: 'step', at: [-1.2, 0, 2.3], normal: '+y', up: '-z', size: [1.6, 2.4] },
+    { id: 'middle', at: [1.8, 0, -1.2], normal: '+y', up: '-z', size: [2.8, 4.6] },
+    { id: 'big', at: [-3.1, UP + 2.35, EDGE - T], normal: '-z', up: '+y', size: [2.8, 4.6] },
+    { id: 'small', at: [-0.85, UP + 1.2, EDGE - T], normal: '-z', up: '+y', size: [1.5, 2.3] },
+  ],
+  bodies: [],
+  mechanisms: [{ type: 'zone', id: 'small', min: [-W, UP, Z0], max: [W, H, EDGE - 0.4], who: 'player' }, out.door],
+  exits: [out.exit], solvedBy: 'small',
+  dressing: [
+    prop('wallbars', [-W, 0, 1.4], EAST, { w: 2.4, h: 3 }), prop('wallbars', [W, 0, 0.6], WEST, { w: 2.4, h: 3 }), prop('hoop', [-2.3, 3.2, EDGE], 0),
+    prop('ropes', [3.8, H - 0.05, 2.4], 0, { drop: 7, n: 2 }), prop('mats', [-3.6, 0, -2.9], 0.1, { n: 5 }), prop('vault', [-3.4, STEP, 5], EAST),
+    prop('chair', [-3.4, UP, -9.3], 0.4, {}, 0.5), prop('desk', [-2, UP, -9.4], 0.1, { items: 3, seed: 3 }, 0.5), prop('chair', [3.8, UP, -8.8], -0.7, {}, 2),
+    prop('clock', [-2, UP + 3.4, Z0], 0), prop('satchel', [3.9, STEP, 5.6], WEST, {}, 2), prop('papers', [0, 0, 0.4], 0, { n: 10, w: 3.4, d: 5, seed: 17 }),
+  ],
+  sun: [-0.3, -0.88, -0.36],
+  board: { at: [W - 0.05, 2, 4.6], normal: '-x', size: [1.7, 1.3], text: ['2 × size, 2 × speed', '2² × height'], hints: ['How high do you come up if you come out twice as fast?', 'Drop into the small mouth, rise from the big one. Up there you are too tall, but signs can be moved.', 'On the ledge, look at the back of the wall. Move the = and the ×2 there, and walk in through the big mouth.'] },
+  cat: { at: [0.5, UP, -4], ry: 0.2 },
+  notes: [{ note: 'round', at: [-W + 0.01, UP + 0.6, -7], normal: '+x', size: [0.34, 0.34] }],
+};
