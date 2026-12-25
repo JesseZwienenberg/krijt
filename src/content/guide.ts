@@ -41,6 +41,6 @@ export const GOALS: Record<string, string> = {
   'r3-seesaw': 'New sign: × 2. Twice as wide, high and deep. That makes a thing eight times as heavy.',
   'r3-small-change': 'The button is behind the small hole. You are too big for it, and so is the crate.',
   'r3-uneven-door': 'The way out is on the high ledge. A × 2 also works on a doorway.',
-  'r3-ceiling-exam': 'The way out is across the gap. Every rule you know also holds here.',
+  'r3-ceiling-exam': 'The way out is across the gap. A doorway passes its signs on to whoever walks through. All of them.',
   finale: 'Three rooms done. Now your chalk works here too, and you can wipe off what Mr. Kwast wrote. Leave by the front door.',
 };
