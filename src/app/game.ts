@@ -237,6 +237,8 @@ export class Game {
     if (!this.frozen) return false;
     const p = this.pickAt(x, y);
     if (p?.kind !== 'target' || p.sign === null) return false;
+    // So close by, the sign fills the screen: then a finger looks around. A tap still wipes.
+    if (p.dist < 1.1 * targetFrame(this.world, this.state, p.target).scale) return false;
     const g = this.state.signs.find(s => s.id === p.sign)!, t = p.which ? g.b! : g.a;
     this.moving = { sign: p.sign, which: p.which, from: [x, y], far: false, du: t.u - p.target.u, dv: t.v - p.target.v };
     return true;

@@ -87,3 +87,5 @@ One line per choice that the brief left open.
 - Hand: an open page has a drawn edge of paper around the whole view. A blind player drew strokes while no page was open, and walked instead.
 - School: the gate in Ballast is much higher than a door, and the room is done in the gate and not at the key. The puzzle is what weighs how much, and stopping at exactly the right moment is not part of it.
 - A seesaw stops when something it carries comes to rest on the floor. Before, a doubled crate sank into the floor. The slot beside the plank in The Seesaw has room for a doubled crate on every tray.
+- The seesaw comes into balance when its load balances, whoever stands on the plank. A blind player crossed it while it was still sinking, and that was a matter of not stopping.
+- A sign that fills the screen cannot be dragged: a finger looks around there, and a tap still wipes.
