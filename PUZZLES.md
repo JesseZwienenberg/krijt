@@ -10,9 +10,9 @@ The solver explores a room without knowing the idea. A way out that it finds is 
 
 | Question | Answer | Situations |
 |---|---|---|
-| Can you get out with all 1 chalk? | Yes | 1,680 |
-| Can you get out with 0 chalk? | No way out found | 88 |
-| Can you get out without a sign on the wardrobe? | No way out found | 176 |
+| Can you get out with all 1 chalk? | Yes | 3,851 |
+| Can you get out with 0 chalk? | No way out found | 176 |
+| Can you get out without a sign on the wardrobe? | No way out found | 352 |
 
 Ways out:
 
@@ -72,14 +72,14 @@ After the − on your own trunk, a − on the other pan also brings you back. Th
 
 | Question | Answer | Situations |
 |---|---|---|
-| Can you get out with all 1 chalk? | Yes | 26,673 |
-| Can you get out with 0 chalk? | No way out found | 3,229 |
-| Can you get out without a doorway? | No way out found | 18,824 |
-| Can you get out without the crate? | No way out found | 1,064 |
+| Can you get out with all 1 chalk? | Yes | 125,748 |
+| Can you get out with 0 chalk? | No way out found | 6,474 |
+| Can you get out without a doorway? | No way out found | 78,029 |
+| Can you get out without the crate? | No way out found | 2,303 |
 
 Ways out:
 
-- 1 chalk, about 5 s of walking and waiting: = ceiling~wall
+- 1 chalk, about 4 s of walking and waiting: = ceiling~wall
 
 ## The Endless Fall
 
@@ -87,14 +87,13 @@ Ways out:
 
 | Question | Answer | Situations |
 |---|---|---|
-| Can you get out with all 1 chalk? | Yes | 352,513 |
-| Can you get out with 0 chalk? | No way out found | 16,905 |
-| Can you get out without a doorway in the ceiling? | No way out found | 134,166 |
+| Can you get out with all 1 chalk? | Yes | 163,157 |
+| Can you get out with 0 chalk? | No way out found | 16,909 |
+| Can you get out without a doorway in the ceiling? | No way out found | 211,471 |
 
 Ways out:
 
 - 1 chalk, about 5 s of walking and waiting: = ceiling~floor, then = floor~wall
-- 1 chalk, about 8 s of walking and waiting: = ceiling~floor, then = floor~wall, then − crate
 
 The crate is not needed: you can fall through the floor yourself, move the sign, and break the planks in person. That is the same idea, and a better story, so it stays.
 
@@ -104,10 +103,10 @@ The crate is not needed: you can fall through the floor yourself, move the sign,
 
 | Question | Answer | Situations |
 |---|---|---|
-| Can you get out with all 1 chalk? | Yes | 29,608 |
-| Can you get out with 0 chalk? | No way out found | 11,443 |
-| Can you get out without an = on the twin? | No way out found | 26,792 |
-| Can you get out without the mine? | No way out found | 6,584 |
+| Can you get out with all 1 chalk? | Yes | 160,838 |
+| Can you get out with 0 chalk? | No way out found | 36,374 |
+| Can you get out without an = on the twin? | No way out found | 136,000 |
+| Can you get out without the mine? | No way out found | 23,031 |
 
 Ways out:
 
@@ -119,18 +118,18 @@ Ways out:
 
 | Question | Answer | Situations |
 |---|---|---|
-| Can you get out with all 3 chalk? | Yes | 188,650 |
-| Can you get out with 2 chalk? | No way out found | 169,866 |
-| Can you get out without an =? | No way out found | 146,352 |
-| Can you get out without the crate? | No way out found | 79,307 |
+| Can you get out with all 3 chalk? | Yes | 188,596 |
+| Can you get out with 2 chalk? | No way out found | 172,669 |
+| Can you get out without an =? | No way out found | 149,146 |
+| Can you get out without the crate? | No way out found | 78,746 |
 
 Ways out:
 
 - 3 chalk, about 10 s of walking and waiting: = platform~trunk + − trunk, then = platform~trunk + − platform + − trunk
 - 3 chalk, about 11 s of walking and waiting: = platform~trunk + − trunk, then = platform~trunk + − crate + − trunk
-- 3 chalk, about 12 s of walking and waiting: = platform~trunk + − trunk, then = platform~trunk + − platform + − trunk, then = platform~trunk + − crate + − platform
-- 3 chalk, about 14 s of walking and waiting: = platform~trunk + − trunk, then = platform~trunk + − platform + − trunk, then = crate~platform + − trunk
-- 3 chalk, about 15 s of walking and waiting: = platform~trunk + − trunk, then = platform~trunk + − platform + − trunk, then = crate~platform + − platform + − trunk
+- 3 chalk, about 12 s of walking and waiting: = platform~trunk + − trunk, then = platform~trunk + − platform + − trunk, then − crate + − trunk
+- 3 chalk, about 12 s of walking and waiting: = platform~trunk + − trunk, then = platform~trunk + − crate + − trunk, then = platform~trunk + − platform + − trunk
+- 3 chalk, about 14 s of walking and waiting: = platform~trunk + − trunk, then = platform~trunk + − platform + − trunk, then = platform~trunk + − crate + − trunk, then − crate + − trunk
 
 A − on the platform instead of on the crate also takes you up, but then you ride past the door and have to step off on the way. It still turns on the balance of weights, so it stays.
 
@@ -140,10 +139,10 @@ A − on the platform instead of on the crate also takes you up, but then you ri
 
 | Question | Answer | Situations |
 |---|---|---|
-| Can you get out with all 1 chalk? | Yes | 153,383 |
-| Can you get out with 0 chalk? | No way out found | 61,866 |
-| Can you get out without a ×2 on the crate? | No way out found | 139,442 |
-| Can you get out without the crate? | No way out found | 787 |
+| Can you get out with all 1 chalk? | Yes | 156,458 |
+| Can you get out with 0 chalk? | No way out found | 61,261 |
+| Can you get out without a ×2 on the crate? | No way out found | 141,230 |
+| Can you get out without the crate? | No way out found | 789 |
 
 Ways out:
 
@@ -155,16 +154,18 @@ Ways out:
 
 | Question | Answer | Situations |
 |---|---|---|
-| Can you get out with all 3 chalk? | Yes | 220,534 |
-| Can you get out with 2 chalk? | Yes | 198,119 |
-| Can you get out with 1 chalk? | No way out found | 139,912 |
-| Can you get out without a doorway? | No way out found | 190,240 |
-| Can you get out without a ×2 on the crate? | No way out found | 236,003 |
-| Can you get out without the crate? | No way out found | 62,941 |
+| Can you get out with all 3 chalk? | Yes | 221,179 |
+| Can you get out with 2 chalk? | Yes | 196,316 |
+| Can you get out with 1 chalk? | No way out found | 187,608 |
+| Can you get out without a doorway? | No way out found | 190,305 |
+| Can you get out without a ×2 on the crate? | No way out found | 217,246 |
+| Can you get out without the crate? | No way out found | 62,840 |
 
 Ways out:
 
-- 2 chalk, about 13 s of walking and waiting: = left~right + ×2 left, then = left~right + ×2 crate
+- 2 chalk, about 12 s of walking and waiting: = left~right + ×2 left, then = left~right + ×2 crate
+- 2 chalk, about 13 s of walking and waiting: = left~right + ×2 left, then ×2 left, then ×2 crate + ×2 left
+- 3 chalk, about 16 s of walking and waiting: = left~right + ×2 left, then = left~right + ×2 crate + ×2 left
 
 ## The Uneven Door
 
@@ -172,18 +173,18 @@ Ways out:
 
 | Question | Answer | Situations |
 |---|---|---|
-| Can you get out with all 2 chalk? | Yes | 117,217 |
-| Can you get out with 1 chalk? | No way out found | 4,009 |
-| Can you get out without a ×2 on a doorway? | No way out found | 55,009 |
-| Can you get out without moving to the papers on the ledge? | No way out found | 83,416 |
+| Can you get out with all 2 chalk? | Yes | 119,484 |
+| Can you get out with 1 chalk? | No way out found | 4,205 |
+| Can you get out without a ×2 on a doorway? | No way out found | 55,150 |
+| Can you get out without moving to the papers on the ledge? | No way out found | 85,529 |
 
 Ways out:
 
 - 2 chalk, about 7 s of walking and waiting: = middle~step + ×2 middle, then = big~small + ×2 big
-- 2 chalk, about 7 s of walking and waiting: = middle~step + ×2 middle, then = big~step + ×2 middle, then = big~middle + ×2 middle
-- 2 chalk, about 9 s of walking and waiting: = middle~step + ×2 middle, then = small~step, then = big~middle + ×2 middle
-- 2 chalk, about 9 s of walking and waiting: = middle~step + ×2 middle, then = big~middle + ×2 middle
-- 2 chalk, about 9 s of walking and waiting: = middle~step + ×2 middle, then = small~step + ×2 middle, then = small~step, then = big~middle + ×2 middle, then = big~middle + ×2 big
+- 2 chalk, about 7 s of walking and waiting: = middle~step + ×2 middle, then = middle~small + ×2 middle
+- 2 chalk, about 8 s of walking and waiting: = middle~step + ×2 middle, then = big~small + ×2 big, then = big~small
+- 2 chalk, about 8 s of walking and waiting: = middle~step + ×2 middle, then = big~step + ×2 middle, then ×2 middle, then = big~middle + ×2 middle
+- 2 chalk, about 8 s of walking and waiting: = middle~step + ×2 middle, then = big~middle + ×2 middle
 
 ## The Ceiling Exam
 
@@ -191,9 +192,9 @@ Ways out:
 
 | Question | Answer | Situations |
 |---|---|---|
-| Can you get out with all 3 chalk? | Yes | 208,008 |
-| Can you get out with 2 chalk? | No way out found | 206,288 |
-| Can you get out without a − on a doorway? | No way out found | 189,410 |
+| Can you get out with all 3 chalk? | Yes | 208,113 |
+| Can you get out with 2 chalk? | No way out found | 204,829 |
+| Can you get out without a − on a doorway? | No way out found | 187,536 |
 | Can you get out without a ×2 on the crate? | No way out found | 209,680 |
 | Can you get out without the crate? | No way out found | 130,060 |
 
@@ -207,9 +208,9 @@ Ways out:
 
 | Question | Answer | Situations |
 |---|---|---|
-| Can you get out with all 2 chalk? | Yes | 218,007 |
-| Can you get out with 1 chalk? | No way out found | 192,526 |
-| Can you get out without walking on the ceiling? | No way out found | 213,463 |
+| Can you get out with all 2 chalk? | Yes | 222,153 |
+| Can you get out with 1 chalk? | No way out found | 194,520 |
+| Can you get out without walking on the ceiling? | No way out found | 214,066 |
 
 Ways out:
 

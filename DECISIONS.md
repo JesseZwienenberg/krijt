@@ -4,7 +4,7 @@ One line per choice that the brief left open.
 
 - Phase 0: levels are separate small worlds joined by a page turn, not one large map. This keeps draw calls low and every room testable on its own.
 - Phase 0: after writing, time stays frozen until you press the triangle or move the stick, so that there is always time to see the dotted line and to change your mind.
-- Phase 0: tapping an existing sign while time runs only stops time. A second tap erases it, so nobody erases by accident.
+- Tapping your own sign wipes it at once, also while time runs: both players of the second blind round expected that, and turning back time brings it back. What Mr. Kwast wrote asks for a second tap.
 - Phase 0: the sticks of chalk in the corner are red. They are the player's chalk, so they fall under "red belongs to the player". Buttons and icons are pen-coloured.
 - Phase 0: pushing goes before stepping up. You push a low bench when you can, and climb it when it is stuck. The finale relies on this.
 - Phase 0: a − on a wall without a doorway is allowed and does nothing yet. It is a true statement about whatever will pass there.

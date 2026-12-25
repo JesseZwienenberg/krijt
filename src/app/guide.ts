@@ -73,12 +73,16 @@ export class Guide {
       const there = mine.some(q => q.kind === 'equals' && [q.a, q.b].some(t => t?.on === 'surface' && t.id === 'big'));
       return there || !this.spend('big', dt, 25) ? null : { id: 'big', text: GUIDE.big, at: back.at, low: true };
     }
-    if (s.solvedAt !== null) return l.room && out && (l.room === 1 || (this.won += dt) < 9 || this.won > 25) ? { id: 'out', text: GUIDE.out, at: out, low: true } : null;
+    // The beam is the bridge: first to where it begins, then along it.
+    const over: V3 | null = l.id === 'r3-seesaw' && p.pos[2] > -4.4 ? (Math.abs(p.pos[0]) < 0.6 && p.pos[2] < 5.6 ? [0, 0.2, -4.6] : [0, 0.2, 4.6]) : null;
+    if (s.solvedAt !== null) return l.room && out && (l.room === 1 || (this.won += dt) < 9 || this.won > 25) ? over ? { id: 'over-beam', text: GUIDE.beam, at: over, low: true } : { id: 'out', text: GUIDE.out, at: out, low: true } : null;
     if (l.room && out && door && (this.won += dt) < 7) return { id: 'opened', text: GUIDE.opened, at: out, low: true };
     if (mine.some(q => q.kind === 'equals' && !q.b) && !this.knows('half')) { if (this.spend('half', dt, 9)) return { id: 'half', text: GUIDE.half }; }
     const goal = GOALS[l.id], g = `goal ${l.id}`;
     if (mine.length) this.learn(g);
     if (goal && !this.knows(g)) { this.goal += dt * (p.holding ? 3 : Math.hypot(p.vel[0], p.vel[2]) > 1 ? 1.6 : 1); if (this.goal > 3 + goal.length * 0.06) this.learn(g); return { id: g, title: l.title, text: goal, ...(l.id === 'r1-joint-effort' ? {} : { low: true }), ...(l.id === 'finale' ? { at: [0, 2.7, -10] as V3 } : out ? { at: out } : {}) }; }
+    const lone = mine.find(q => q.kind === 'double' && q.a.on === 'surface' && !mine.some(e => e.kind === 'equals' && [e.a, e.b].some(t => t?.on === 'surface' && t.id === q.a.id)));
+    if (lone && !this.knows('dormant') && this.spend('dormant', dt, 9)) return { id: 'dormant', text: GUIDE.dormant };
     if (s.frozen && mine.length && !this.knows('edit') && this.spend('edit', dt, 8)) { return { id: 'edit', text: GUIDE.edit, el: '#freeze' }; }
     if (l.id === 'r1-joint-effort' && mine.length === 1 && !s.frozen && this.calm > 2.5 && !this.knows('weak') && this.spend('weak', dt, 8)) return { id: 'weak', text: GUIDE.weak, at: targetFrame(w, s, mine[0]!.a).at };
     if (n.context?.do === 'pick' && l.id !== 'r1-joint-effort' && !this.knows('pick')) return { id: 'pick', text: GUIDE.pick, el: '#context', at: s.bodies[n.context.id]!.pos };
