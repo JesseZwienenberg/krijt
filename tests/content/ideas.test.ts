@@ -88,6 +88,16 @@ describe('Ballast', () => {
     const p = at('r2-ballast').write('equals', thing('platform', '+y'), thing('trunk')).write('minus', thing('trunk')).until(s => s.bodies.platform!.pos[1] > -0.09).walk(0, -2).wait(120);
     expect(p.s.bodies.platform!.pos[1]).toBeCloseTo(-0.08, 2);
   });
+  it('hangs still for as long as you like, and stopping about at the gate is enough', () => {
+    for (let y = -4.6; y <= -2.4; y += 0.2) {
+      const p = at('r2-ballast').walk(0, -0.75).write('equals', thing('platform', '+y', 0, 0.55)).walk(0.8, 1.2).write('equals', thing('trunk')).write('minus', thing('trunk')).until(s => s.bodies.platform!.pos[1] > -0.09);
+      p.walk(0, 1.4).walk(-1.6, 1.4).toward(-1.7, 0.4).pick('crate').walk(0, 0.2).walk(0, -1.4).face(0).until(s => s.mechs.key!.active).wait(20);
+      expect(p.had('solved'), 'the key only opens the gate').toBe(false);
+      p.write('minus', thing('crate')).until(s => s.bodies.platform!.pos[1] > y).drop().wait(240);
+      const h = p.s.bodies.platform!.pos[1]; p.wait(1200); expect(p.s.bodies.platform!.pos[1]).toBeCloseTo(h, 4);
+      p.leave(0, -5.2); expect(p.had('solved')).toBe(true);
+    }
+  });
   it('the key needs more than you', () => { const p = at('r2-ballast').walk(0, 0).walk(0, -2, { limit: 2000 }).wait(120); expect(feet(p.s)).toBeLessThan(-6); expect(p.s.mechs.key!.active).toBe(false); });
 });
 
