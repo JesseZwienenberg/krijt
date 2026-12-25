@@ -99,9 +99,11 @@ it('a joined pair is one body: too heavy to lift, and writing = or ×2 on what y
   }
 });
 it('taps go through an open doorway and through glass', () => {
-  const t = game(hall({ solids: [floor, { look: 'wall', min: [-9, 0, -4], max: [9, 6, -3] }, { look: 'glass', min: [-9, 0, -2], max: [9, 6, -1.9] }, { look: 'wall', min: [19, 0, -9], max: [20, 6, 9] }], bodies: [crate('far', [15, 1.1, 0])], surfaces: [{ id: 'a', at: [0, 2, -3], normal: '+z', up: '+y', size: [4, 4] }, { id: 'b', at: [19, 2, 0], normal: '-x', up: '+y', size: [4, 4] }] }));
+  const t = game(hall({ signs: ['equals', 'double'], solids: [floor, { look: 'wall', min: [-9, 0, -4], max: [9, 6, -3] }, { look: 'glass', min: [-9, 0, -2], max: [9, 6, -1.9] }, { look: 'wall', min: [19, 0, -9], max: [20, 6, 9] }], bodies: [crate('far', [15, 1.1, 0])], surfaces: [{ id: 'a', at: [0, 2, -3], normal: '+z', up: '+y', size: [4, 4] }, { id: 'b', at: [19, 2, 0], normal: '-x', up: '+y', size: [4, 4] }] }));
   const look = () => pick(t.world, t.state, [0, 1.1, 0], [0, 0, -1]);
   expect(look()).toMatchObject({ kind: 'target', through: 0, target: { on: 'surface', id: 'a' } });
   write(t, 'equals', { on: 'surface', id: 'a', u: 0, v: -0.2 }); write(t, 'equals', { on: 'surface', id: 'b', u: 0, v: -0.2 });
   expect(look()).toMatchObject({ kind: 'target', through: 1, target: { on: 'body', id: 'far', face: '+x' }, dist: expect.closeTo(6.6, 2) });
+  // With only a bare wall behind it, the tap means the paper around the mouth.
+  t.state.bodies.far!.pos = [15, 1.1, 6]; expect(look()).toMatchObject({ kind: 'target', through: 0, target: { on: 'surface', id: 'a' } });
 });

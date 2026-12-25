@@ -327,6 +327,8 @@ export class Game {
           // Signs only change at the start of a tick, so the doorway is still as it was.
           const pair = e.who === 'player' && doorways(this.world, this.state).find(([m]) => m.sign === e.sign);
           if (pair) this.head.pass(gate(pair[e.from]!, pair[e.from ? 0 : 1]!), this.prev, this.state);
+          // Looking down into a floor means looking straight up when you come out. The head finds the horizon by itself, unless a finger turns it.
+          if (pair && Math.abs(this.state.player.pitch) > 0.5) this.upright = 1.6;
           break;
         }
         case 'jumped': for (const o of [this.prev.player, this.prev.bodies[e.body]!]) o.pos = o.pos.map((c, i) => c + e.by[i]!) as V3; break;
@@ -349,6 +351,8 @@ export class Game {
     const raw = this.last ? ms - this.last : 16; this.last = ms;
     if (!document.hidden && !this.held) this.advance(raw);
   }
+  /** Seconds left in which the head goes back to the horizon after a doorway. */
+  private upright = 0;
   /** Tests hold the clock and advance it themselves. */
   held = false;
   advance(raw: number, draw = true): void {
@@ -356,6 +360,8 @@ export class Game {
     this.clock += dt; if (this.running) this.adapt(raw);
     const look = this.touch.takeLook(dt), s = this.save.settings, k = (s.sensitivity * 2.6) / Math.max(innerWidth, 420);
     const intent: Intent = { move: this.running && !this.paused ? this.touch.walk() : [0, 0], look: [look[0] * k, look[1] * k * (s.invert ? 1 : -1)], commands: [] };
+    if (look[0] || look[1] || this.page) this.upright = 0;
+    if (this.upright > 0 && !this.rewinding && !this.paused && !this.frozen && this.leaving < 0) { this.upright -= dt; intent.look[1] -= this.state.player.pitch * (1 - Math.exp(-dt * 3.2)); }
 
     if (this.rewinding > 0) {
       // Slow at first, faster the longer the button is held.

@@ -57,6 +57,8 @@ export function pick(w: World, s: WorldState, o: V3, d: V3, reach = 60, through 
     const p = add(add(o, d, t), a.surface.at, -1), here: Target = { on: 'surface', id: a.surface.id, u: dot(p, a.right), v: dot(p, a.up) }, sign = signAt(s, here, 0.3);
     if (sign || through >= 3) break;
     const g = gate(a, b), e = mapDir(g, d), r = pick(w, s, add(mapPoint(g, add(o, d, t)), e, 1e-3), e, reach, through + 1);
+    // Nothing to write on behind it: then the tap means the paper around the mouth, if another sign can go there.
+    if ((!r || r.kind === 'blocked') && w.level.signs.some(k => k !== 'equals')) break;
     return r && { ...r, dist: r.dist + t };
   }
   const at = add(o, d, near);
