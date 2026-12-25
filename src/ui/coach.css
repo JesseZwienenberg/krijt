@@ -24,3 +24,4 @@
 @keyframes coach-walk { 0%, 8% { transform: none; opacity: 0; } 20% { opacity: 1; transform: none; } 65%, 85% { transform: translateY(-62px); opacity: 1; } 100% { transform: translateY(-62px); opacity: 0; } }
 @keyframes coach-look { 0%, 100% { transform: translateX(70px); } 50% { transform: translateX(-90px); } }
 @keyframes coach-stroke { 0%, 8% { transform: translateX(-72px); opacity: 0; } 18% { transform: translateX(-72px); opacity: 1; } 75%, 88% { transform: translateX(72px); opacity: 1; } 100% { transform: translateX(72px); opacity: 0; } }
+@media (orientation: portrait) { #coach .card { top: calc(max(24px, env(safe-area-inset-top)) + 64px); max-width: 88vw; } }
