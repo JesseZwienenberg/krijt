@@ -5,6 +5,7 @@
 /* About something high up: then the text stays out of the way at the bottom. */
 #coach.low .card { top: auto; bottom: max(22px, env(safe-area-inset-bottom)); max-width: min(52vw, 560px); }
 .call svg { animation: breathe 1s ease-in-out infinite; }
+#coach .card b { display: block; font-size: 1.3em; line-height: 1; margin-bottom: .1em; }
 #coach .card.new { animation: coach-in .35s ease-out; }
 @keyframes coach-in { from { opacity: 0; transform: translate(-50%, -14px); } }
 #coach .mark { position: absolute; left: 0; top: 0; width: 0; height: 0; }

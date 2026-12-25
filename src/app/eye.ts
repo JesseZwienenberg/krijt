@@ -62,11 +62,13 @@ export class Head {
 }
 
 /** Where the eye goes when a target tilts towards you like a page. */
-export function pageEye(f: { at: V3; normal: V3; up: V3; right: V3; scale: number }, now: THREE.Quaternion, tall: number, fov: number): Eye {
+export function pageEye(f: { at: V3; normal: V3; up: V3; right: V3; scale: number }, now: THREE.Quaternion, tall: number, fov: number, room = Infinity): Eye {
   const n = new THREE.Vector3(...f.normal), y = new THREE.Vector3(0, 1, 0).applyQuaternion(now), flat = Math.abs(f.normal[1]) > 0.5;
   // On floors and ceilings the page keeps the side that is already up in view.
   const up = flat ? [new THREE.Vector3(...f.up), new THREE.Vector3(...f.right)].flatMap(v => [v, v.clone().negate()]).sort((a, b) => b.dot(y) - a.dot(y))[0]! : new THREE.Vector3(...f.up).multiplyScalar(y.y < 0 ? -1 : 1);
-  const right = up.clone().cross(n), d = tall / 2 / Math.tan((fov * Math.PI) / 360);
+  const right = up.clone().cross(n), far = tall / 2 / Math.tan((fov * Math.PI) / 360), d = Math.max(0.3, Math.min(far, room - 0.15));
+  // A wall behind you: stay in front of it, and look wider.
+  if (d < far) fov = Math.min(105, (2 * Math.atan(tall / 2 / d) * 180) / Math.PI);
   // A touch of the angle you came from remains, so that it feels like leaning in and not like a cut.
   return { pos: [f.at[0] + n.x * d, f.at[1] + n.y * d, f.at[2] + n.z * d], quat: new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(right, up, n)).slerp(now, 0.06), fov };
 }

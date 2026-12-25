@@ -211,7 +211,8 @@ export class Game {
     const half = pageSize(this.world, t), k = 0.34, target = { ...t, u: Math.max(-Math.max(0, half[0] - k), Math.min(Math.max(0, half[0] - k), t.u)), v: Math.max(-Math.max(0, half[1] - k), Math.min(Math.max(0, half[1] - k), t.v)) };
     const frame = targetFrame(this.world, this.state, target);
     this.page = { target, frame, half, strokes: [], raw: [], now: null, since: 0, reading: null, thawAfter: !this.frozen, crumble: -1 };
-    this.leanEye = pageEye(frame, this.eye.quat, PAGE_TALL * frame.scale, this.fov);
+    const wall = pick(this.world, this.state, frame.at.map((c, i) => c + frame.normal[i]! * 0.02) as V3, frame.normal);
+    this.leanEye = pageEye(frame, this.eye.quat, PAGE_TALL * frame.scale, this.fov, wall && wall.kind !== 'cat' ? wall.dist : Infinity);
     this.freeze(true); this.touch.reset(); this.hud.mode('write'); this.hud.hush(); this.view.future.set([]); this.future = '';
   }
   private closePage(): void { const p = this.page; if (!p) return; this.page = null; this.sound.chalkUp(); this.view.writing(null); this.hud.mode('play'); if (p.thawAfter) this.freeze(false); }
@@ -299,7 +300,7 @@ export class Game {
     const tip = this.guide.see({ world: this.world, state: this.state, dt, page: !!this.page, busy, context, solved: this.solved }); if (tip && !this.tip) this.hud.hush(); this.tip = tip;
     if (this.called !== (tip?.el ?? '')) { if (this.called) document.querySelector(this.called)?.classList.remove('call'); this.called = tip?.el ?? ''; if (this.called) document.querySelector(this.called)?.classList.add('call'); }
     if (!tip) { this.coach.show(null); return; }
-    const c: Coaching = { id: tip.id, text: tip.text, ...(tip.low ? { low: true } : {}), ...(tip.hand ? { hand: tip.hand } : {}) }, box = tip.el ? document.querySelector(tip.el)?.getBoundingClientRect() : null;
+    const c: Coaching = { id: tip.id, text: tip.text, ...(tip.title ? { title: tip.title } : {}), ...(tip.low ? { low: true } : {}), ...(tip.hand ? { hand: tip.hand } : {}) }, box = tip.el ? document.querySelector(tip.el)?.getBoundingClientRect() : null;
     if (box?.width && !tip.at) c.mark = { x: box.left + box.width / 2, y: box.top + box.height / 2, kind: 'ring', turn: 0 };
     else if (tip.at && !(this.frozen && tip.id.startsWith('goal'))) {
       const q = this.view.project(tip.at), w = innerWidth, h = innerHeight, m = 70, inside = q.ahead && q.x > m && q.x < w - m && q.y > (tip.low ? 60 : m) && q.y < h - 40, x = Math.max(m, Math.min(w - m, q.x)), y = Math.max(tip.low ? m : m + 40, Math.min(h - m, q.y));
@@ -386,7 +387,7 @@ export class Game {
     if (this.leaving >= 0) { this.leaving += dt; this.view.page = Math.min(1, this.leaving / 0.9); if (this.leaving > 1 && this.exitTo) { const to = this.exitTo; this.exitTo = ''; this.finish(to); if (this.leaving < 0) return; } }
     else this.view.page = Math.max(0, this.view.page - (this.running ? dt * 1.15 : 0));
     if (!this.running) this.view.page = 1;
-    this.view.desk = this.page?.target.on === 'body' ? this.page.target.id : null;
+    this.view.writes = !!this.page; this.view.desk = this.page?.target.on === 'body' ? this.page.target.id : null;
     this.view.sync(this.prev, S, t, dt, this.clock, this.painted); this.foresee(); /* Behind a sheet one picture in four is enough: it saves the battery, and keeps the buttons quick on a slow phone. */ if (draw && !(this.paused && this.view.page === 0 && ++this.idle % 4)) this.view.render(shown); else this.view.aim(shown);
     if (this.running) {
       this.showChalk(); this.hud.frozen(this.frozen); this.hud.waiting(!!this.half && this.rewinding <= 0);

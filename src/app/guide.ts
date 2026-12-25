@@ -3,7 +3,7 @@ import { GOALS, GUIDE } from '../content/guide';
 import { chalkUsed, targetFrame, type World } from '../sim';
 
 /** One thing to do now. `at` is a place in the room, `el` a button. `tap` shows a finger there, otherwise it is only pointed out. */
-export interface Tip { id: string; text: string; at?: V3; el?: string; tap?: boolean; hand?: 'walk' | 'look' | 'stroke'; low?: boolean }
+export interface Tip { id: string; text: string; title?: string; at?: V3; el?: string; tap?: boolean; hand?: 'walk' | 'look' | 'stroke'; low?: boolean }
 /** What the guide looks at in every frame. */
 export interface Now { world: World; state: WorldState; dt: number; page: boolean; busy: boolean; context: { do: 'pick' | 'drop' | 'use'; id: string } | null; solved(id: string): boolean }
 
@@ -68,7 +68,7 @@ export class Guide {
     if (mine.some(q => q.kind === 'equals' && !q.b) && !this.knows('half')) { if (this.spend('half', dt, 9)) return { id: 'half', text: GUIDE.half }; }
     const goal = GOALS[l.id], g = `goal ${l.id}`;
     if (mine.length) this.learn(g);
-    if (goal && !this.knows(g)) { this.goal += dt; if (this.goal > 3 + goal.length * 0.07) this.learn(g); return { id: g, text: goal, low: true, ...(l.id === 'finale' ? { at: [0, 2.7, -10] as V3 } : out ? { at: out } : {}) }; }
+    if (goal && !this.knows(g)) { this.goal += dt; if (this.goal > 3 + goal.length * 0.07) this.learn(g); return { id: g, title: l.title, text: goal, low: true, ...(l.id === 'finale' ? { at: [0, 2.7, -10] as V3 } : out ? { at: out } : {}) }; }
     if (s.frozen && mine.length && !this.knows('edit') && this.spend('edit', dt, 8)) { return { id: 'edit', text: GUIDE.edit, el: '#freeze' }; }
     if (l.id === 'r1-joint-effort' && mine.length === 1 && !s.frozen && this.calm > 2.5 && !this.knows('weak') && this.spend('weak', dt, 8)) return { id: 'weak', text: GUIDE.weak, at: targetFrame(w, s, mine[0]!.a).at };
     if (n.context?.do === 'pick' && !this.knows('pick')) return { id: 'pick', text: GUIDE.pick, el: '#context', at: s.bodies[n.context.id]!.pos };

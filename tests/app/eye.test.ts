@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { describe, expect, it } from 'vitest';
 import { TICK, type Dir, type V3 } from '../../src/contracts';
-import { Head, lookQuat } from '../../src/app/eye';
+import { Head, lookQuat, pageEye } from '../../src/app/eye';
 import { clone, compile, doorways, gate, mapDir, mapPoint, Timeline } from '../../src/sim';
 import { hall, run, write } from '../sim/kit';
 
@@ -34,4 +34,10 @@ describe('the eye in a doorway', () => {
     expect(passed).toBe(true);
     const p = t.state.player; expect(eye.quat.angleTo(lookQuat(p.yaw, p.pitch, p.grav))).toBeLessThan(0.05);
   });
+});
+
+it('stays in front of a wall while leaning over a page', () => {
+  const f = { at: [0, 1, 0] as V3, normal: [0, 0, 1] as V3, up: [0, 1, 0] as V3, right: [1, 0, 0] as V3, scale: 1 }, q = new THREE.Quaternion();
+  const free = pageEye(f, q, 1.4, 56), near = pageEye(f, q, 1.4, 56, 0.8);
+  expect(free.pos[2]).toBeGreaterThan(1); expect(near.pos[2]).toBeCloseTo(0.65); expect(near.fov).toBeGreaterThan(80);
 });
