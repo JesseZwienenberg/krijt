@@ -45,7 +45,7 @@ export class Guide {
     const moving = !s.frozen && [p, ...Object.values(s.bodies)].some(b => Math.abs(b.vel[1]) > 0.05); this.calm = moving ? 0 : this.calm + dt; if (moving) { this.wrote = 0; this.stuck = Math.min(this.stuck, 55); }
     const mine = s.signs.filter(g => g.by === 'player');
     for (const q of mine) this.learn(q.kind === 'equals' && !q.b ? 'half equals' : q.kind);
-    if (n.page && this.knows('write')) {
+    if (n.page && (this.knows('write') || l.id !== 'r1-wardrobe')) {
       if (mine.some(q => q.kind === 'equals' && !q.b)) return this.knows('equals') ? null : { id: 'second', text: GUIDE.second };
       if (l.signs.includes('double') && !this.knows('double')) return { id: 'double', text: GUIDE.double, el: '#sign-double' };
       return l.signs.includes('equals') && !l.signs.includes('double') && !this.knows('half equals') ? { id: 'equals', text: GUIDE.equals, el: '#sign-equals' } : null;
@@ -82,6 +82,8 @@ export class Guide {
     if (s.frozen && mine.length && !this.knows('edit') && this.spend('edit', dt, 8)) { return { id: 'edit', text: GUIDE.edit, el: '#freeze' }; }
     if (l.id === 'r1-joint-effort' && mine.length === 1 && !s.frozen && this.calm > 2.5 && !this.knows('weak') && this.spend('weak', dt, 8)) return { id: 'weak', text: GUIDE.weak, at: targetFrame(w, s, mine[0]!.a).at };
     if (n.context?.do === 'pick' && l.id !== 'r1-joint-effort' && !this.knows('pick')) return { id: 'pick', text: GUIDE.pick, el: '#context', at: s.bodies[n.context.id]!.pos };
+    const tied = l.id === 'r2-twins' && !s.frozen && !p.holding && !n.context && mine.find(q => q.kind === 'equals' && q.b && q.a.on === 'body'), near = tied ? [tied.a.id, tied.b!.id].map(id => s.bodies[id]!.pos).find(b => Math.hypot(b[0] - p.pos[0], b[2] - p.pos[2]) < 1.5) : null;
+    if (near && !this.knows('tied') && this.spend('tied', dt, 7)) return { id: 'tied', text: GUIDE.tied, at: near };
     if (p.holding && !this.knows('drop') && this.spend('drop', dt, 6)) return { id: 'drop', text: GUIDE.drop, el: '#context' };
     if (!s.frozen && l.chalk > 0 && chalkUsed(s) >= l.chalk) { this.wrote += dt; if (this.wrote > 14 && !this.knows('rewind') && this.spend('rewind', dt, 9)) return { id: 'rewind', text: GUIDE.rewind, el: '#rewind' }; }
     // Nothing written for a while: say again where to go.

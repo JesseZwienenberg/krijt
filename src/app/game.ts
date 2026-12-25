@@ -204,6 +204,12 @@ export class Game {
       this.queue.push({ t: 'erase', sign: p.sign }); return;
     }
     const pending = this.state.signs.some(g => g.kind === 'equals' && !g.b);
+    // Without chalk, a tap on an open doorway can only mean its =.
+    if (!pending && this.chalk <= 0 && this.frozen) for (const m of doorways(this.world, this.state).flat()) {
+      const t = p.target; if (t.on !== 'surface' || t.id !== m.surface.id) continue;
+      const at = p.at.map((c, i) => c - m.at[i]!), on = (d: V3, size: number): boolean => Math.abs(at[0]! * d[0] + at[1]! * d[1] + at[2]! * d[2]) < size / 2;
+      if (on(m.right, m.size[0]) && on(m.up, m.size[1]) && this.state.signs.find(g => g.id === m.sign)?.by === 'player') { this.queue.push({ t: 'erase', sign: m.sign }); return; }
+    }
     if (!pending && this.chalk <= 0) { this.hud.noChalk(); this.sound.refused(); this.freeze(true); if (!lawless(this.world, this.state)) { this.quiet = 5; this.hud.say(GUIDE.spent, 5); } return; }
     this.openPage(p.target);
   }
