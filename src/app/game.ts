@@ -189,7 +189,7 @@ export class Game {
   private tap(x: number, y: number): void {
     if (!this.running || this.page || this.rewinding || this.leaving >= 0) return;
    
-    const p = this.pickAt(x, y);
+    this.guide.tapped(); const p = this.pickAt(x, y);
     if (!p) return;
     if (p.kind === 'board') { this.ask(); return; }
     if (p.kind === 'cat') { this.sound.purr(); this.show(this.teacher.say('cat')); return; }

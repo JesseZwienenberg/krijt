@@ -14,6 +14,8 @@ export interface Now { world: World; state: WorldState; dt: number; page: boolea
 export class Guide {
   private level = ''; private walked = 0; private turned = 0; private last: { pos: V3; yaw: number; pitch: number } | null = null;
   private shown = 0; private goal = 0; private stuck = 0; private tries = 0; private hinted = false; private wrote = 0; private calm = 0; private empty = 0; private won = 0;
+  /** A tap puts the text about the room away: it has been read. */
+  tapped(): void { if (this.level && this.goal > 0.6) this.learn(`goal ${this.level}`); }
   /** Taps on things that take no chalk. */
   pokes = 0;
   constructor(readonly learned: string[], private readonly save: () => void) {}
@@ -74,7 +76,7 @@ export class Guide {
     if (mine.some(q => q.kind === 'equals' && !q.b) && !this.knows('half')) { if (this.spend('half', dt, 9)) return { id: 'half', text: GUIDE.half }; }
     const goal = GOALS[l.id], g = `goal ${l.id}`;
     if (mine.length) this.learn(g);
-    if (goal && !this.knows(g)) { this.goal += dt; if (this.goal > 3 + goal.length * 0.07) this.learn(g); return { id: g, title: l.title, text: goal, ...(l.id === 'r1-joint-effort' ? {} : { low: true }), ...(l.id === 'finale' ? { at: [0, 2.7, -10] as V3 } : out ? { at: out } : {}) }; }
+    if (goal && !this.knows(g)) { this.goal += dt * (p.holding ? 3 : Math.hypot(p.vel[0], p.vel[2]) > 1 ? 1.6 : 1); if (this.goal > 3 + goal.length * 0.06) this.learn(g); return { id: g, title: l.title, text: goal, ...(l.id === 'r1-joint-effort' ? {} : { low: true }), ...(l.id === 'finale' ? { at: [0, 2.7, -10] as V3 } : out ? { at: out } : {}) }; }
     if (s.frozen && mine.length && !this.knows('edit') && this.spend('edit', dt, 8)) { return { id: 'edit', text: GUIDE.edit, el: '#freeze' }; }
     if (l.id === 'r1-joint-effort' && mine.length === 1 && !s.frozen && this.calm > 2.5 && !this.knows('weak') && this.spend('weak', dt, 8)) return { id: 'weak', text: GUIDE.weak, at: targetFrame(w, s, mine[0]!.a).at };
     if (n.context?.do === 'pick' && l.id !== 'r1-joint-effort' && !this.knows('pick')) return { id: 'pick', text: GUIDE.pick, el: '#context', at: s.bodies[n.context.id]!.pos };
