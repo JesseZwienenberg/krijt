@@ -65,6 +65,15 @@ describe('Mr. Kwast', () => {
     const lift = watched('r2-ballast', play('turn the lift around'));
     expect(lift.said).toContain(LINES.liftOff[0]); expect(lift.t.grade(levelById('r2-ballast')!, 3)).toBe(LINES.own[0]);
   });
+  it('does not mention the table that left when you no longer need it', () => {
+    const { said } = watched('r1-joint-effort', SOLUTIONS.find(s => s.level === 'r1-joint-effort')!.play);
+    expect(said).not.toContain(LINES.tableGone[0]);
+  });
+  it('says what holds in every room only once', () => {
+    const t = new Teacher();
+    t.enter(); expect(t.say('carry')).not.toBeNull(); expect(t.say('hover')).toBeNull();
+    t.enter(); expect(t.say('carry')).toBeNull(); expect(t.say('hover')).not.toBeNull();
+  });
   it('answers every try to join a wall and a crate', () => {
     const { said } = watched('r2-here-is-there', p => { for (let i = 0; i < 2; i++) p.write('equals', thing('crate'), { on: 'surface', id: 'wall', u: 0, v: 0 }); });
     expect(said.filter(l => l === 'Apples and walls.').length).toBeGreaterThan(0);

@@ -11,6 +11,8 @@ import { SOLUTIONS } from './solutions';
 const REST = 9, S = 60;
 /** Answers to something the player just tried. These come every time, one line after the other, and do not wait. */
 const ALWAYS = new Set<LineKey>(['cat', 'mixed', 'sameTarget', 'sameSign', 'noRoom', 'notYours', 'pairLimit', 'noPaper']);
+/** True in every room, so once per sitting is enough. */
+const ONCE = new Set<LineKey>(['carry', 'held', 'linked', 'firstDoor', 'crateThrough', 'dropped', 'roof', 'bump', 'ceiling', 'idleSign', 'bigCrate']);
 /** Too good to miss: these do not wait for the last line to fade. */
 const BIG = new Set<LineKey>(['smash', 'smashYou', 'liftOff', 'beamDone']);
 const WHY: Partial<Record<Extract<SimEvent, { t: 'refused' }>['why'], LineKey>> = { 'mixed-pair': 'mixed', 'same-target': 'sameTarget', 'same-sign': 'sameSign', 'no-room': 'noRoom', 'not-yours': 'notYours', 'pair-limit': 'pairLimit', 'no-chalk': 'noChalk' };
@@ -24,7 +26,7 @@ export class Teacher {
   private pokes = 0; private way = new Set<string>();
 
   /** A new visit to a room. */
-  enter(): void { this.told.clear(); this.next = this.ticks = this.air = this.still = this.pushed = this.erased = this.shy = 0; this.passes = []; this.count.clear(); this.falls.clear(); this.way.clear(); }
+  enter(): void { for (const k of [...this.told.keys()]) if (!ONCE.has(k)) this.told.delete(k); this.next = this.ticks = this.air = this.still = this.pushed = this.erased = this.shy = 0; this.passes = []; this.count.clear(); this.falls.clear(); this.way.clear(); }
 
   /** One line, or null when it was said before or something was said just now. */
   say(k: LineKey): string | null {
@@ -115,7 +117,7 @@ export class Teacher {
     const p = s.player, feet = p.pos[1] - 0.85 * p.scale, minus = (id: string): boolean => bodyGrav(s, id) < 0, b = s.bodies;
     switch (w.level.id) {
       case 'r1-joint-effort':
-        if (minus('table') && b.table!.pos[1] > 4) yield 'tableGone';
+        if (s.solvedAt === null && minus('table') && b.table!.pos[1] > 4) yield 'tableGone';
         if (minus('table') && !minus('crate') && Math.abs(p.pos[0]) < 0.8 && Math.abs(p.pos[2] + 1.8) < 0.8 && feet < 0.1 && this.times('stand') === 2 * S) yield 'tableStays';
         break;
       case 'r1-umbrella': if (p.grounded && feet < -4.5) yield 'shortFall'; break;

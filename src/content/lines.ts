@@ -38,7 +38,7 @@ export const LINES = {
   tooHeavy: ['It was light a moment ago. So were you, once.'],
   tinyCrate: ['An eighth of a crate. I have had lunches like that.'],
   // Carrying and dropping.
-  carry: ['What you hold is part of you, for the duration.'],
+  carry: ['What you hold is part of you.'],
   held: ['A crate that pulls the other way. I had a colleague like that.'],
   dropped: ['Gravity thanks you for your contribution.'],
   roof: ['It is not lost. It is resting up there.'],
