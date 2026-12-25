@@ -58,8 +58,10 @@ svg { display: block; overflow: visible; fill: none; stroke: var(--ink); stroke-
 .sheet .tally { display: flex; gap: 9px; justify-content: center; margin: .5em; }
 .sheet .tally svg { width: 17px; height: 48px; stroke-width: 2; }
 .word { padding: .25em .9em .35em; margin: .4em .3em 0; font-size: 1.2em; border: 2px solid var(--ink); border-radius: 255px 15px 225px 15px / 15px 225px 15px 255px; background: var(--paper); }
-#half { position: absolute; left: 50%; top: max(26px, env(safe-area-inset-top)); transform: translateX(-50%); width: 128px; height: 52px; transition: opacity .2s; }
+/* Beside the chalk. Only the cross takes a touch: the paper you want to write on may lie behind the rest. */
+#half { position: absolute; left: calc(max(28px, env(safe-area-inset-left)) + var(--sticks, 0) * 28px + 6px); top: max(24px, env(safe-area-inset-top)); width: 128px; height: 52px; transition: opacity .2s; }
 #half svg { width: 100%; height: 100%; }
+#half-back { position: absolute; right: 0; top: 0; width: 46px; height: 100%; }
 #half .disc { fill: var(--paper); fill-opacity: .9; stroke-width: 2.2; }
 #half:not(.hidden) ~ #say { top: calc(max(26px, env(safe-area-inset-top)) + 58px); }
 #signs.half .round:not(#sign-equals) { opacity: .45; }
@@ -99,7 +101,6 @@ svg { display: block; overflow: visible; fill: none; stroke: var(--ink); stroke-
 @media (orientation: portrait) {
   #signs, .left #signs { top: auto; bottom: max(20px, env(safe-area-inset-bottom)); transform: none; grid-auto-flow: column; }
   #guess { bottom: 100px; }
-  #half { left: 54%; }
   #say { top: calc(max(24px, env(safe-area-inset-top)) + 64px); max-width: 88vw; }
   #half:not(.hidden) ~ #say { top: calc(max(24px, env(safe-area-inset-top)) + 70px); }
 }

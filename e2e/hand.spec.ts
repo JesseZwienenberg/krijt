@@ -27,7 +27,10 @@ test('half an = waits, survives a reload and can be taken back', async ({ page }
   await expect(page.locator('#say')).toHaveText('Equal to what?'); const say = (await page.locator('#say').boundingBox())!, slip = (await page.locator('#half').boundingBox())!;
   expect(say.y).toBeGreaterThanOrEqual(slip.y + slip.height); expect(say.y + say.height).toBeLessThan(206); expect(slip.y).toBeGreaterThan(20);
   await page.reload(); await p.start(); await expect.poll(() => p.signs()).toBe(1);
-  await page.locator('#half').tap(); await expect.poll(() => p.signs()).toBe(0); await expect(page.locator('#half')).toBeHidden();
+  // Only the cross takes it back: the rest of the slip lets a touch through to the paper behind it.
+  const under = await page.evaluate(([x, y]) => document.elementFromPoint(x!, y!)?.id, [slip.x + 30, slip.y + 26]); expect(under).toBe('c');
+  await p.tap(slip.x + 30, slip.y + 26); await page.waitForTimeout(500); expect(await p.signs()).toBe(1); if (await page.locator('#pageui:not(.hidden)').count()) await page.locator('#back').tap();
+  await page.locator('#half-back').tap(); await expect.poll(() => p.signs()).toBe(0); await expect(page.locator('#half')).toBeHidden();
   expect(p.errors).toEqual([]);
 });
 
