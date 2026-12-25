@@ -49,6 +49,19 @@ describe('Equilibrium', () => {
       expect(p.s.exited, `down, x ${x}, after ${start}`).toBeNull();
     }
   });
+  it('gliding through does not open the door or solve the room, and a stop anywhere in the zone lets you out', () => {
+    let good = 0;
+    for (let n = 100; n < 200; n += 2) {
+      const p = at('r1-equilibrium').walk(0, 0.4).write('minus', thing('trunk')).wait(n).erase(1);
+      for (let i = 0; i < 300; i++) { p.wait(1); if (p.had('solved') || p.s.mechs.door!.active) expect(Math.abs(p.s.bodies.mine!.vel[1]), `wiped after ${n}, open after ${i}`).toBeLessThan(0.05); }
+      const off = p.s.bodies.mine!.pos[1] - 3.52, open = Math.abs(off) < 0.41;
+      if (Math.abs(Math.abs(off) - 0.42) > 0.02) expect(p.s.mechs.door!.active, `stops at ${off.toFixed(2)}`).toBe(open);
+      expect(p.had('solved')).toBe(p.s.mechs.door!.active);
+      if (p.s.mechs.door!.active) { good++; p.leave(0, -3.8); }
+    }
+    // Every two ticks: at least 0.65 s in which wiping works, without stopping time.
+    expect(good).toBeGreaterThan(19);
+  });
   it('from the top there is a way back down', () => {
     const p = at('r1-equilibrium').write('minus', thing('trunk')).wait(600).erase(1).wait(60);
     expect(p.s.bodies.mine!.pos[1]).toBeCloseTo(7.18, 2);

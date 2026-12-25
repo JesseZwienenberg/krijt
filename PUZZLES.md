@@ -54,15 +54,15 @@ Ways out:
 
 | Question | Answer | Situations |
 |---|---|---|
-| Can you get out with all 1 chalk? | Yes | 18,632 |
+| Can you get out with all 1 chalk? | Yes | 18,836 |
 | Can you get out with 0 chalk? | No way out found | 42 |
 | Can you get out without a − on the trunk? | No way out found | 84 |
 
 Ways out:
 
-- 1 chalk, about 4 s of walking and waiting: − trunk, then − four
-- 1 chalk, about 4 s of walking and waiting: − trunk
-- 1 chalk, about 6 s of walking and waiting: − trunk, then − one
+- 1 chalk, about 5 s of walking and waiting: − trunk
+- 1 chalk, about 8 s of walking and waiting: − trunk, then − one
+- 1 chalk, about 12 s of walking and waiting: − trunk, then − four, then − one
 
 After the − on your own trunk, a − on the other pan also brings you back. That is the same thought about balance.
 

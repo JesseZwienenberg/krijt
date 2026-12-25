@@ -3,9 +3,11 @@ import { box, doorHole, EAST, prop, SILL, THICK as T, wall, wayOut, windows } fr
 
 /**
  * 4. Equilibrium. Idea: balance means "no reason to change", not "at the bottom".
- * You are on the pan of an old book lift: 2 + 3 against 4 + 1. The door only opens when the pan rests at its height:
- * riding past at 1.2 m/s takes half a second, and the door needs longer than that.
+ * You are on the pan of an old book lift: 2 + 3 against 4 + 1. The door only opens when the pan stands
+ * still at its height, so riding or gliding past does nothing.
  */
+/** The pan counts up to REST + PAN / 2 = 0.42 m from the door sill, just under the 0.45 m that you can step. */
+const REST = 0.34;
 const S = 1.5, H = 9.2, UP = 3.6, TOP = 7.1, R: [number, number] = [1.7, 3.9], RX = (R[0] + R[1]) / 2, PAN = 0.16;
 const out = wayOut(0, UP, -S, 'hall', ['rest'], { sill: true }), win = windows(1, R[1], 4.4, [0], { w: 1.4, h: 5 });
 const rail = { min: PAN / 2, max: TOP + PAN / 2, maxSpeed: 1.2 };
@@ -33,7 +35,7 @@ export const equilibrium: LevelData = {
   ],
   mechanisms: [
     { type: 'pulley', id: 'rope', a: 'mine', b: 'theirs' },
-    { type: 'zone', id: 'rest', min: [-S, UP - PAN / 2 - 0.22, -S], max: [-S + 0.25, UP - PAN / 2 + 0.22, S], who: 'body' },
+    { type: 'zone', id: 'rest', min: [-S, UP - PAN / 2 - REST, -S], max: [-S + 0.25, UP - PAN / 2 + REST, S], who: 'body', still: true },
     out.door,
   ],
   exits: [out.exit], solvedBy: 'door',
@@ -42,6 +44,6 @@ export const equilibrium: LevelData = {
     prop('clock', [2.8, 6.2, -S], 0), prop('map', [2.7, 2.2, -S], 0),
   ],
   sun: [-0.6, -0.7, -0.2],
-  board: { at: [-0.7, 1.75, -S + 0.05], normal: '+z', size: [1.4, 1.1], text: ['Stop the lift', 'at the door.', '2 + 3 = 4 + 1'], hints: ['The way out is the door above you. It only opens when your lift stands still in front of it.', 'Both sides weigh 5, so nothing moves. Make the trunk beside you lighter, and you go up.', 'Write − on your trunk. Just before the door, stop time and tap the − to erase it.'] },
+  board: { at: [-0.7, 1.75, -S + 0.05], normal: '+z', size: [1.6, 1.2], text: ['Stop the lift at', 'the door up there.', 'You + trunk: 2 + 3', 'Other side: 4 + 1'], hints: ['The way out is the door above you. It only opens when your lift stands still in front of it.', 'Both sides weigh 5, so nothing moves. Make the trunk beside you lighter, and you go up.', 'Write − on your trunk. Just before the door, stop time and tap the − to erase it.'] },
   cat: { at: [0.7, H, -0.7], ry: 0.5, ceiling: true },
 };

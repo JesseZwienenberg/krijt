@@ -79,7 +79,7 @@ function mechanisms(w: World, s: WorldState, ev: SimEvent[]): void {
     } else if (m.type === 'zone') {
       const box: Box = m;
       st.active = (m.needs ?? []).every(n => s.mechs[n]!.active) && ((m.who !== 'body' && s.player.scale <= (m.fits ?? Infinity) && inside(playerBox(s), box))
-        || (m.who !== 'player' && w.bodyIds.some(id => !s.bodies[id]!.broken && inside(bodyBox(w, s, id), box))));
+        || (m.who !== 'player' && w.bodyIds.some(id => !s.bodies[id]!.broken && !(m.still && Math.hypot(...s.bodies[id]!.vel) >= 0.05) && inside(bodyBox(w, s, id), box))));
     }
     if (m.type === 'seesaw') seesaw(w, s, m);
     if (st.active !== was) ev.push({ t: 'mech', id: m.id, active: st.active });

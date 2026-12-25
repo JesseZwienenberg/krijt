@@ -96,3 +96,4 @@ One line per choice that the brief left open.
 - The furniture in the finale hangs in line with the front door, above a hollow in the floor. Each piece needs one straight push. Before, a player spent about 100 pictures on lining it up, and that was handwork without a thought in it.
 - Whoever walks straight at the edge of an opening slides into it, when it is at most 0.35 m aside. Two blind players got caught on door frames. `tests/content/doors.test.ts` checks every room.
 - The pit of The Ceiling Exam stays 11.6 m wide. Falling across with a light crate ends more than 9 m short and a giant 6 m, so Mr. Kwast says that it cannot work instead.
+- In Equilibrium the lift counts as standing at the door only when it stands still (`still` on a zone), and then up to 0.42 m from the sill, just under a step. Before, the room was solved while the lift still glided past.

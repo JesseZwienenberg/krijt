@@ -89,8 +89,8 @@ export type Mechanism =
    */
   | { type: 'seesaw'; id: string; pivot: V3; axis: 'x' | 'z'; notches: number[]; preload: { mass: number; at: number }; tilt: number; width: number; side: number }
   /** Active while the player, or a body, is inside. */
-  /** With `fits`, a player larger than this does not count. With `needs`, it only counts while those are active. */
-  | { type: 'zone'; id: string; min: V3; max: V3; who: 'player' | 'body' | 'any'; fits?: number; needs?: string[] }
+  /** With `fits`, a player larger than this does not count. With `needs`, it only counts while those are active. With `still`, a moving body does not count. */
+  | { type: 'zone'; id: string; min: V3; max: V3; who: 'player' | 'body' | 'any'; fits?: number; needs?: string[]; still?: boolean }
   /** Active from the start when this level was solved before. Set by `start`, never changes while playing. */
   | { type: 'done'; id: string; level: string }
   /**
