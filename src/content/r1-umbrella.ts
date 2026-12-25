@@ -35,7 +35,7 @@ export const umbrella: LevelData = {
     prop('lamp', [0, H, -6.6], 0, { drop: 2.4 }), prop('lamp', [1.4, H, 3.6], 0, { drop: 0.9 }),
     prop('bookshelf', [-2.3, FAR, Z0], 0, { w: 1.7, h: 2.1, seed: 12 }), prop('globe', [2.4, FAR, -8.2], 0, { stand: true }),
     prop('coats', [W, 0, 4.4], WEST), prop('map', [1.75, 0.3, Z0], 0), prop('clock', [-1.6, 1.6, Z0], 0), prop('marks', [-W, PIT, -0.8], EAST, { h: 4.6 }),
-    prop('papers', [0, FAR, -5.4], 0, { n: 10, w: 2.2, d: 3, seed: 6 }), prop('papers', [-0.4, PIT, -1.5], 0, { n: 7, w: 2, d: 1, seed: 2 }), prop('satchel', [-2.7, 0, 4.7], EAST),
+    prop('papers', [0, FAR, -5.4], 0, { n: 10, w: 2.2, d: 3, seed: 6 }), prop('papers', [-0.4, PIT, -1.5], 0, { n: 7, w: 2, d: 1, seed: 2 }), prop('plant', [-2.7, 0, 4.8], 0),
   ],
   sun: [0.66, -0.64, -0.38],
   board: { at: [W - 0.05, 1.15, -3], normal: '-x', size: [1.5, 1.2], text: ['Get across.', 'Too far to fall?', 'Fall slower.'], hints: ['The way out is across the gap. If you just walk off the edge, you fall too fast to reach it.', 'Whatever you hold falls with you. A crate that falls up would slow you down.', 'Pick up the crate, write − on it, and walk off the edge while you hold it.'] },

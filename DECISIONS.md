@@ -97,3 +97,4 @@ One line per choice that the brief left open.
 - Whoever walks straight at the edge of an opening slides into it, when it is at most 0.35 m aside. Two blind players got caught on door frames. `tests/content/doors.test.ts` checks every room.
 - The pit of The Ceiling Exam stays 11.6 m wide. Falling across with a light crate ends more than 9 m short and a giant 6 m, so Mr. Kwast says that it cannot work instead.
 - In Equilibrium the lift counts as standing at the door only when it stands still (`still` on a zone), and then up to 0.42 m from the sill, just under a step. Before, the room was solved while the lift still glided past.
+- No furniture may look like a crate. The school bag stood on the floor like one and cost a blind player eight tries, so plants and dumbbells stand there now.
