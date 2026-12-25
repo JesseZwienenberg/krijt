@@ -56,7 +56,7 @@ export class Guide {
     if (!s.frozen && !this.knows('walk')) return { id: 'walk', text: GUIDE.walk, hand: 'walk' };
     if (!s.frozen && !this.knows('look')) return { id: 'look', text: GUIDE.look, hand: 'look' };
     const exit = l.exits[0], out: V3 | undefined = exit && [0, 1, 2].map(i => (exit.min[i]! + exit.max[i]!) / 2) as V3;
-    if (l.id === 'hall') return n.solved('r1-wardrobe') ? null : { id: 'hall', text: GUIDE.hall, at: [-6, 1.4, -2.4] };
+    if (l.id === 'hall') return n.solved('r1-wardrobe') ? { id: 'back', text: GUIDE.back, at: [-6, 1.4, -2.4] } : { id: 'hall', text: GUIDE.hall, at: [-6, 1.4, -2.4] };
     if (l.id === 'corridor') {
       if (!n.solved('r1-wardrobe')) return { id: 'corridor', text: GUIDE.corridor, at: [1.65, 1.3, -2.6] };
       if (n.solved('r1-equilibrium') && !n.solved('r2-here-is-there')) return { id: 'next', text: GUIDE.next, at: [-1.65, 1.3, -8] };

@@ -47,7 +47,8 @@ const inside = (a: Box, b: Box): boolean => overlapsOn(a, b, 0) && overlapsOn(a,
 export function load(w: World, s: WorldState, b: Extract<Mechanism, { type: 'button' }>): number {
   const axis = axisOf(b.normal), n = signOf(b.normal);
   if (axis !== 1) return 0;
-  const [hw, hd] = [b.size[0] / 2, b.size[1] / 2], y = b.at[1];
+  // The slope around the pad is part of it: what stands on that looks as if it presses, so it does.
+  const [hw, hd] = [b.size[0] / 2 + 0.12, b.size[1] / 2 + 0.12], y = b.at[1];
   const pad: Box = { min: [b.at[0] - hw, y - 0.06, b.at[2] - hd], max: [b.at[0] + hw, y + 0.06, b.at[2] + hd] };
   const all = [{ id: 'player', box: playerBox(s), f: 0 }, ...w.bodyIds.filter(id => !s.bodies[id]!.broken && id !== s.player.holding).map(id => ({ id, box: bodyBox(w, s, id), f: bodyMass(w, s, id) * bodyGrav(s, id) }))];
   all[0]!.f = PLAYER.mass * s.player.scale ** 3 * s.player.grav + (s.player.holding ? bodyMass(w, s, s.player.holding) * bodyGrav(s, s.player.holding) : 0);
