@@ -1,5 +1,5 @@
-import type { LevelData, SimEvent, V3, WorldState } from '../contracts';
-import { bodyGrav, bodyMass, type World } from '../sim';
+import { PLAYER, type LevelData, type SimEvent, type V3, type WorldState } from '../contracts';
+import { bodyGrav, bodyMass, joinedMass, type World } from '../sim';
 import { LINES, type LineKey } from './lines';
 import { Pilot } from './pilot';
 import { SOLUTIONS } from './solutions';
@@ -22,7 +22,7 @@ const ways = (s: WorldState, out: Set<string>): void => { for (const g of s.sign
 
 export class Teacher {
   private told = new Map<LineKey, number>(); private next = 0; private ticks = 0;
-  private air = 0; private shot = 0; private still = 0; private pushed = 0; private passes: number[] = []; private erased = 0; private shy = 0; private count = new Map<string, number>(); private falls = new Map<string, number>();
+  private air = 0; private shot = 0; private pair = 0; private still = 0; private pushed = 0; private passes: number[] = []; private erased = 0; private shy = 0; private count = new Map<string, number>(); private falls = new Map<string, number>();
   private pokes = 0; private way = new Set<string>();
 
   /** A new visit to a room. */
@@ -110,6 +110,13 @@ export class Teacher {
     if (p.grav < 0 && p.grounded) { if (this.times('ceiling') === 6 * S) yield 'ceiling'; }
     this.still = Math.hypot(p.vel[0], p.vel[2]) < 0.05 && p.grounded && !ev.length ? this.still + 1 : 0;
     if (this.still === 75 * S) yield 'still';
+    // Standing in front of something that is light enough by itself, but not together with what it is linked to.
+    const lift = PLAYER.lift * p.scale ** 3, stuck = !p.holding && this.still > 0 && w.bodyIds.some(b => {
+      const d = w.body[b]!, dx = s.bodies[b]!.pos[0] - p.pos[0], dz = s.bodies[b]!.pos[2] - p.pos[2], far = Math.hypot(dx, dz);
+      return !d.rail && !d.strappedTo && !d.fixedXZ && far < 1.4 * p.scale && -(Math.sin(p.yaw) * dx + Math.cos(p.yaw) * dz) > 0.8 * far && bodyMass(w, s, b) <= lift && joinedMass(w, s, b) > lift;
+    });
+    this.pair = stuck ? this.pair + 1 : 0;
+    if (this.pair >= 2 * S) yield 'pairHeavy';
   }
 
   /** Remarks that belong to one room. */
