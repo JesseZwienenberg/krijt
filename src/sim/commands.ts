@@ -2,6 +2,7 @@ import { PLAYER, SIGNS, type Command, type ContextAction, type Refusal, type Sig
 import { add, boxAt, dot, overlaps, sweep, type Box } from './geom';
 import { bodyBox, bodyHalf, bodyScale, chalkUsed, has, isOn, joinedMass, playerBox, playerHalf, strength } from './laws';
 import { doorways, Space } from './doors';
+import { assumption, lawless } from './special';
 import { statics, type World } from './world';
 
 const sizeOf = (w: World, s: WorldState): Map<string, number> => new Map(w.bodyIds.map(id => [id, bodyScale(s, id)]));
@@ -14,6 +15,7 @@ export function whyNot(w: World, s: WorldState, kind: SignState['kind'], t: Targ
     if (other.on !== t.on) return 'mixed-pair';
     if (other.id === t.id) return 'same-target';
   }
+  if (lawless(w, s)) return 'no-chalk';
   const there = has(s, kind, t.on, t.id);
   if (there && there !== ignore) return 'same-sign';
   if (!ignore && !pending && chalkUsed(s) >= w.level.chalk) return 'no-chalk';
@@ -85,6 +87,16 @@ function change(w: World, s: WorldState, ev: SimEvent[], id: string, signs: Sign
   return false;
 }
 
+/** The assumption is gone: every law ends, his and yours. */
+function contradiction(w: World, s: WorldState, id: string): void {
+  const p = s.player, before = sizeOf(w, s), old = s.signs;
+  s.signs = []; s.mechs[id] = { active: true, value: 1 };
+  if (p.grav < 0) { p.grav = 1; p.pitch *= -1; }
+  p.pos[1] += (PLAYER.height / 2) * (1 - p.scale); p.scale = 1;
+  for (const b of Object.values(s.bodies)) { b.scale = 1; b.grav = 1; }
+  resize(w, s, before); eject(w, s, old);
+}
+
 export function contextAction(w: World, s: WorldState): ContextAction {
   const p = s.player;
   if (p.holding) return { do: 'drop', id: p.holding };
@@ -152,7 +164,9 @@ export function command(w: World, s: WorldState, c: Command, ev: SimEvent[]): vo
       return;
     }
     case 'erase': {
-      const g = s.signs.find(x => x.id === c.sign);
+      const g = s.signs.find(x => x.id === c.sign), proof = g && assumption(w, g);
+      if (g?.by === 'kwast' && w.level.kwastSigns![g.id - 1]!.fixed) { ev.push({ t: 'refused', why: 'not-yours', id: g.a.id }); return; }
+      if (g && proof) { contradiction(w, s, proof); ev.push({ t: 'erased', sign: g.id, kind: g.kind }, { t: 'mech', id: proof, active: true }); return; }
       if (g && change(w, s, ev, g.a.id, s.signs.filter(x => x !== g))) ev.push({ t: 'erased', sign: g.id, kind: g.kind });
       return;
     }

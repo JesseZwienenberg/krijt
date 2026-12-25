@@ -7,4 +7,5 @@ export { bodyBox, bodyGrav, bodyHalf, bodyMass, bodyScale, chalkUsed, joined, jo
 export { ROT } from './rot';
 export { cross, DIRS } from './geom';
 export { doorways, gate, mapDir, mapPoint, Space, type Gate } from './doors';
+export { assumption, exitBox, lawless } from './special';
 export { beamReach, beamTop } from './seesaw';

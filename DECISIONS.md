@@ -29,3 +29,8 @@ One line per choice that the brief left open.
 - Phase 1: a table that takes chalk wears a cloth, a cage has a slate on its bars and a bookcase has a sheet pinned over it, so that writable always means clean paper.
 - Phase 1: a button that needs more than one crate shows that number as small squares.
 - Phase 1: when frames are slow, doorways lose levels after hatching has been thinned.
+- Phase 1: the last door of the corridor is on a wall that moves (`shy` in the contracts). Players and wall jump back together by a whole number of bays, so the corridor can grow forever in a small world.
+- Phase 1: Mr. Kwast's assumption is a mechanism (`proof`). Erasing it ends every law, his signs included, so the finale needs no special code in the signs.
+- Phase 1: when a doorway turns the player, the simulation is upright at once and only the eyes swing after it, so that a turn never changes what a law does.
+- Phase 1: the corridor stops growing at a length that fits its small world: the first distance to the door plus `far` minus one bay.
+- Phase 1: the solver explores situations instead of planning towards a goal, and it is not told the idea. It proves what is possible; what it does not find is only very unlikely, and PUZZLES.md says how far it looked.
