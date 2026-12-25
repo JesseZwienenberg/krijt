@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { SignKind } from '../../src/contracts';
-import { recognize, type Point } from '../../src/input/recognize';
+import { pairUp, recognize, type Point } from '../../src/input/recognize';
 import { neat } from '../../src/render/handwriting';
 
 /** A hand that is never quite steady: turns, stretches, shakes, hooks at the ends, and any size. */
@@ -44,3 +44,4 @@ it('waits for a second stroke after the first, and not after an =', () => {
 it('ignores specks', () => { expect(recognize([[[0, 0], [1, 0.02]], [[0.5, 0.3], [0.51, 0.31]]]).kind).toBe('minus'); });
 it('does not guess at a scribble of nothing', () => { expect(recognize([]).kind).toBeNull(); expect(recognize([[[3, 3]]]).kind).toBeNull(); });
 it('reads its own button handwriting', () => { for (const k of ['minus', 'equals', 'double'] as const) expect(recognize(neat(k)).kind).toBe(k); });
+it('turns one stroke into an = that reads as one, at any slant', () => { for (const slope of [-0.3, 0, 0.4]) expect(recognize(pairUp(Array.from({ length: 20 }, (_, i): Point => [i / 20, (slope * i) / 20, 0.5]))).kind).toBe('equals'); });

@@ -37,7 +37,7 @@ export function step(w: World, s: WorldState, intent: Intent): SimEvent[] {
   if (p.holding) s.bodies[p.holding]!.pos = carryAt(w, s, p.holding, sp).pos;
   mechanisms(w, s, ev);
   const me = playerBox(s);
-  for (const x of w.level.exits) if (inside(me, exitBox(w, s, x.id))) { s.exited = x.id; ev.push({ t: 'exit', id: x.id, to: x.to }); break; }
+  for (const x of w.level.exits) if ((x.needs ?? []).every(n => s.mechs[n]!.active) && inside(me, exitBox(w, s, x.id))) { s.exited = x.id; ev.push({ t: 'exit', id: x.id, to: x.to }); break; }
   return ev;
 }
 

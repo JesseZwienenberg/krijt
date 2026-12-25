@@ -4,11 +4,11 @@ import { expect, type CDPSession, type Page } from '@playwright/test';
 export class Player {
   errors: string[] = [];
   private constructor(readonly page: Page, private readonly cdp: CDPSession) {}
-  static async open(page: Page, query = ''): Promise<Player> {
+  static async open(page: Page, query = '&level=r1-wardrobe'): Promise<Player> {
     const p = new Player(page, await page.context().newCDPSession(page));
     if (process.env.SLOW) await p.cdp.send('Emulation.setCPUThrottlingRate', { rate: +process.env.SLOW });
     page.on('console', m => { if (m.type() === 'error') p.errors.push(m.text()); }); page.on('pageerror', e => p.errors.push(String(e)));
-    await page.goto(`./?debug&r=0.35${query}`); await expect(page.locator('#start')).toBeVisible();
+    await page.goto(`./?debug&r=${process.env.R ?? 0.35}${query}`); await expect(page.locator('#start')).toBeVisible();
     return p;
   }
   private send(type: 'touchStart' | 'touchMove' | 'touchEnd', touchPoints: { x: number; y: number; id: number }[]): Promise<unknown> { return this.cdp.send('Input.dispatchTouchEvent', { type, touchPoints }); }

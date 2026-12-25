@@ -72,12 +72,16 @@ export const SOLUTIONS: Solution[] = [
   {
     level: 'r3-small-change', name: 'one ×2, used twice', play: p => {
       p.walk(0.9, -0.5).toward(0.9, -1.6).pick('crate').write('equals', paper('left'), paper('right')).write('double', paper('left')).walk(-5, 0.4).wait(20);
-      p.walk(-1.3, -2.6).walk(-1.3, -5.2).face(0).drop().wait(20).move(p.sign('double'), 0, thing('crate')).until(s => s.mechs.button!.active).walk(-1.3, -3).walk(1.9, -3).leave(1.9, -6.2);
+      p.walk(-1.3, -2.6).walk(-1.3, -5.2).face(0).drop().wait(20);
+      // From here both the paper and the crate behind the hole are in sight.
+      p.walk(-1.3, -2.6).move(p.sign('double'), 0, thing('crate')).until(s => s.mechs.button!.active).walk(1.9, -3).leave(1.9, -6.2);
     },
   },
   {
     level: 'r3-uneven-door', name: 'the law, twice', play: p => {
       p.write('equals', paper('step'), paper('middle')).write('double', paper('middle')).walk(-1.2, 4.6).go(0, s => s.player.scale === 2).go(0, s => s.player.grounded && s.player.pos[2] < -4.8);
+      // The ×2 lies down there: it can only be taken along from the edge.
+      p.walk(1.7, -4.5);
       p.move(p.sign('equals'), 0, paper('small')).move(p.sign('equals'), 1, paper('big')).move(p.sign('double'), 0, paper('big'));
       p.walk(-3.1, -7).walk(-3.1, -3).wait(30).walk(1.7, -7).leave(1.7, -12.6);
     },

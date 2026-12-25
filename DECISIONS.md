@@ -15,6 +15,15 @@ One line per choice that the brief left open.
 - Phase 0: the paint flows along a distance field through the open space of the room, so it goes around corners and furniture instead of growing as a ball.
 - Phase 1: the last door of the corridor is on a wall that moves (`shy` in the contracts). Players and wall jump back together by a whole number of bays, so the corridor can grow forever in a small world.
 - Phase 1: Mr. Kwast's assumption is a mechanism (`proof`). Erasing it ends every law, his signs included, so the finale needs no special code in the signs.
+- Hand: the menu holds a list of all rooms. A room is open once the one before it is solved, so nobody gets stuck and nothing is given away: closed rooms have no name yet.
+- Hand: the phone's back button closes what is open, then opens the menu, and leaves the game only from there.
+- Hand: while an = waits for its other side, a slip of paper with "= ?" says so, and tapping it takes the half back.
+- Hand: when an = waits and there is no chalk for a −, a single stroke counts as the second =. The game doubles the player's own stroke.
+- Hand: you hear a sound straight and through every doorway. Through a mouth that makes things look twice as big it also sounds an octave lower.
+- Hand: each room has its own key for the piano, and an echo that fits its size.
+- Hand: "your own way" compares the signs that stand at the end with those of the reference solutions, not the route.
+- Hand: a stored attempt is dropped when an update has changed the room. Solved rooms, records and handwriting stay.
+- Hand: in a browser tab the game asks for the full screen and landscape on the first tap, and keeps the screen on while you play.
 - Phase 1: something passes a doorway when its middle passes the paper. For the player falling into a floor mouth this counts from the middle of the body (0.85 m), so with ×2 the feet reach 4h + 1.7 m after a step from a height h.
 - Phase 1: the player stays upright when a doorway turns the world, so passing also needs room to stand on the other side. Without it the mouth refuses.
 - Phase 1: the edge of a mouth steers gently towards its middle, so that nobody has to aim a fall.
@@ -48,3 +57,9 @@ One line per choice that the brief left open.
 - Ink: white chalk does not show on pale paper, so Mr. Kwast's signs and openings lie on a patch of ink. An outline of ink would make his − look like an =.
 - Ink: whatever you can look into from a room (a hollow, the alcove behind a door) is drawn, even outside its bounds. The bounds only say where the paint flows.
 - Ink: each margin note has its line of text on the same scrap of paper, so nothing pops up on the screen.
+- Phase 2: hall and corridor have no result card. The page turns, and you are in the next place.
+- Phase 2: a line of the proof is written the first time you are in the hall after a room is done, and never again.
+- Phase 2: "your own way" looks at every sign that was tried in this visit (School's rule) and not only at the last ones. After a reload that is not known any more, so then only the chalk counts.
+- Phase 2: the finale watches the state of the world, so rewinding also undoes the noise, the silence and the lost colour.
+- Phase 2: a page on a floor or ceiling can lie a quarter turn from how it looks. The strokes are read as you see them, not as the paper lies.
+- Phase 2: while you drag an =, its own doorway stays shut under your finger, or you would drop the sign on the other side.

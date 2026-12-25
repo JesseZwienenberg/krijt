@@ -10,6 +10,7 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "e2e": "playwright test",
+    "solve": "rolldown tools/solver/main.ts --platform node --format esm -o .solver/main.mjs --log-level silent && node .solver/main.mjs",
     "check": "npm run typecheck && npm test && npm run build && npm run e2e"
   },
   "dependencies": {

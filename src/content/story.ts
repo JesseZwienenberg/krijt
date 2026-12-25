@@ -12,9 +12,6 @@ export const ENDING = [
   { text: 'Sloppy. But correct.', after: 4 },
 ] as const;
 
-/** Under the player's own handwriting. */
-export const CREDITS = ['Krijt', 'All handwriting: you.', 'All mistakes: also you. Thank you for those.', 'With Lemma, as herself.', 'Mr. Kwast has gone outside.'] as const;
-
 /**
  * Six drawings in the margins of the world: the last day of Mr. Kwast, in this order. `draw` is what to draw, in a few
  * thin pen lines, about 0.3 m wide. `text` is what stands under it, in his small handwriting.
