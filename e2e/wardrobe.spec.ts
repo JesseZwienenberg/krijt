@@ -27,8 +27,9 @@ test('starts offline and resumes where it was', async ({ page, context }) => {
   const p = await Player.open(page);
   await page.evaluate(() => navigator.serviceWorker.ready);
   await p.start(); await p.walk(0, -55, async () => (await p.where())[2]! < 1.2);
-  await page.waitForTimeout(600); const was = await p.where();
-  await context.setOffline(true); await page.reload(); await expect(page.locator('#start')).toHaveText('Go on');
+  // Half a second on the clock of the game, to come to a stop: a slow machine may not draw one frame in that time.
+  const tick = (): Promise<number> => page.evaluate(() => window.krijt!.state.tick), from = await tick(); await expect.poll(tick).toBeGreaterThan(from + 30);
+  const was = await p.where(); await context.setOffline(true); await page.reload(); await expect(page.locator('#start')).toHaveText('Go on');
   const now = await p.where(); now.forEach((n, i) => expect(n).toBeCloseTo(was[i]!, 1));
   await p.start(); await page.waitForTimeout(500);
   expect(p.errors).toEqual([]);
