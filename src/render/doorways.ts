@@ -113,15 +113,24 @@ export class Doorways {
     rim.layers.set(1); rim.renderOrder = 3; rim.matrixAutoUpdate = false; rim.frustumCulled = false; this.place(rim, m); this.scene.add(rim);
     return { rim, mat };
   }
+  private gaps(mat: THREE.ShaderMaterial, m: Mouth, s: WorldState, spot: (g: SignState, which: 0 | 1) => Rect | null): void {
+    const f = m.surface, mid = f.at.map((c, i) => m.at[i]! - c) as V3, u = m.right.reduce((n, c, i) => n + c * mid[i]!, 0), v = m.up.reduce((n, c, i) => n + c * mid[i]!, 0), list = mat.uniforms.uGap!.value as THREE.Vector4[]; let n = 0;
+    for (const g of s.signs) for (const [t, which] of [[g.a, 0], [g.b, 1]] as const) {
+      const r = t?.on === 'surface' && t.id === f.id && n < list.length ? spot(g, which) : null;
+      if (r) list[n++]!.set(r[0] - u, r[1] - v, r[2], r[3]).divideScalar(m.scale);
+    }
+    for (; n < list.length; n++) list[n]!.set(99, 0, 0, 0);
+  }
   private place(o: THREE.Mesh, m: Mouth): void { o.matrix.copy(frameOf(m)).multiply(new THREE.Matrix4().makeTranslation(0, 0, 0.012)).multiply(new THREE.Matrix4().makeScale(m.scale, m.scale, m.scale)); o.matrixWorldNeedsUpdate = true; }
 
-  sync(w: World, s: WorldState, dt: number, time: number): void {
+  /** `spot` tells where a sign lies on its paper: its middle and half its size. */
+  sync(w: World, s: WorldState, dt: number, time: number, spot: (g: SignState, which: 0 | 1) => Rect | null = () => null): void {
     this.ways = openings(w, s);
     const live = new Set(this.ways.map(d => d.key));
     for (const d of this.ways) {
       let o = this.open.get(d.key);
       if (!o) { o = { way: d, open: s.tick < 2 || d.sign.by === 'kwast' ? 1 : 0, gone: false, shake: 0, ...this.rim(d.a, d.sign.by === 'kwast', false) }; this.open.set(d.key, o); }
-      o.way = d; o.gone = false; this.place(o.rim, d.a);
+      o.way = d; o.gone = false; this.place(o.rim, d.a); this.gaps(o.mat, d.a, s, spot);
     }
     for (const [k, o] of this.open) {
       if (!live.has(k)) o.gone = true;
@@ -135,7 +144,7 @@ export class Doorways {
     for (const g of waits) {
       const k = `${g.id}`, m = mouthOn(s, w.surface[g.a.id]!, g.a, g.id, 0); let h = this.half.get(k);
       if (!h) { h = this.rim(m, g.by === 'kwast', true); this.half.set(k, h); }
-      this.place(h.rim, m);
+      this.place(h.rim, m); this.gaps(h.mat, m, s, spot);
     }
     for (const [k, h] of this.half) if (!waits.some(g => `${g.id}` === k)) { h.rim.removeFromParent(); h.mat.dispose(); this.half.delete(k); }
   }

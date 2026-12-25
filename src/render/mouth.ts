@@ -20,14 +20,16 @@ export const mouthMaterial = (): THREE.ShaderMaterial => new THREE.ShaderMateria
 
 /** A chalk line with the torn edge of the paper inside it. */
 export const rimMaterial = (white: boolean, dashed: boolean): THREE.ShaderMaterial => keep(new THREE.ShaderMaterial({
-  transparent: true, depthWrite: false, defines: { ...(dashed ? { DASHED: 1 } : {}), ...(white ? { SMUDGED: 1 } : {}) }, uniforms: { ...U, uOpen: { value: 1 }, uShake: { value: 0 }, uChalk: white ? U.uWhite : U.uSign },
+  transparent: true, depthWrite: false, defines: { ...(dashed ? { DASHED: 1 } : {}), ...(white ? { SMUDGED: 1 } : {}) }, uniforms: { ...U, uOpen: { value: 1 }, uShake: { value: 0 }, uGap: { value: Array.from({ length: 3 }, () => new THREE.Vector4(99, 0, 0, 0)) }, uChalk: white ? U.uWhite : U.uSign },
   vertexShader: 'varying vec2 vP;varying vec3 vE;void main(){vP=position.xy;vec4 p=modelViewMatrix*vec4(position,1.);vE=p.xyz;gl_Position=projectionMatrix*p;vec4 z=projectionMatrix*vec4(p.xyz*.992,1.);gl_Position.z=z.z/z.w*gl_Position.w;}',
-  fragmentShader: `${SHAPE}varying vec3 vE;uniform vec3 uChalk,uLine;
+  fragmentShader: `${SHAPE}varying vec3 vE;uniform vec3 uChalk,uLine;uniform vec4 uGap[3];
 void main(){
   float e=inside(),tooth=vn(vP*170.)*.46+vn2(vP*370.)*.34+fb(vP*30.)*.2,aa=fwidth(e)+1e-4;
   float w=.021+.012*vn2(vP*4.),band=1.-smoothstep(w*.55,w+aa,abs(e-.016));
   float chalk=smoothstep(-.05,.16,band*1.02-clamp((tooth-.5)*2.7+.42,0.,1.)*.8)*.96*smoothstep(0.,.12,band);
 float rub=0.;
+  // Red on red is not readable: where a sign lies across the edge, the edge makes room, like a line on a map for a name.
+  for(int i=0;i<3;i++){vec2 q=max(abs(vP-uGap[i].xy)-uGap[i].zw,0.);chalk*=smoothstep(.0,.035,length(q)-.02-.025*vn(vP*23.));}
 #ifdef SMUDGED
   rub=(1.-smoothstep(w+.012,w+.034,abs(e-.016)))*.8*smoothstep(0.,.12,band+1.-smoothstep(w,w+.03,abs(e-.016)));
 #endif
@@ -36,7 +38,7 @@ float rub=0.;
   float dash=smoothstep(.36,.42,abs(fract(run*4.2+.5)-.5)*-1.+.75)*.85;chalk*=dash;rub*=dash;
   if(max(chalk,rub)<.02)discard;gl_FragColor=vec4(mix(uLine,uChalk,chalk/max(chalk,rub)),max(chalk,rub));
 #else
-  float dust=smoothstep(.09,.0,abs(e-.016))*.16*smoothstep(.05,.4,length(vE));
+  float dust=smoothstep(.09,.0,abs(e-.016))*.16*smoothstep(.05,.4,length(vE));dust*=step(.02,chalk)*.6+.4;
   // The torn fibres, lighter than the paper, and the shade they throw into the opening.
   float fibre=smoothstep(.0,.012,e)*(1.-smoothstep(.05,.062+.02*vn(vP*21.),e)),cut=1.-smoothstep(.0,.006+aa,abs(e-.060-.02*vn(vP*21.)));
   float shade=(1.-smoothstep(.06,.16,e))*step(.05,e)*.20;

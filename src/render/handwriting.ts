@@ -67,6 +67,11 @@ export class InkMesh {
     this.mesh = new THREE.Mesh(handwritingGeometry(strokes, width, white), this.mat);
     this.mesh.renderOrder = 4; this.mesh.frustumCulled = false; this.mesh.matrixAutoUpdate = false; this.mesh.layers.set(1);
   }
+  /** The middle and half the size of the writing, from the middle of the sign. */
+  get reach(): [x: number, y: number, w: number, h: number] {
+    const g = this.mesh.geometry; if (!g.boundingBox) g.computeBoundingBox(); const { min, max } = g.boundingBox!;
+    return [(min.x + max.x) / 2, (min.y + max.y) / 2, (max.x - min.x) / 2, (max.y - min.y) / 2];
+  }
   /** What it is drawn after: writing on something thin comes last. */
   set order(v: number) { this.mesh.renderOrder = v; if (this.double) this.double.renderOrder = v; }
   set draw(v: number) { this.mat.uniforms.uDraw!.value = v; }

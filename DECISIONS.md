@@ -70,6 +70,9 @@ One line per choice that the brief left open.
 - Ink: Lemma walks backwards in the last corridor and keeps her distance. In the finale she waits on top of the stairs under the door, and runs ahead when it opens.
 - Ink: at the end of an open passage hangs a picture of the place it leads to, darker in the distance, because a bare end looked like a niche.
 - Ink: a button on a floor is low, with a slope around it, because things slide onto it. On a ceiling it sticks out, so that you see it.
+- Ink: what lies behind an open way out is one drawing that the shader looks into like a box, so its perspective is right from everywhere, for one draw call.
+- Ink: where a sign lies across the red edge of a doorway, the edge leaves a gap for it. The sign itself stays where it was written, because that is where you tap it.
+- Ink: lit plaster has light shading and fine cracks that only show from close by. From afar walls stay calm.
 - The start of the game explains itself in plain words, against sections 6 and 11 of the brief: Jesse played it, did not know what to do, and asked for more help at the start. `src/app/guide.ts` leads through the hall, the corridor and The Wardrobe step by step, says once per room where the way out is and what is new, and points at the blackboard after 75 seconds. It can be switched off in the settings.
 - Chalk used is the most that was in use in this attempt, so a sign that was wiped off still counts, and what was rewound does not.
 - School: Jesse found the start unclear, so every blackboard now states the goal in plain words, and the three hints say what is in the way, what to look at, and nearly the answer. This wins from the riddles in the brief.
