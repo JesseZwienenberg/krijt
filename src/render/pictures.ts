@@ -40,11 +40,26 @@ export function mapPicture(): HTMLCanvasElement {
   return c;
 }
 
+/** The school clock: a turned wooden rim, a glass with a glint, and numbers that somebody painted by hand. */
 export function clockPicture(): HTMLCanvasElement {
-  const [c, g] = canvas(256, 256); g.clearRect(0, 0, 256, 256); g.fillStyle = '#6b4c35'; g.beginPath(); g.arc(128, 128, 126, 0, 7); g.fill(); g.fillStyle = '#f7efda'; g.beginPath(); g.arc(128, 128, 108, 0, 7); g.fill();
-  g.strokeStyle = '#2b2430'; g.lineCap = 'round';
-  for (let i = 0; i < 12; i++) { const a = (i * Math.PI) / 6; g.lineWidth = i % 3 ? 5 : 11; g.beginPath(); g.moveTo(128 + Math.cos(a) * 82, 128 + Math.sin(a) * 82); g.lineTo(128 + Math.cos(a) * 97, 128 + Math.sin(a) * 97); g.stroke(); }
-  g.lineWidth = 11; g.beginPath(); g.moveTo(128, 128); g.lineTo(88, 92); g.stroke(); g.lineWidth = 7; g.beginPath(); g.moveTo(128, 128); g.lineTo(148, 54); g.stroke();
+  const [c, g] = canvas(512, 512), r = seeded(12), M = 256, ink = '#1b1823'; g.clearRect(0, 0, 512, 512); g.lineCap = 'round';
+  const disc = (n: number, col: string): void => { g.fillStyle = col; g.beginPath(); g.arc(M, M, n, 0, 7); g.fill(); };
+  /** A circle as a hand draws it: it does not quite close where it began. */
+  const ring = (n: number, w: number, from = r(6.28)): void => { g.strokeStyle = ink; g.lineWidth = w; g.beginPath(); for (let i = 0; i <= 64; i++) { const a = from + (i / 60) * 6.2832, k = n + Math.sin(a * 2 + n) * 1.2 + i * 0.05; g.lineTo(M + Math.cos(a) * k, M + Math.sin(a) * k); } g.stroke(); };
+  disc(252, '#9c6a3c'); disc(236, '#c08a52'); disc(214, '#7f5530'); disc(205, '#f8f0dc');
+  // The grain of the wood follows the rim, and the lower right of it lies in the shade.
+  for (let i = 0; i < 46; i++) { const a = r(6.28), l = r(0.12, 0.5), n = r(217, 249); g.strokeStyle = 'rgba(60,36,20,.45)'; g.lineWidth = 1.6; g.beginPath(); g.arc(M, M, n, a, a + l); g.stroke(); }
+  g.strokeStyle = 'rgba(27,24,35,.62)'; g.lineWidth = 2; for (let i = 0; i < 40; i++) { const a = -0.55 + i * 0.062, n = 208 + r(4); g.beginPath(); g.moveTo(M + Math.cos(a) * n, M + Math.sin(a) * n); g.lineTo(M + Math.cos(a - 0.05) * r(240, 249), M + Math.sin(a - 0.05) * r(240, 249)); g.stroke(); }
+  g.strokeStyle = 'rgba(70,64,96,.34)'; for (let i = 0; i < 26; i++) { const a = 3.35 + i * 0.075; g.beginPath(); g.moveTo(M + Math.cos(a) * 203, M + Math.sin(a) * 203); g.lineTo(M + Math.cos(a + 0.09) * r(176, 192), M + Math.sin(a + 0.09) * r(176, 192)); g.stroke(); }
+  for (const [n, w] of [[250, 6], [234, 2.5], [214, 3], [206, 4.5], [203, 2]] as const) ring(n, w);
+  for (let i = 0; i < 60; i++) { const a = (i * Math.PI) / 30, big = i % 5 === 0; g.strokeStyle = ink; g.lineWidth = big ? 6 : 2.4; g.beginPath(); g.moveTo(M + Math.cos(a) * (big ? 176 : 184), M + Math.sin(a) * (big ? 176 : 184)); g.lineTo(M + Math.cos(a) * 194, M + Math.sin(a) * 194); g.stroke(); }
+  g.fillStyle = ink; g.font = FONT(66); g.textAlign = 'center'; g.textBaseline = 'middle';
+  for (let i = 1; i <= 12; i++) { const a = (i * Math.PI) / 6 - Math.PI / 2; g.fillText(`${i}`, M + Math.cos(a) * 144, M + Math.sin(a) * 144 + 4); }
+  g.font = FONT(26); g.fillText('Mr. Kwast', M, 330);
+  const hand = (a: number, n: number, w: number): void => { const [x, y] = [Math.cos(a), Math.sin(a)]; g.fillStyle = ink; g.beginPath(); g.moveTo(M - x * 30 - y * w * 0.5, M - y * 30 + x * w * 0.5); g.lineTo(M + x * n * 0.7 - y * w, M + y * n * 0.7 + x * w); g.lineTo(M + x * n, M + y * n); g.lineTo(M + x * n * 0.7 + y * w, M + y * n * 0.7 - x * w); g.lineTo(M - x * 30 + y * w * 0.5, M - y * 30 - x * w * 0.5); g.fill(); };
+  hand(-2.4, 104, 9); hand(-1.27, 162, 6); disc(12, ink); disc(4, '#c08a52');
+  // The day in the glass.
+  g.strokeStyle = 'rgba(150,176,190,.55)'; for (const [n, w] of [[186, 7], [172, 3]] as const) { g.lineWidth = w; g.beginPath(); g.arc(M, M, n - 4, -0.95, -0.3); g.stroke(); }
   return c;
 }
 
@@ -144,28 +159,57 @@ export const DECALS: Record<string, Picture & { strength: number }> = {
   kwast: { size: o => [opt(o, 'h', 2) / 2, opt(o, 'h', 2)], draw: kwastPicture, strength: 0.42 },
   blot: { size: o => [opt(o, 'r', 0.5) * 2, opt(o, 'r', 0.5) * 2], draw: o => blotPicture(opt(o, 'seed', 1)), strength: 1 },
 };
+/**
+ * A space that is only a picture. `box` is its cross-section in metres (x from the middle of the opening, y from its floor),
+ * `eye` is the spot the picture was drawn from, in front of the opening, and `deep` how far it goes back. The ink material
+ * looks into the box from wherever you stand, so the picture has depth.
+ */
+export interface Beyond { canvas: HTMLCanvasElement; box: [x0: number, y0: number, x1: number, y1: number]; eye: [x: number, y: number, d: number]; deep: number }
+
 /** What you see through a doorway you are about to leave by: the corridor, the hall, or a classroom with its own tiles. */
-export function beyondPicture(what: 'corridor' | 'class' = 'corridor', tiles: readonly string[] = ['#408780', '#5ca897']): HTMLCanvasElement {
-  const [c, g] = canvas(512, 1024), r = seeded(5), X = 276, Y = 500, ink = '#1b1823';
-  const at = (x: number, y: number, k: number): [number, number] => [X + (x - X) * k, Y + (y - Y) * k], fill = (col: string, ...p: [number, number][]): void => { g.fillStyle = col; g.beginPath(); for (const [x, y] of p) g.lineTo(x, y); g.fill(); };
-  const pen = (w: number, ...p: [number, number][]): void => { g.strokeStyle = ink; g.lineWidth = w; g.lineCap = 'round'; g.beginPath(); for (const [x, y] of p) g.lineTo(x + r(-1.5, 1.5), y + r(-1.5, 1.5)); g.stroke(); };
-  const L = -330, R = 860, T = -120, B = 1090, D = 700, k = 0.16, quad = (a: [number, number], b: [number, number], n: number, f: number): [number, number][] => [at(...a, n), at(...b, n), at(...b, f), at(...a, f)];
-  fill('#e9ddc6', [0, 0], [512, 0], [512, 1024], [0, 1024]); fill('#dccfb8', ...quad([L, T], [R, T], 1, k)); fill('#c98a50', ...quad([L, B], [R, B], 1, k));
-  for (const x of [L, R]) { fill(x === L ? '#efe3c6' : '#e2d3b2', ...quad([x, T], [x, D], 1, k)); fill(tiles[x === L ? 1 : 0]!, ...quad([x, D], [x, B], 1, k)); fill('#94683f', ...quad([x, D - 30], [x, D], 1, k)); for (let i = 1; i < 6; i++) pen(1.6, at(x, D + ((B - D) * i) / 6, 1), at(x, D + ((B - D) * i) / 6, k)); }
-  for (let i = 1; i < 9; i++) pen(1.6, at(L + ((R - L) * i) / 9, B, 1), at(L + ((R - L) * i) / 9, B, k));
-  for (let z = 1; z > k; z *= 0.84) { pen(1.4, at(L, B, z), at(R, B, z)); for (const x of [L, R]) pen(1.4, at(x, D, z), at(x, B, z)); }
-  // A window on the left lets the day in; on the right are more doors.
-  for (const z of [0.62, 0.34]) { fill('#eef5f4', ...quad([L, 60], [L, D - 90], z, z * 0.72)); pen(3, ...quad([L, 60], [L, D - 90], z, z * 0.72), at(L, 60, z)); pen(2, at(L, 330, z), at(L, 330, z * 0.72)); fill('rgba(255,241,190,.55)', at(L + 160, B, z), at(R - 420, B, z * 0.9), at(R - 420, B, z * 0.66), at(L + 160, B, z * 0.72)); }
-  if (what === 'class') for (const z of [0.7, 0.4]) { fill('#eef5f4', ...quad([R, 60], [R, D - 90], z, z * 0.72)); pen(3, ...quad([R, 60], [R, D - 90], z, z * 0.72), at(R, 60, z)); }
-  else for (const z of [0.7, 0.42, 0.27]) { fill('#fbf4e2', ...quad([R, 250], [R, B], z, z * 0.76)); fill('#59814b', ...quad([R, 290], [R, B], z * 0.975, z * 0.785)); pen(3, ...quad([R, 250], [R, B], z, z * 0.76)); pen(2, ...quad([R, 290], [R, B], z * 0.975, z * 0.785)); }
-  const e = quad([L, T], [R, B], k, k), [x0, y0] = e[0]!, [x1, y1] = e[1]!; fill('#f3ead2', [x0, y0], [x1, y0], [x1, y1], [x0, y1]); fill(tiles[1]!, [x0, at(0, D, k)[1]], [x1, at(0, D, k)[1]], [x1, y1], [x0, y1]); if (what === 'corridor') { fill('#6d6a78', [X - 26, Y + 14], [X + 26, Y + 14], [X + 26, y1], [X - 26, y1]); pen(2.5, [X - 26, y1], [X - 26, Y + 14], [X + 26, Y + 14], [X + 26, y1]); } else { const b: [number, number][] = [[X - 62, Y - 42], [X + 62, Y - 42], [X + 62, Y + 22], [X - 62, Y + 22]]; fill('#23453f', ...b); pen(3, ...b, b[0]!); } pen(3, [x0, y0], [x1, y0], [x1, y1], [x0, y1], [x0, y0]);
-  for (const [x, y] of [[L, T], [R, T], [L, B], [R, B]] as const) pen(3.5, at(x, y, 1), at(x, y, k)); for (const y of [D - 30, D]) for (const x of [L, R]) pen(2, at(x, y, 1), at(x, y, k));
-  for (const z of [0.55, 0.32]) { const [x, y] = at(X, T, z), h = 150 * z; pen(2.5, [x, y], [x, y + h]); g.fillStyle = '#47556b'; g.beginPath(); g.ellipse(x, y + h, 60 * z, 34 * z, 0, 3.14, 6.28); g.fill(); g.fillStyle = '#fff1c9'; g.beginPath(); g.arc(x, y + h + 12 * z, 34 * z, 0, 3.14); g.fill(); }
-  if (what === 'class') for (const z of [0.24, 0.34, 0.52, 0.86]) for (const x of [-60, 560]) { const w = 230, h = 760, p = (dx: number, y: number, k: number): [number, number] => at(x + dx, y, k), n = z * 0.84; fill('#a9743f', p(-w / 2, h, z), p(w / 2, h, z), p(w / 2, h + 70, z), p(-w / 2, h + 70, z)); fill('#c98a4e', p(-w / 2, h, z), p(w / 2, h, z), p(w / 2, h, n), p(-w / 2, h, n)); pen(3 * z + 1, p(-w / 2, h, z), p(w / 2, h, z), p(w / 2, h, n), p(-w / 2, h, n), p(-w / 2, h, z), p(-w / 2, h + 70, z), p(w / 2, h + 70, z), p(w / 2, h, z)); for (const q of [-1, 1]) pen(5 * z + 1, p((q * w) / 2.2, h + 70, z), p((q * w) / 2.2, B - 10, z)); }
+export function beyondPicture(h: number, what: 'corridor' | 'class' = 'corridor', tiles: readonly string[] = ['#408780', '#5ca897']): Beyond {
+  const room = what === 'class', L = room ? -2.5 : -1.5, R = room ? 2.7 : 1.35, H = h + 0.12, Z = 8.4, E = [0, 1.55, 1.6] as const, S = 1536 / (R - L);
+  const [c, g] = canvas(1536, Math.round(H * S)), r = seeded(5), ink = '#1b1823';
+  type P = [number, number];
+  const at = (x: number, y: number, z: number): P => { const k = E[2] / (E[2] + z); return [(E[0] + (x - E[0]) * k - L) * S, (H - E[1] - (y - E[1]) * k) * S]; };
+  const fill = (col: string, ...p: P[]): void => { g.fillStyle = col; g.beginPath(); for (const [x, y] of p) g.lineTo(x, y); g.fill(); };
+  /** A line of the pen gets thinner with its distance, but never disappears. */
+  const pen = (z: number, w: number, ...p: P[]): void => { const n = 1 + 1.4 * (E[2] / (E[2] + z)); g.strokeStyle = ink; g.lineWidth = Math.max(1.2, w * n); g.lineCap = 'round'; g.beginPath(); for (const [x, y] of p) g.lineTo(x + r(-0.8, 0.8) * n, y + r(-0.8, 0.8) * n); g.stroke(); };
+  const flat = (y: number, x0: number, x1: number, z0: number, z1: number): P[] => [at(x0, y, z0), at(x1, y, z0), at(x1, y, z1), at(x0, y, z1)];
+  const side = (x: number, y0: number, y1: number, z0: number, z1: number): P[] => [at(x, y0, z0), at(x, y1, z0), at(x, y1, z1), at(x, y0, z1)];
+  const front = (z: number, x0: number, x1: number, y0: number, y1: number): P[] => [at(x0, y0, z), at(x1, y0, z), at(x1, y1, z), at(x0, y1, z)];
+  const round = (p: P[]): P[] => [...p, p[0]!];
+  fill('#dccfb8', ...flat(H, L, R, 0, Z)); fill('#c98a50', ...flat(0, L, R, 0, Z));
+  // The floor runs on in the same zigzag as in the rooms.
+  const col = 0.645, step = 0.293;
+  for (let i = Math.floor(L / col); i * col < R; i++) for (let z = -1; z < Z; z += step) {
+    const x0 = Math.max(L, i * col), x1 = Math.min(R, (i + 1) * col), up = i & 1 ? 1 : -1, y = (x: number, n: number): number => Math.max(0, Math.min(Z, z + n * step + (up > 0 ? x - i * col : (i + 1) * col - x)));
+    if (y(x0, 1) === y(x0, 0) && y(x1, 1) === y(x1, 0)) continue;
+    fill(['#c98a50', '#d3965b', '#bd7f48', '#dba266'][Math.floor(r(4))]!, at(x0, 0, y(x0, 0)), at(x1, 0, y(x1, 0)), at(x1, 0, y(x1, 1)), at(x0, 0, y(x0, 1))); if (z < 6) pen(z, 0.7, at(x0, 0, y(x0, 0)), at(x1, 0, y(x1, 0)));
+  }
+  for (const x of [L, R]) {
+    fill(x === L ? '#efe3c6' : '#e6d8b8', ...side(x, 0, H, 0, Z)); fill(tiles[1]!, ...side(x, 0, 1.3, 0, Z));
+    for (let n = 0; n < 9; n++) for (let z = n & 1 ? -0.15 : 0; z < Z; z += 0.303) { const a = Math.max(0, z), k = r(); fill(k > 0.93 ? '#dbb870' : k > 0.5 ? tiles[0]! : tiles[1]!, ...side(x, n * 0.1515, Math.min(1.3, (n + 1) * 0.1515), a, z + 0.303)); if (z < 4.5) pen(z, 0.6, at(x, n * 0.1515, a), at(x, Math.min(1.3, (n + 1) * 0.1515), a)); }
+    for (let n = 1; n < 9; n++) pen(3, 0.7, at(x, n * 0.1515, 0), at(x, n * 0.1515, Z)); fill('#94683f', ...side(x, 1.3, 1.37, 0, Z)); for (const y of [1.3, 1.37]) pen(1, 0.9, at(x, y, 0), at(x, y, Z));
+  }
+  // Windows on the left let the day in; on the right are more doors.
+  const sash = (x: number, z: number): void => { fill('#fbf4e2', ...side(x, 1.48, 2.36, z - 0.06, z + 1.06)); fill('#e4eff0', ...side(x, 1.54, 2.3, z, z + 1)); pen(z, 1, ...round(side(x, 1.48, 2.36, z - 0.06, z + 1.06))); pen(z, 0.8, at(x, 1.54, z + 0.5), at(x, 2.3, z + 0.5)); pen(z, 0.8, at(x, 1.95, z), at(x, 1.95, z + 1)); };
+  for (const z of [1.1, 3.6, 6.1]) { sash(L, z); fill('rgba(255,243,200,.5)', at(L + 0.5, 0, z), at(L + 1.7, 0, z + 0.3), at(L + 1.7, 0, z + 1.2), at(L + 0.5, 0, z + 0.9)); }
+  if (room) for (const z of [1.1, 3.6]) sash(R, z);
+  else for (const z of [0.9, 3.3, 5.7]) { fill('#fbf4e2', ...side(R, 0, 2.24, z - 0.1, z + 1.1)); fill('#59814b', ...side(R, 0, 2.12, z, z + 1)); fill('#dfe9e6', ...side(R, 1.15, 1.95, z + 0.2, z + 0.8)); pen(z, 1.1, ...round(side(R, 0, 2.24, z - 0.1, z + 1.1))); pen(z, 0.9, ...round(side(R, 0, 2.12, z, z + 1))); pen(z, 0.8, ...round(side(R, 1.15, 1.95, z + 0.2, z + 0.8))); }
+  // The end wall.
+  fill('#f3ead2', ...front(Z, L, R, 0, H)); fill(tiles[1]!, ...front(Z, L, R, 0, 1.3)); fill('#94683f', ...front(Z, L, R, 1.3, 1.37));
+  if (room) { fill('#23453f', ...front(Z, -1.5, 1.5, 1.05, 2.15)); pen(Z, 1.4, ...round(front(Z, -1.5, 1.5, 1.05, 2.15))); } else { fill('#6d6a78', ...front(Z, -0.55, 0.55, 0, 2.1)); pen(Z, 1.4, at(-0.55, 0, Z), at(-0.55, 2.1, Z), at(0.55, 2.1, Z), at(0.55, 0, Z)); }
+  for (const x of [L, R]) for (const y of [0, H]) pen(1, 1.5, at(x, y, 0), at(x, y, Z)); pen(Z, 1.5, ...round(front(Z, L, R, 0, H)));
+  // Lamps hang against the ceiling, and desks stand on the floor, far enough away for a flat picture.
+  for (const z of [4.2, 6.6]) { const y = H - 0.02, [x0, y0] = at(0, y - 0.32, z), k = (S * E[2]) / (E[2] + z); pen(z, 0.9, at(0, y, z), [x0, y0]); g.fillStyle = '#47556b'; g.beginPath(); g.ellipse(x0, y0, 0.24 * k, 0.13 * k, 0, 3.14, 6.28); g.fill(); g.fillStyle = '#fff1c9'; g.beginPath(); g.arc(x0, y0, 0.12 * k, 0, 3.14); g.fill(); }
+  if (room) for (const z of [6.6, 5.1, 3.6, 2.1]) for (const x of [-1.35, 1.35]) {
+    for (const q of [-0.45, 0.45]) for (const n of [0, 0.45]) pen(z, 1.8, at(x + q, 0.7, z + n), at(x + q, 0, z + n));
+    fill('#a9743f', ...front(z, x - 0.55, x + 0.55, 0.62, 0.74)); fill('#c98a4e', ...flat(0.74, x - 0.55, x + 0.55, z, z + 0.5)); pen(z, 1, ...round(front(z, x - 0.55, x + 0.55, 0.62, 0.74))); pen(z, 1, ...round(flat(0.74, x - 0.55, x + 0.55, z, z + 0.5)));
+  }
   // Further away it gets darker, so that the picture has a depth.
-  const dim = g.createRadialGradient(X, Y + 60, 20, X, Y + 60, 460); dim.addColorStop(0, 'rgba(46,42,70,.42)'); dim.addColorStop(0.45, 'rgba(46,42,70,.12)'); dim.addColorStop(1, 'rgba(46,42,70,0)'); g.fillStyle = dim; g.fillRect(0, 0, 512, 1024);
-  g.fillStyle = 'rgba(27,24,35,.16)'; for (let i = 0; i < 60; i++) { const y = r(1024); g.fillRect(400 + r(60), y, r(20, 60), 2); }
-  return c;
+  const [mx, my] = at(0, 1.3, Z), dim = g.createRadialGradient(mx, my, 20, mx, my, S * 1.25); dim.addColorStop(0, 'rgba(46,42,70,.36)'); dim.addColorStop(0.45, 'rgba(46,42,70,.12)'); dim.addColorStop(1, 'rgba(46,42,70,0)'); g.fillStyle = dim; g.fillRect(0, 0, c.width, c.height);
+  return { canvas: c, box: [L, 0, R, H], eye: [...E], deep: Z };
 }
 /** What a class door says above itself. */
 export function glyphPicture(t: string): HTMLCanvasElement {

@@ -53,24 +53,31 @@ const BLANK = `
 uniform vec4 uBlank[4];
 float blank(vec3 w){float b=0.;for(int i=0;i<4;i++){float r=uBlank[i].w;if(r>0.)b=max(b,smoothstep(-.12,.22,r-length(w-uBlank[i].xyz)+(vn(w.xz*1.7+w.y*1.3)-.5)*r*.55+(vn2(w.xy*5.+w.z*4.)-.5)*.3));}return b;}`;
 
-/** `cut`: only the part of the picture that is painted. `body`: can be sliced by a doorway. `hollow`: leaves only its depth, so that something thin in front of the eye hides its own back. */
-export interface InkOptions { map?: THREE.Texture; cut?: boolean; side?: THREE.Side; calm?: number; body?: boolean; hollow?: boolean }
+/** `cut`: only the part of the picture that is painted. `body`: can be sliced by a doorway. `hollow`: leaves only its depth, so that something thin in front of the eye hides its own back. `deep`: the picture is a space that you look into, see `Beyond`. */
+export interface InkOptions { map?: THREE.Texture; cut?: boolean; side?: THREE.Side; calm?: number; body?: boolean; hollow?: boolean; deep?: { box: THREE.Vector4; eye: THREE.Vector4 } }
 
 /** Pen and watercolour. `kind` per vertex: 0 picture, 1 herringbone, 2 wood, 3 tiled wall, 4 plain, 5 chalk paper, 6 plaster, 7 light, 8 square tiles, 9 planks. */
 export function inkMaterial(o: InkOptions = {}): THREE.ShaderMaterial {
   return keep(new THREE.ShaderMaterial({
     side: o.side ?? THREE.FrontSide,
-    uniforms: { ...U, map: { value: o.map ?? null }, uCalm: { value: o.calm ?? 0 }, uScale: { value: 1 }, uLift: { value: 0 }, uThin: { value: 1 }, uCut: { value: new THREE.Vector4(0, 0, 0, 1) } },
-    defines: { ...(o.map ? { USE_PICTURE: 1 } : {}), ...(o.cut ? { CUT: 1 } : {}), ...(o.body ? { BODY: 1 } : {}), ...(o.hollow ? { HOLLOW: 1 } : {}) },
+    uniforms: { ...U, map: { value: o.map ?? null }, uCalm: { value: o.calm ?? 0 }, uScale: { value: 1 }, uLift: { value: 0 }, uThin: { value: 1 }, uCut: { value: new THREE.Vector4(0, 0, 0, 1) }, uBox: { value: o.deep?.box ?? null }, uFrom: { value: o.deep?.eye ?? null } },
+    defines: { ...(o.deep ? { DEEP: 1 } : {}), ...(o.map ? { USE_PICTURE: 1 } : {}), ...(o.cut ? { CUT: 1 } : {}), ...(o.body ? { BODY: 1 } : {}), ...(o.hollow ? { HOLLOW: 1 } : {}) },
     vertexShader: `
-attribute float kind;attribute vec3 color;varying float vK;varying vec3 vW,vN2,vO,vL,vC;varying vec2 vU;varying vec4 vS;uniform mat4 uSunMat;uniform float uScale,uLift;
-void main(){vK=kind;vC=color;vU=uv;vO=position*uScale;vO.y+=uLift;vL=normal;vec4 w=modelMatrix*vec4(position,1.);vW=w.xyz;vN2=normalize(mat3(modelMatrix)*normal);vS=uSunMat*vec4(w.xyz+vN2*.03,1.);gl_Position=projectionMatrix*viewMatrix*w;}`,
+attribute float kind;attribute vec3 color;varying float vK;varying vec3 vW,vN2,vO,vL,vC;varying vec2 vU;varying vec4 vS;uniform mat4 uSunMat;uniform float uScale,uLift;varying vec3 vEye;
+void main(){
+#ifdef DEEP
+vEye=(inverse(modelMatrix)*vec4(cameraPosition,1.)).xyz;
+#endif
+vK=kind;vC=color;vU=uv;vO=position*uScale;vO.y+=uLift;vL=normal;vec4 w=modelMatrix*vec4(position,1.);vW=w.xyz;vN2=normalize(mat3(modelMatrix)*normal);vS=uSunMat*vec4(w.xyz+vN2*.03,1.);gl_Position=projectionMatrix*viewMatrix*w;}`,
     fragmentShader: `
 precision highp float;precision highp sampler3D;
 varying float vK;varying vec3 vW,vN2,vO,vL,vC;varying vec2 vU;varying vec4 vS;
 uniform sampler3D uVol;uniform vec3 uVolMin,uVolSize,uSun,uLine,uSign;uniform sampler2D uShadow;uniform float uFront,uWet,uCalm,uBoil,uDetail,uT,uView,uDrain;uniform vec4 uG[4],uPour;uniform vec3 uTile[3];uniform float uRef;
 #ifdef USE_PICTURE
 uniform sampler2D map;
+#endif
+#ifdef DEEP
+varying vec3 vEye;uniform vec4 uBox,uFrom;
 #endif
 #ifdef BODY
 uniform vec4 uCut;uniform float uThin;
@@ -87,8 +94,8 @@ float hatch(vec2 p,float a,float f,float w){
   float aa=fw*exp2(-k)*2.;
   return smoothstep(w+aa,w-aa,d)*step(.02,w);
 }
-// A drawn seam: never thinner than a pixel, but fainter when it should be.
-float pen(float d,float w,float px){float k=max(w,px*.55);return smoothstep(k+px*.6,k-px*.3,d)*min(1.,w/k+.12)*smoothstep(.45,.12,px)*(.75+.5*vn(vO.xz*3.+vO.y*5.));}
+// A drawn seam: never thinner than a pixel, but fainter when it should be. And never thicker than a pen, however close you are.
+float pen(float d,float w,float px){w=min(w,px*uRef*.0036);float k=max(w,px*.55);return smoothstep(k+px*.6,k-px*.3,d)*min(1.,w/k+.12)*smoothstep(.45,.12,px)*(.75+.5*vn(vO.xz*3.+vO.y*5.));}
 float shade(){
   vec3 s=vS.xyz*.5+.5;if(s.x<0.||s.y<0.||s.x>1.||s.y>1.)return 1.;
   vec2 j=(vec2(vn(vW.xz*9.+vW.y*7.),vn2(vW.xz*9.+vW.y*7.))-.5)*.004;float r=0.;s.xy+=j;
@@ -106,7 +113,14 @@ void main(){
   vec3 N=normalize(vN2);if(!gl_FrontFacing)N=-N;
   vec3 base=vC,aN=abs(vL);
 #ifdef USE_PICTURE
-  vec4 pic=texture2D(map,vU);base=pic.rgb;
+  vec2 at=vU;
+#ifdef DEEP
+  // Where does this line of sight end in the box behind the opening? And where is that spot in the picture?
+  vec3 go=vO-vEye;vec2 wall=(mix(uBox.xy,uBox.zw,step(0.,go.xy))-vO.xy)/(go.xy+vec2(1e-5)*sign(go.xy+1e-9));
+  vec3 end=vO+go*min(min(wall.x,wall.y),-uFrom.w/min(go.z,-1e-4));
+  at=(uFrom.xy+(end.xy-uFrom.xy)*uFrom.z/(uFrom.z-end.z)-uBox.xy)/(uBox.zw-uBox.xy);
+#endif
+  vec4 pic=texture2D(map,at);base=pic.rgb;
 #ifdef CUT
   if(pic.a<.5)discard;
 #endif
@@ -180,6 +194,12 @@ void main(){
   w=mix(w,wash*wash*.92,rim*.75*uWet);w=mix(w,wash*vec3(.93,.96,1.),painted*uWet*smoothstep(3.,.2,edge)*.6);
 
   float ink=0.;
+  // A big wall is never quite empty: here and there somebody tried the pen on it, and the plaster has fine cracks.
+  if(vK>2.5&&vK<3.5&&vO.y>1.42||vK>5.5&&vK<6.5){
+    float some=smoothstep(.53,.72,fb(q*1.1+31.)+.05*vn(q*9.))*(1.-smoothstep(3.,8.5,dist));
+    ink=hatch(q,.75,30.,some*.24)*(.35+.4*some);
+    if(uDetail>.3&&dist<8.){float v=fb(q*.7+vec2(3.,17.))+.05*vn(q*7.)-.5,on=smoothstep(.56,.66,vn2(q*.55+8.))*(1.-smoothstep(4.,8.,dist));ink=max(ink,pen(abs(v),.0016,fwidth(v))*on*.75);}
+  }
   ink=max(ink,hatch(q,.75,30.,(1.-smoothstep(.34,.66,tone))*.50));
   if(uDetail>.3)ink=max(ink,hatch(q,-.62,33.,(1.-smoothstep(.20,.46,tone))*.50));
   if(uDetail>.6)ink=max(ink,hatch(q,1.5,38.,(1.-smoothstep(.10,.30,tone))*.62));

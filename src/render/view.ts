@@ -8,10 +8,10 @@ import { Doorways, eyeThrough, inFrame, passage, planeOf, through, type Doorway 
 import { Drawing, KIND, T } from './draw';
 import { Dust, FuturePath } from './dots';
 import { InkMesh, neat, type Handwriting, type InkPoint } from './handwriting';
-import { glassMaterial, initNoise, inkMaterial, lineMaterial, NOISE, penMaterial, shadowMaterial, stainMaterial, U } from './materials';
+import { type InkOptions, glassMaterial, initNoise, inkMaterial, lineMaterial, NOISE, penMaterial, shadowMaterial, stainMaterial, U } from './materials';
 import { Lemma } from './lemma';
 import { faceMatrix, mechanismViews, type MechView } from './mechanisms';
-import { beyondPicture, boardPicture, DECALS, glyphPicture, heightsPicture, notePicture, PICTURES, platePicture, texture } from './pictures';
+import { type Beyond, beyondPicture, boardPicture, DECALS, glyphPicture, heightsPicture, notePicture, PICTURES, platePicture, texture } from './pictures';
 import { Outside } from './outside';
 import { ROOMS } from './palette';
 import { drawProp } from './props';
@@ -143,11 +143,16 @@ void main(){
   }
 
   private add(o: THREE.Object3D): void { this.room.add(o); }
-  private picture(c: HTMLCanvasElement, w: number, h: number, m: THREE.Matrix4, o: { cut?: boolean; side?: THREE.Side } = {}): THREE.Mesh {
+  private picture(c: HTMLCanvasElement, w: number, h: number, m: THREE.Matrix4, o: InkOptions = {}): THREE.Mesh {
     const t = texture(c), g = new THREE.PlaneGeometry(w, h);
     g.setAttribute('kind', new THREE.Float32BufferAttribute([0, 0, 0, 0], 1)); g.setAttribute('color', new THREE.Float32BufferAttribute(new Array(12).fill(1), 3));
     const k = new THREE.Mesh(g, inkMaterial({ map: t, calm: 0.6, ...o })); k.applyMatrix4(m); this.trash.push(t); this.add(k);
     return k;
+  }
+
+  /** A picture that you look into. `m` is the middle of the opening. */
+  private beyond(b: Beyond, w: number, h: number, m: THREE.Matrix4): void {
+    const up = h / 2; this.picture(b.canvas, w, h, m, { deep: { box: new THREE.Vector4(b.box[0], b.box[1] - up, b.box[2], b.box[3] - up), eye: new THREE.Vector4(b.eye[0], b.eye[1] - up, b.eye[2], b.deep) } });
   }
 
   /** The world behind the front door is only painted for a room where that door can open. */
@@ -198,7 +203,7 @@ void main(){
       const c = e.min.map((n, i) => (n + e.max[i]!) / 2) as V3, k: 0 | 2 | null = c[0] < l.bounds.min[0] || c[0] > l.bounds.max[0] ? 0 : c[2] < l.bounds.min[2] || c[2] > l.bounds.max[2] ? 2 : null; if (k === null) continue;
       const side = Math.sign(c[k]! - (l.bounds.min[k]! + l.bounds.max[k]!) / 2), o = k ? 0 : 2, wall = l.solids.filter(s => s.look !== 'none' && (side > 0 ? s.min[k]! >= c[k]! : s.max[k]! <= c[k]!) && s.min[o]! < c[o]! && s.max[o]! > c[o]! && s.min[1] < 1 && s.max[1] > 1).map(s => (side > 0 ? s.min[k]! : s.max[k]!)).sort((a, b) => side * (a - b))[0]; if (wall === undefined) continue;
       const top = Math.min(...l.solids.filter(s => s.min[1] > 1.5 && s.min[0] < c[0] && s.max[0] > c[0] && s.min[2] < c[2] && s.max[2] > c[2]).map(s => s.min[1])), h = (Number.isFinite(top) ? top : e.max[1]) - e.min[1], at = [...c] as V3; at[k] = wall; at[1] = e.min[1] + h / 2;
-      this.picture(beyondPicture(room ? 'class' : 'corridor', [ROOMS[room][0], ROOMS[room][1]]), e.max[o]! - e.min[o]!, h, faceMatrix(at, [k ? 0 : -side, 0, k ? -side : 0], [0, 1, 0], 0.01));
+      this.beyond(beyondPicture(h, room ? 'class' : 'corridor', [ROOMS[room][0], ROOMS[room][1]]), e.max[o]! - e.min[o]!, h, faceMatrix(at, [k ? 0 : -side, 0, k ? -side : 0], [0, 1, 0], 0.01));
     }
   }
   /** Tiles along the passage, so that you leave through a piece of the corridor. */
@@ -240,7 +245,7 @@ void main(){
     this.openWays(l);
     if (l.room) for (const m of l.mechanisms) if (m.type === 'door') {
       const { w, h, deep, at } = facing(m, l);
-      const end = this.alcove(l, at); if (end) this.picture(beyondPicture(), w, 2.5, at.clone().multiply(T(0, 1.25, 0.01 - end)));
+      const end = this.alcove(l, at); if (end) this.beyond(beyondPicture(2.5), w, 2.5, at.clone().multiply(T(0, 1.25, 0.01 - end)));
       this.picture(platePicture('way out', 'down'), 1.25, 0.39, at.clone().multiply(T(0, h + 0.72, deep / 2 + 0.17)));
       this.picture(heightsPicture(), 0.36, 1.44, at.clone().multiply(T(w / 2 - 0.079, 1.05, deep / 2 + 0.02, 0, -PI2)));
     }
@@ -296,7 +301,7 @@ void main(){
   /** Brings the picture in line with the state. `t` blends between the last two ticks. */
   sync(a: WorldState, b: WorldState, t: number, dt: number, time: number, alwaysPainted: boolean): void {
     U.uT.value = time; U.uBoil.value = this.boil ? (Math.floor(time * 5) % 4) * 3.3 : 0;
-    this.openings.sync(this.world, b, dt, time); const ways = this.openings.ways;
+    this.openings.sync(this.world, b, dt, time, (g, which) => { const m = this.signs.get(g.id)?.[which ? 'b' : 'a'], t = which ? g.b : g.a; if (!m || !t) return null; const [x, y, w, h] = m.reach; return [t.u + x, t.v + y, w, h]; }); const ways = this.openings.ways;
     this.player = { pos: [...b.player.pos], scale: b.player.scale };
     for (const [id, v] of this.bodies) {
       const p = a.bodies[id]!, q = b.bodies[id]!, g = v.group;
