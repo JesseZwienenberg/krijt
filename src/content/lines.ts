@@ -57,6 +57,8 @@ export const LINES = {
   smashYou: ['You are also something that can be thrown. Noted.'],
   liftOff: ['You changed the lift and not the load. I had not thought of that.'],
   oneShort: ['Two metres, both of them. The = kept its word.'],
+  keyDone: ['The door is open. Now get up there.'],
+  oneTooMany: ['The crate in your arms pulls you down. Give it a −, and let it go when you are there.'],
   hover: ['Three up, three down. You may breathe.'],
   sink: ['One crate too many. Or exactly enough.'],
   beamBack: ['Mass is only half of the argument. Where is the other half?'],
