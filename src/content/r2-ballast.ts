@@ -42,7 +42,7 @@ export const ballast: LevelData = {
     prop('lamp', [0, H, 1.8], 0, { drop: 3 }), prop('papers', [0, 0, 1.6], 0, { n: 8, w: 1.8, d: 2, seed: 14 }), prop('ladder', [-W, 0, 1.4], EAST, { h: 3.4 }),
   ],
   sun: [0.66, -0.66, -0.34],
-  board: { at: [-2.1, 1.75, E + 0.05], normal: '+z', size: [1.5, 1.2], text: ['1. Down: press', 'the button.', '2. Halfway up:', 'the door.'], hints: ['The door is halfway down the shaft. The button that opens it is at the very bottom, and needs a lot of weight.', 'Let the caged trunk lift the platform: = on both, − on the trunk. With you on it, it hovers. A crate in your arms makes it sink.', 'At the bottom, write − on the crate you hold. You rise. Let go of it at the door: with only you on it, the platform hangs still.'] },
+  board: { at: [-2.1, 1.75, E + 0.05], normal: '+z', size: [1.5, 1.2], text: ['1. Down: press', 'the button.', '2. Halfway up:', 'the door.'], hints: ['The door is halfway down the shaft. The button that opens it is at the very bottom, and needs a lot of weight.', 'Deep in the shaft lies a wooden platform. Let the caged trunk lift it: = on both, − on the trunk. With you on it, it hovers. A crate in your arms makes it sink.', 'At the bottom, write − on the crate you hold. You rise. Let go of it at the door: with only you on it, the platform hangs still.'] },
   cat: { at: [-2.7, 0, -0.5], ry: 0.4 },
   notes: [{ note: 'door', at: [-1.5, 0.5, Z1 - 0.01], normal: '-z', size: [0.34, 0.34] }],
 };

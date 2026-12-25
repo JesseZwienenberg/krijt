@@ -79,8 +79,8 @@ export class InkMesh {
   set hang(on: boolean) { this.mat.uniforms.uHang!.value = on ? 1 : 0; }
   set fade(v: number) { this.mat.uniforms.uFade!.value = v; }
   redraw(strokes: InkPoint[][]): void { this.mesh.geometry.dispose(); this.mesh.geometry = handwritingGeometry(strokes, this.width, this.white); }
-  place(at: V3, right: V3, up: V3, normal: V3, scale: number): void {
-    const e = 0.004;
+  place(at: V3, right: V3, up: V3, normal: V3, scale: number, lift = 0): void {
+    const e = 0.004 + lift;
     this.mesh.matrix.set(right[0] * scale, up[0] * scale, normal[0], at[0] + normal[0] * e, right[1] * scale, up[1] * scale, normal[1], at[1] + normal[1] * e, right[2] * scale, up[2] * scale, normal[2], at[2] + normal[2] * e, 0, 0, 0, 1);
     this.mesh.matrixWorldNeedsUpdate = true;
   }

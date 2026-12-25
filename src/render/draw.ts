@@ -24,6 +24,8 @@ export class Drawing {
   private p: number[] = []; private n: number[] = []; private c: number[] = []; private k: number[] = [];
   private e: number[] = []; private w: number[] = [];
   private stack = [new THREE.Matrix4()];
+  /** How far from the middle the paper on each side lies, so that chalk goes in front of it. */
+  readonly sheets = new Map<string, number>();
   /** Pen weight for the next parts. */
   weight = 1;
   constructor(readonly rnd: Rnd = seeded(11)) {}

@@ -127,6 +127,7 @@ function drawEdges(d: Drawing, solids: Solid[], near: (p: V3) => boolean, inside
 
 /** Clean paper with a thin double frame: this is what takes chalk. */
 export function drawPaper(d: Drawing, at: V3, normal: V3, up: V3, w: number, h: number): void {
+  const side = normal.join(), out = at.reduce((s, c, i) => s + c * normal[i]!, 0.006); d.sheets.set(side, Math.max(d.sheets.get(side) ?? -99, out));
   const r = cross(up, normal), P = (x: number, y: number, z: number): V3 => at.map((c, i) => c + r[i]! * x + up[i]! * y + normal[i]! * z) as V3;
   const a = P(-w / 2, -h / 2, 0.006), b = P(w / 2, -h / 2, 0.006), c = P(w / 2, h / 2, 0.006), e = P(-w / 2, h / 2, 0.006);
   d.quad([a, b, c, e].flat(), normal as [number, number, number], 'paper', KIND.chalk);

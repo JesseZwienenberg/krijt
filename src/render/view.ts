@@ -22,7 +22,9 @@ export interface Eye { pos: V3; quat: THREE.Quaternion; fov: number }
 interface Slice { group: THREE.Group; mat: THREE.ShaderMaterial; pen: THREE.ShaderMaterial; hollow?: THREE.Mesh }
 interface BodyView extends Slice { scale: number; quat: THREE.Quaternion; jolt: number; tilt: number; reach: number; thin: number;
   /** The part that already came out of a doorway, and the way it went. */
-  twin: Slice | null; way: THREE.Matrix4 | null }
+  twin: Slice | null; way: THREE.Matrix4 | null;
+  /** How far the paper on a side sticks out. */
+  sheet: (face: Dir) => number }
 interface SignView { a: InkMesh | null; b: InkMesh | null; sign: SignState; gone: number; drawn: number }
 
 const mix = (a: number, b: number, t: number): number => a + (b - a) * t;
@@ -134,8 +136,8 @@ void main(){
     U.uBlank.value.forEach((v, i) => { const p = blank[i]; if (p) v.set(...p.at, p.s ?? 1); else v.set(0, -999, 0, 0); });
     this.pictures();
     for (const def of l.bodies) {
-      const mat = inkMaterial({ calm: 0.75, body: true }), pen = penMaterial(), group = drawBody(def).mesh(mat, pen);
-      this.add(group); this.bodies.set(def.id, { group, mat, pen, scale: 1, quat: new THREE.Quaternion(), jolt: 0, tilt: 0, reach: Math.hypot(...def.size) / 2, thin: 0, twin: null, way: null });
+      const mat = inkMaterial({ calm: 0.75, body: true }), pen = penMaterial(), drawn = drawBody(def), group = drawn.mesh(mat, pen);
+      this.add(group); this.bodies.set(def.id, { group, mat, pen, scale: 1, quat: new THREE.Quaternion(), jolt: 0, tilt: 0, reach: Math.hypot(...def.size) / 2, thin: 0, twin: null, way: null, sheet: f => { const n = DIRS[f], out = drawn.sheets.get(n.join()); return out === undefined ? 0 : Math.max(0, out - n.reduce((s, c, i) => s + Math.abs(c) * def.size[i]! / 2, 0)); } });
       // The end of a corridor is a wall, not an object: tiles count from the floor.
       if (def.look === 'endwall') { mat.uniforms.uCalm!.value = 0; mat.uniforms.uLift!.value = def.size[1] / 2; }
     }
@@ -387,7 +389,7 @@ void main(){
         // Follow the drawn object rather than the exact state, so the chalk never slides on it.
         if (t.on === 'body') { const o = this.bodies.get(t.id)!, c = s.bodies[t.id]!.pos, k = v0(o, f.scale); f.at = f.at.map((n, j) => (n - c[j]!) * k + o.group.position.getComponent(j)) as V3; f.scale = o.scale; }
         if (v.gone > 0 && this.backwards) { m.draw = 1 - v.gone; m.fade = 1; } else { m.draw = v.drawn; m.fade = v.gone > 0 ? 1 - v.gone : 1; }
-        m.place(f.at, f.right, f.up, f.normal, f.scale); m.hang = t.on === 'surface' && ways.has(t.id); m.order = t.on === 'body' && this.bodies.get(t.id)!.thin > 0 ? 10 : 4; m.twin(t.on === 'body' ? this.bodies.get(t.id)!.way : null);
+        m.place(f.at, f.right, f.up, f.normal, f.scale, t.on === 'body' ? this.bodies.get(t.id)!.sheet(t.face) * f.scale : 0); m.hang = t.on === 'surface' && ways.has(t.id); m.order = t.on === 'body' && this.bodies.get(t.id)!.thin > 0 ? 10 : 4; m.twin(t.on === 'body' ? this.bodies.get(t.id)!.way : null);
         if (i < 4 && v.sign.by === 'player') { U.uG.value[i++]!.set(f.at[0] + f.normal[0] * 0.3, f.at[1] + f.normal[1] * 0.3, f.at[2] + f.normal[2] * 0.3, 0.7 * (1 - v.gone)); }
       }
     }

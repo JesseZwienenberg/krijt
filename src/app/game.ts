@@ -333,7 +333,7 @@ export class Game {
       this.ears.hear(e, this.world, this.state);
       switch (e.t) {
         case 'wrote': this.unsaved = AUTOSAVE; break;
-        case 'refused': this.refuse(e.why, true); if (e.id && this.world.surface[e.id]) this.view.balk(e.id); break;
+        case 'refused': this.refuse(e.why, true); if (e.why === 'no-room' && e.id && e.id === this.state.player.holding) { this.quiet = 4; this.hud.say(GUIDE.noPlace, 4); } if (e.id && this.world.surface[e.id]) this.view.balk(e.id); break;
         case 'passed': {
           // Signs only change at the start of a tick, so the doorway is still as it was.
           const pair = e.who === 'player' && doorways(this.world, this.state).find(([m]) => m.sign === e.sign);
@@ -390,7 +390,7 @@ export class Game {
       this.pushing = null; this.acc += dt; let first = true;
       while (this.acc >= TICK) {
         this.acc -= TICK; this.prev = clone(this.state);
-        const ev = this.time.advance(first ? { ...intent, commands: this.queue.splice(0) } : { ...intent, look: [0, 0] }); first = false; if (ev.length) this.hear(ev); this.show(this.teacher.see(this.world, this.state, ev));
+        const ev = this.time.advance(first ? { ...intent, commands: this.queue.splice(0) } : { ...intent, look: [0, 0] }); first = false; const line = this.teacher.see(this.world, this.state, ev); this.show(line, ev.some(e => e.t === 'refused')); if (ev.length) this.hear(ev);
       }
       if (first && (look[0] || look[1])) { /* no tick this frame: keep the movement for the next one */ this.touch.giveBack(look); }
       this.push(dt);

@@ -18,6 +18,7 @@ export const GUIDE = {
   wall: 'A wall cannot fall up. Tap your − to wipe it off, and write on the wardrobe.',
   pick: 'You can carry this. Press the button with the hand.',
   drop: 'Press again to put it down.',
+  noPlace: 'There is no room to put it down here. Turn around.',
   edit: 'Time stands still until you press play or walk. Changed your mind? Tap your sign to wipe it off.',
   weak: 'It pulls up, but alone it is not strong enough.',
   opened: 'The door is open. Now get there.',
