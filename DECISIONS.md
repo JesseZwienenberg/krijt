@@ -85,5 +85,7 @@ One line per choice that the brief left open.
 - Hand: the "= ?" slip lies beside the chalk and only its × takes a touch. In the middle it lay over the ceiling paper that a blind player wanted to write on.
 - Hand: the second half of an = has to be one to four roughly level strokes above each other. A blind player who did not see the open page swiped to look around, and that counted as the second =.
 - A doorway snaps to the ceiling from 0.8 m, just as to the floor. Whoever walks on the ceiling writes at eye level too.
+- Hand: while you hold rewind, a small clock turns back and says how many seconds of play you have undone, or that this is the start. Seconds that you stood still count too, because that is where a blind player lost track.
+- Hand: an open page has a drawn edge of paper around the whole view. A blind player drew strokes while no page was open, and walked instead.
 - School: the gate in Ballast is much higher than a door, and the room is done in the gate and not at the key. The puzzle is what weighs how much, and stopping at exactly the right moment is not part of it.
 - A seesaw stops when something it carries comes to rest on the floor. Before, a doubled crate sank into the floor. The slot beside the plank in The Seesaw has room for a doubled crate on every tray.
