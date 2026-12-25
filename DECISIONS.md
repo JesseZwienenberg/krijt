@@ -13,3 +13,12 @@ One line per choice that the brief left open.
 - Phase 0: blackboards are thinned black ink in unsolved rooms. Pure hatching made the text on them unreadable on a phone.
 - Phase 0: noise comes from one small tiling texture and not from calculations per pixel as in the reference, because that is much cheaper on a phone.
 - Phase 0: the paint flows along a distance field through the open space of the room, so it goes around corners and furniture instead of growing as a ball.
+- Hand: the menu holds a list of all rooms. A room is open once the one before it is solved, so nobody gets stuck and nothing is given away: closed rooms have no name yet.
+- Hand: the phone's back button closes what is open, then opens the menu, and leaves the game only from there.
+- Hand: while an = waits for its other side, a slip of paper with "= ?" says so, and tapping it takes the half back.
+- Hand: when an = waits and there is no chalk for a −, a single stroke counts as the second =. The game doubles the player's own stroke.
+- Hand: you hear a sound straight and through every doorway. Through a mouth that makes things look twice as big it also sounds an octave lower.
+- Hand: each room has its own key for the piano, and an echo that fits its size.
+- Hand: "your own way" compares the signs that stand at the end with those of the reference solutions, not the route.
+- Hand: a stored attempt is dropped when an update has changed the room. Solved rooms, records and handwriting stay.
+- Hand: in a browser tab the game asks for the full screen and landscape on the first tap, and keeps the screen on while you play.

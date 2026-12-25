@@ -22,3 +22,7 @@ export const SIGN_ICON: Record<SignKind, string> = {
 export const stick = (left: boolean): string =>
   left ? '<svg viewBox="0 0 20 56" aria-hidden="true"><path d="M4 7C4 2 16 2 16 7L17 49C16 54 4 54 4 49Z" fill="#d8321f"/><path d="M5 8C8 11 13 11 16 8M12 18L12 42" stroke-width="1.2"/></svg>'
     : '<svg viewBox="0 0 20 56" aria-hidden="true"><path d="M4 7C4 2 16 2 16 7L17 49C16 54 4 54 4 49Z" stroke-dasharray="4 5" stroke-width="1.4" opacity=".6"/></svg>';
+/** An = that has only one side yet, and the way to take it back. */
+export const HALF = '<svg viewBox="0 0 150 60" aria-hidden="true"><path class="disc" d="M12 7C50 2 104 4 137 7C146 20 145 42 138 53C100 57 44 58 13 53C4 40 5 19 14 6"/><path d="M22 25L48 24M23 37L49 36" stroke-width="4.5"/><path d="M66 22C68 14 82 14 82 23C82 30 74 30 74 37M74 45L74.5 45.5" stroke-width="3.4" stroke-dasharray="none"/><path d="M106 21L126 41M126 20L105 41"/></svg>';
+export const TICK_MARK = '<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M7 22L16 32L34 8" stroke-width="4"/></svg>';
+export const EMPTY_MARK = '<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 6C30 6 35 13 34 21C33 30 27 35 19 34C10 33 6 27 6 19C7 11 12 6 22 6" stroke-width="2.4"/></svg>';
