@@ -1,10 +1,11 @@
 import type { V3, WorldState } from '../contracts';
 import type { Sound } from '../audio/sound';
 import type { View } from '../render/view';
-import type { World } from '../sim';
+import { bodyBox, type World } from '../sim';
 
-const DOWN = 9;
+const DOWN = 9, JUMP = 5.5;
 const ease = (x: number): number => { const k = Math.max(0, Math.min(1, x)); return k * k * (3 - 2 * k); };
+const between = (a: V3, b: V3, k: number, hop: number): V3 => [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k + Math.sin(k * Math.PI) * hop, a[2] + (b[2] - a[2]) * k];
 
 /** What happens around the last sign: everything comes down, the colour drains, silence, and then a door. It only watches the state, so rewinding undoes it. */
 export class Finale {
@@ -31,15 +32,20 @@ export class Finale {
     }
     if (was < DOWN + 1 && this.t >= DOWN + 1) this.sound.silence(true);
     const open = this.open(w, s);
-    if (!open) { if (this.out >= 0) { this.out = -1; this.sound.outside(false); this.view.catAt(null); } return; }
+    if (!open) { if (this.out >= 0) { this.out = -1; this.sound.outside(false); } this.walk(w, s); return; }
     if (this.out < 0) { this.out = 0; this.sound.outside(true); }
     this.out += dt; this.walk(w, s);
   }
 
-  /** Lemma goes first. */
+  /** When the worst is over Lemma jumps on top of the stairs that you made, right under the door, and waits there. As soon as the door opens she runs ahead, down the road, to the gate. */
   private walk(w: World, s: WorldState): void {
-    const cat = w.level.cat, door = w.level.exits.find(x => x.to === 'credits'); if (!cat || !door || s.exited) return;
-    const y = door.min[1], z = door.max[2] + 2, path: V3[] = [cat.at, [0.5, y, z + 0.5], [0.45, y, z - 1.4], [1, y, z - 3]], k = Math.min(path.length - 1.001, this.out / 1.3), i = Math.floor(k), f = ease(k - i), a = path[i]!, b = path[i + 1]!;
-    this.view.catAt([a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f + Math.sin(f * Math.PI) * (i === 0 ? 0.7 : 0.04), a[2] + (b[2] - a[2]) * f]);
+    const cat = w.level.cat, exit = w.level.exits.find(x => x.to === 'credits'), door = w.level.mechanisms.find(m => m.type === 'door'); if (!cat || !exit || door?.type !== 'door' || this.t < JUMP) return;
+    const y = exit.min[1], z = door.max[2], tops = w.bodyIds.map(id => bodyBox(w, s, id)).filter(b => b.min[0] < 0.35 && b.max[0] > 0.35 && b.min[2] < z + 0.6).map(b => b.max[1]);
+    if (!tops.length && this.out < 0) { this.view.catAt(null); return; }
+    const step: V3 = [0.35, tops.length ? Math.max(...tops) : y, z + 0.3];
+    if (this.out < 0) { this.view.catAt(between(cat.at, step, ease((this.t - JUMP) / 0.6), 0.5)); return; }
+    const run: [number, V3][] = [[0.05, step], [0.22, [0.5, y, z - 1.2]], [0.45, [0.8, y, z - 3.4]], [0.8, [1.3, y, z - 6.6]], [1.4, [2.4, y - 0.15, z - 9.3]], [2.5, [2.1, y - 0.15, z - 12.6]]];
+    const n = Math.max(0, Math.min(run.length - 2, run.findLastIndex(r => r[0] <= this.out))), [t0, a] = run[n]!, [t1, b] = run[n + 1]!;
+    this.view.catAt(between(a, b, Math.max(0, Math.min(1, (this.out - t0) / (t1 - t0))), 0.04));
   }
 }

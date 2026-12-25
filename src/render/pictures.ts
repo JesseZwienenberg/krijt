@@ -75,6 +75,34 @@ export function catPicture(blink = false): HTMLCanvasElement {
   return c;
 }
 
+/** Lemma on her feet: 4 steps wide, and from the side, from behind and from the front. */
+export function catSteps(): HTMLCanvasElement {
+  const [c, g] = canvas(1024, 768), fur = '#26202f', light = '#453d56', far = '#1d1826'; g.lineCap = g.lineJoin = 'round';
+  const line = (col: string, w: number, ...p: number[]): void => { g.strokeStyle = col; g.lineWidth = w; g.beginPath(); g.moveTo(p[0]!, p[1]!); if (p.length === 6) g.quadraticCurveTo(p[2]!, p[3]!, p[4]!, p[5]!); else g.bezierCurveTo(p[2]!, p[3]!, p[4]!, p[5]!, p[6]!, p[7]!); g.stroke(); };
+  const oval = (col: string, x: number, y: number, a: number, b: number, t = 0): void => { g.fillStyle = col; g.beginPath(); g.ellipse(x, y, a, b, t, 0, 7); g.fill(); }, tri = (col: string, ...p: number[]): void => { g.fillStyle = col; g.beginPath(); for (let i = 0; i < 6; i += 2) g.lineTo(p[i]!, p[i + 1]!); g.fill(); };
+  for (let k = 0; k < 4; k++) {
+    const t = (k / 4) * 6.2832, up = Math.abs(Math.sin(t)) * 3, cell = (row: number, f: () => void): void => { g.save(); g.translate(k * 256, row * 256); f(); g.restore(); };
+    cell(0, () => {
+      const leg = (col: string, x: number, a: number, back: number): void => { const s = Math.sin(a) * 23, l = Math.max(0, Math.cos(a)) * 13; line(col, 15, x, 168, x + s * 0.35 + back, 206, x + s, 243 - l); line(col, 12, x + s, 244 - l, x + s + 4, 246 - l, x + s + 9, 246 - l); };
+      leg(far, 88, t + 3.14, -9); leg(far, 164, t, 5); line(fur, 13, 72, 144, 24, 130, 34, 70, 20 + Math.sin(t) * 6, 44);
+      oval(fur, 126, 152 - up, 66, 31, -0.04); oval(fur, 82, 156 - up, 29, 32); oval(fur, 168, 148 - up, 27, 30); line(light, 9, 90, 134 - up, 126, 124 - up, 158, 130 - up);
+      leg(fur, 80, t, -9); leg(fur, 172, t + 3.14, 5);
+      oval(fur, 199, 112 - up, 29, 26); tri(fur, 178, 100 - up, 180, 66 - up, 201, 88 - up); tri(fur, 200, 90 - up, 217, 66 - up, 222, 102 - up); tri('#8a7a86', 183, 94 - up, 184, 76 - up, 195, 89 - up); oval(fur, 222, 120 - up, 11, 9); oval('#ffd75e', 211, 108 - up, 6, 7.5); oval('#1a1424', 213, 108 - up, 2, 6); oval('#9c8a92', 231, 117 - up, 3, 2.5);
+    });
+    const feet = (col: string, y: number, w: number, a: number): void => { for (const q of [-1, 1]) { const l = Math.max(0, Math.sin(a + (q > 0 ? 3.1416 : 0))) * 14; line(col, 19, 128 + q * w, y, 128 + q * (w + 3), 210, 128 + q * (w - 2), 240 - l); } }, sway = Math.sin(t) * 5;
+    cell(1, () => {
+      feet(far, 170, 17, t + 3.14); oval(fur, 128 - sway * 0.6, 104 - up, 27, 25); for (const q of [-1, 1]) tri(fur, 128 - sway * 0.6 + q * 26, 98 - up, 128 - sway * 0.6 + q * 21, 62 - up, 128 - sway * 0.6 + q * 5, 84 - up);
+      oval(fur, 128 + sway, 164 - up, 41, 44); feet(fur, 180, 25, t); line(light, 9, 118 + sway, 136 - up, 108 + sway, 152 - up, 112 + sway, 172 - up); line(far, 19, 128 + sway, 146 - up, 128 + sway, 100, 150 + sway * 2, 74, 134 + sway * 3, 28); line(fur, 13, 128 + sway, 146 - up, 128 + sway, 100, 150 + sway * 2, 74, 134 + sway * 3, 28);
+    });
+    cell(2, () => {
+      line(fur, 13, 150, 150, 182, 110, 158, 84, 176 + sway * 2, 46); feet(far, 176, 26, t + 3.14); oval(fur, 128 + sway, 166 - up, 38, 40); feet(fur, 180, 15, t); line(light, 8, 118, 164 - up, 114, 184, 117, 204);
+      const x = 128 - sway * 0.5, y = 116 - up; oval(fur, x, y, 38, 32); for (const q of [-1, 1]) { tri(fur, x + q * 37, y - 6, x + q * 32, y - 54, x + q * 7, y - 24); tri('#8a7a86', x + q * 30, y - 20, x + q * 28, y - 40, x + q * 16, y - 26); oval('#ffd75e', x + q * 15, y - 1, 10, 11); oval('#1a1424', x + q * 14, y - 1, 3.2, 9.5); oval('#ffffff', x + q * 15 - 4, y - 5, 2.4, 2.4); for (const a of [-3, 4]) line('#8d7ea6', 2, x + q * 14, y + 15, x + q * 28, y + 13 + a, x + q * 48, y + 12 + a * 2); }
+      tri('#9c8a92', x - 5, y + 11, x + 5, y + 11, x, y + 16);
+    });
+  }
+  return c;
+}
+
 /** The headmasters look away. */
 export function portraitPicture(): HTMLCanvasElement {
   const [c, g] = canvas(384, 512), r = seeded(21); g.fillStyle = '#8f8a6a'; g.fillRect(0, 0, 384, 512);
@@ -83,25 +111,6 @@ export function portraitPicture(): HTMLCanvasElement {
   p('M40 512C50 390 110 350 192 345C274 350 334 390 344 512Z', '#2e4a57'); p('M160 352L192 420L224 352Z', '#f3e7cf');
   p('M130 210C125 120 255 110 258 205C262 290 235 345 192 345C150 345 133 290 130 210Z', '#d9b88c'); p('M120 215C105 90 270 70 268 200C240 150 190 170 150 150C140 180 135 190 120 215Z', '#6b4c35');
   g.strokeStyle = '#1b1823'; g.lineWidth = 5; g.lineCap = 'round'; for (const x of [168, 222]) { g.beginPath(); g.moveTo(x - 16, 222); g.quadraticCurveTo(x, 234, x + 16, 222); g.stroke(); } g.beginPath(); g.moveTo(200, 228); g.lineTo(208, 266); g.lineTo(194, 270); g.moveTo(172, 302); g.quadraticCurveTo(194, 296, 216, 304); g.stroke();
-  return c;
-}
-
-/** The painted world outside: hills, a road that leaves, a sky with weather in it. */
-export function outsidePicture(w: number, h: number): HTMLCanvasElement {
-  const H = 1024, W = Math.max(256, Math.min(2048, Math.round((H * w) / h))), [c, g] = canvas(W, H), r = seeded(77);
-  const sky = g.createLinearGradient(0, 0, 0, H * 0.6); ['#5a9fd0', '#8cc3dc', '#cfe3d6', '#f8dfae'].forEach((k, i) => sky.addColorStop(i / 3, k)); g.fillStyle = sky; g.fillRect(0, 0, W, H);
-  const wash = (n: number, x: () => number, y: () => number, a: number, b: number, col: string): void => { g.fillStyle = col; for (let i = 0; i < n; i++) { g.beginPath(); g.ellipse(x(), y(), r(a, a * 2.4), r(b, b * 1.8), r(-0.15, 0.15), 0, 7); g.fill(); } };
-  g.fillStyle = 'rgba(255,246,214,.9)'; g.beginPath(); g.arc(W * 0.68, H * 0.36, 46, 0, 7); g.fill(); wash(9, () => W * 0.68, () => H * 0.36, 70, 60, 'rgba(255,236,180,.10)');
-  for (let k = 0; k < 6; k++) { const x = r(W), y = r(H * 0.08, H * 0.34), s = r(26, 60); for (let i = 0; i < 16; i++) { g.fillStyle = `rgba(255,252,242,${r(0.18, 0.4)})`; g.beginPath(); g.arc(x + r(-s * 2.4, s * 2.4), y - r(s * 0.7), r(s * 0.4, s), 0, 7); g.fill(); } g.fillStyle = 'rgba(120,140,190,.16)'; g.beginPath(); g.ellipse(x, y + s * 0.35, s * 2.8, s * 0.4, 0, 0, 7); g.fill(); }
-  const hill = (y: number, amp: number, f: number, col: string): void => { g.fillStyle = col; g.beginPath(); g.moveTo(0, H); for (let x = 0; x <= W; x += 8) g.lineTo(x, y + Math.sin(x * f + y) * amp + Math.sin(x * f * 2.7) * amp * 0.35); g.lineTo(W, H); g.fill(); };
-  hill(H * 0.52, 26, 0.006, '#8fb3b8'); hill(H * 0.57, 24, 0.009, '#7fae8a'); hill(H * 0.63, 20, 0.012, '#8dbb62');
-  for (let i = 0; i < 60; i++) { const x = r(W), y = H * r(0.55, 0.66), s = r(8, 22); g.fillStyle = r() > 0.5 ? 'rgba(79,125,74,.75)' : 'rgba(95,158,94,.75)'; g.beginPath(); g.arc(x, y, s, 0, 7); g.arc(x + s, y + 4, s * 0.8, 0, 7); g.fill(); }
-  const field = g.createLinearGradient(0, H * 0.66, 0, H); field.addColorStop(0, '#b9cf6e'); field.addColorStop(1, '#6fa653'); g.fillStyle = field; g.fillRect(0, H * 0.68, W, H);
-  wash(50, () => r(W), () => H * r(0.7, 1), 40, 10, 'rgba(226,196,108,.16)'); wash(40, () => r(W), () => H * r(0.72, 1), 50, 9, 'rgba(60,120,80,.13)');
-  // The road starts at your feet.
-  g.fillStyle = '#eadfc0'; g.beginPath(); g.moveTo(W * 0.3, H); g.bezierCurveTo(W * 0.44, H * 0.86, W * 0.72, H * 0.8, W * 0.5, H * 0.72); g.bezierCurveTo(W * 0.42, H * 0.68, W * 0.56, H * 0.65, W * 0.55, H * 0.625); g.lineTo(W * 0.56, H * 0.625); g.bezierCurveTo(W * 0.59, H * 0.655, W * 0.47, H * 0.68, W * 0.56, H * 0.715); g.bezierCurveTo(W * 0.88, H * 0.8, W * 0.68, H * 0.88, W * 0.74, H); g.fill();
-  for (let i = 0; i < 240; i++) { const y = H * r(0.74, 1), k = (y / H - 0.7) * 3.4; g.strokeStyle = r() > 0.4 ? 'rgba(66,110,58,.5)' : 'rgba(217,155,53,.55)'; g.lineWidth = 1 + k * 2; const x = r(W); g.beginPath(); g.moveTo(x, y); g.lineTo(x + r(-6, 6) * k, y - r(8, 30) * k); g.stroke(); }
-  for (let i = 0; i < 50; i++) { const y = H * r(0.76, 0.99); g.fillStyle = ['#fff6da', '#e2c46c', '#6f5a86', '#5fa9c4'][Math.floor(r(4))]!; g.beginPath(); g.arc(r(W), y, 1.5 + (y / H - 0.74) * 18, 0, 7); g.fill(); }
   return c;
 }
 
@@ -122,20 +131,42 @@ export function blotPicture(seed: number): HTMLCanvasElement {
   return c;
 }
 
-interface Picture { size(o: Record<string, unknown>): [number, number]; draw(o: Record<string, unknown>): HTMLCanvasElement; cut?: boolean; wet?: boolean; lift?: number }
+interface Picture { size(o: Record<string, unknown>): [number, number]; draw(o: Record<string, unknown>): HTMLCanvasElement; cut?: boolean; lift?: number }
 const opt = (o: Record<string, unknown>, k: string, d: number): number => (typeof o[k] === 'number' ? (o[k] as number) : d);
 /** Props that are pictures; the view makes them. `lift` is the height of their middle above the place of the prop. */
 export const PICTURES: Record<string, Picture> = {
   map: { size: () => [0.95, 1.26], draw: mapPicture },
   clock: { size: () => [0.5, 0.5], draw: clockPicture, cut: true },
   portrait: { size: () => [0.82, 1.1], draw: portraitPicture, lift: 2.2 },
-  outside: { size: o => [opt(o, 'w', 2), opt(o, 'h', 3)], draw: o => outsidePicture(opt(o, 'w', 2), opt(o, 'h', 3)), wet: true },
 };
 /** Ink on whatever is behind it. */
 export const DECALS: Record<string, Picture & { strength: number }> = {
   kwast: { size: o => [opt(o, 'h', 2) / 2, opt(o, 'h', 2)], draw: kwastPicture, strength: 0.42 },
   blot: { size: o => [opt(o, 'r', 0.5) * 2, opt(o, 'r', 0.5) * 2], draw: o => blotPicture(opt(o, 'seed', 1)), strength: 1 },
 };
+/** What you see through a doorway you are about to leave by: the corridor, the hall, or a classroom with its own tiles. */
+export function beyondPicture(what: 'corridor' | 'class' = 'corridor', tiles: readonly string[] = ['#408780', '#5ca897']): HTMLCanvasElement {
+  const [c, g] = canvas(512, 1024), r = seeded(5), X = 276, Y = 500, ink = '#1b1823';
+  const at = (x: number, y: number, k: number): [number, number] => [X + (x - X) * k, Y + (y - Y) * k], fill = (col: string, ...p: [number, number][]): void => { g.fillStyle = col; g.beginPath(); for (const [x, y] of p) g.lineTo(x, y); g.fill(); };
+  const pen = (w: number, ...p: [number, number][]): void => { g.strokeStyle = ink; g.lineWidth = w; g.lineCap = 'round'; g.beginPath(); for (const [x, y] of p) g.lineTo(x + r(-1.5, 1.5), y + r(-1.5, 1.5)); g.stroke(); };
+  const L = -330, R = 860, T = -120, B = 1090, D = 700, k = 0.16, quad = (a: [number, number], b: [number, number], n: number, f: number): [number, number][] => [at(...a, n), at(...b, n), at(...b, f), at(...a, f)];
+  fill('#e9ddc6', [0, 0], [512, 0], [512, 1024], [0, 1024]); fill('#dccfb8', ...quad([L, T], [R, T], 1, k)); fill('#c98a50', ...quad([L, B], [R, B], 1, k));
+  for (const x of [L, R]) { fill(x === L ? '#efe3c6' : '#e2d3b2', ...quad([x, T], [x, D], 1, k)); fill(tiles[x === L ? 1 : 0]!, ...quad([x, D], [x, B], 1, k)); fill('#94683f', ...quad([x, D - 30], [x, D], 1, k)); for (let i = 1; i < 6; i++) pen(1.6, at(x, D + ((B - D) * i) / 6, 1), at(x, D + ((B - D) * i) / 6, k)); }
+  for (let i = 1; i < 9; i++) pen(1.6, at(L + ((R - L) * i) / 9, B, 1), at(L + ((R - L) * i) / 9, B, k));
+  for (let z = 1; z > k; z *= 0.84) { pen(1.4, at(L, B, z), at(R, B, z)); for (const x of [L, R]) pen(1.4, at(x, D, z), at(x, B, z)); }
+  // A window on the left lets the day in; on the right are more doors.
+  for (const z of [0.62, 0.34]) { fill('#eef5f4', ...quad([L, 60], [L, D - 90], z, z * 0.72)); pen(3, ...quad([L, 60], [L, D - 90], z, z * 0.72), at(L, 60, z)); pen(2, at(L, 330, z), at(L, 330, z * 0.72)); fill('rgba(255,241,190,.55)', at(L + 160, B, z), at(R - 420, B, z * 0.9), at(R - 420, B, z * 0.66), at(L + 160, B, z * 0.72)); }
+  if (what === 'class') for (const z of [0.7, 0.4]) { fill('#eef5f4', ...quad([R, 60], [R, D - 90], z, z * 0.72)); pen(3, ...quad([R, 60], [R, D - 90], z, z * 0.72), at(R, 60, z)); }
+  else for (const z of [0.7, 0.42, 0.27]) { fill('#fbf4e2', ...quad([R, 250], [R, B], z, z * 0.76)); fill('#59814b', ...quad([R, 290], [R, B], z * 0.975, z * 0.785)); pen(3, ...quad([R, 250], [R, B], z, z * 0.76)); pen(2, ...quad([R, 290], [R, B], z * 0.975, z * 0.785)); }
+  const e = quad([L, T], [R, B], k, k), [x0, y0] = e[0]!, [x1, y1] = e[1]!; fill('#f3ead2', [x0, y0], [x1, y0], [x1, y1], [x0, y1]); fill(tiles[1]!, [x0, at(0, D, k)[1]], [x1, at(0, D, k)[1]], [x1, y1], [x0, y1]); if (what === 'corridor') { fill('#6d6a78', [X - 26, Y + 14], [X + 26, Y + 14], [X + 26, y1], [X - 26, y1]); pen(2.5, [X - 26, y1], [X - 26, Y + 14], [X + 26, Y + 14], [X + 26, y1]); } else { const b: [number, number][] = [[X - 62, Y - 42], [X + 62, Y - 42], [X + 62, Y + 22], [X - 62, Y + 22]]; fill('#23453f', ...b); pen(3, ...b, b[0]!); } pen(3, [x0, y0], [x1, y0], [x1, y1], [x0, y1], [x0, y0]);
+  for (const [x, y] of [[L, T], [R, T], [L, B], [R, B]] as const) pen(3.5, at(x, y, 1), at(x, y, k)); for (const y of [D - 30, D]) for (const x of [L, R]) pen(2, at(x, y, 1), at(x, y, k));
+  for (const z of [0.55, 0.32]) { const [x, y] = at(X, T, z), h = 150 * z; pen(2.5, [x, y], [x, y + h]); g.fillStyle = '#47556b'; g.beginPath(); g.ellipse(x, y + h, 60 * z, 34 * z, 0, 3.14, 6.28); g.fill(); g.fillStyle = '#fff1c9'; g.beginPath(); g.arc(x, y + h + 12 * z, 34 * z, 0, 3.14); g.fill(); }
+  if (what === 'class') for (const z of [0.24, 0.34, 0.52, 0.86]) for (const x of [-60, 560]) { const w = 230, h = 760, p = (dx: number, y: number, k: number): [number, number] => at(x + dx, y, k), n = z * 0.84; fill('#a9743f', p(-w / 2, h, z), p(w / 2, h, z), p(w / 2, h + 70, z), p(-w / 2, h + 70, z)); fill('#c98a4e', p(-w / 2, h, z), p(w / 2, h, z), p(w / 2, h, n), p(-w / 2, h, n)); pen(3 * z + 1, p(-w / 2, h, z), p(w / 2, h, z), p(w / 2, h, n), p(-w / 2, h, n), p(-w / 2, h, z), p(-w / 2, h + 70, z), p(w / 2, h + 70, z), p(w / 2, h, z)); for (const q of [-1, 1]) pen(5 * z + 1, p((q * w) / 2.2, h + 70, z), p((q * w) / 2.2, B - 10, z)); }
+  // Further away it gets darker, so that the picture has a depth.
+  const dim = g.createRadialGradient(X, Y + 60, 20, X, Y + 60, 460); dim.addColorStop(0, 'rgba(46,42,70,.42)'); dim.addColorStop(0.45, 'rgba(46,42,70,.12)'); dim.addColorStop(1, 'rgba(46,42,70,0)'); g.fillStyle = dim; g.fillRect(0, 0, 512, 1024);
+  g.fillStyle = 'rgba(27,24,35,.16)'; for (let i = 0; i < 60; i++) { const y = r(1024); g.fillRect(400 + r(60), y, r(20, 60), 2); }
+  return c;
+}
 /** What a class door says above itself. */
 export function glyphPicture(t: string): HTMLCanvasElement {
   const [c, g] = canvas(256, 192); g.fillStyle = '#fbf4e2'; g.fillRect(0, 0, 256, 192); g.strokeStyle = g.fillStyle = '#1b1823'; g.lineWidth = 5; g.strokeRect(10, 10, 236, 172);

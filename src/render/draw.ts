@@ -5,7 +5,7 @@ import { seeded, type Rnd } from './noise';
 
 export const T = (x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0, s = 1): THREE.Matrix4 =>
   new THREE.Matrix4().compose(new THREE.Vector3(x, y, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(rx, ry, rz)), new THREE.Vector3(s, s, s));
-export const KIND = { picture: 0, floor: 1, wood: 2, tiled: 3, plain: 4, chalk: 5, plaster: 6, light: 7, tiles: 8 } as const;
+export const KIND = { picture: 0, floor: 1, wood: 2, tiled: 3, plain: 4, chalk: 5, plaster: 6, light: 7, tiles: 8, planks: 9 } as const;
 type Kind = (typeof KIND)[keyof typeof KIND];
 
 const STRIP = (() => {

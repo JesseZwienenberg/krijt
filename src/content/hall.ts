@@ -23,7 +23,6 @@ const dressing: PropDef[] = [
   { ...prop('blot', [2.6, 0.005, 1.4], 0, { r: 0.7 }), rx: -Math.PI / 2 }, { ...prop('blot', [-1.4, 0.005, 3.2], 0, { r: 0.35 }), rx: -Math.PI / 2 }, prop('curl', [5.7, 0, -7.4], WEST, { w: 1.2 }), prop('curl', [-5.7, 0, 5], EAST, { w: 0.9 }),
   prop('sketch', [5.1, 0, -4.6], -0.3, { w: 1.4, h: 2, d: 0.7 }), prop('rubble', [1.5, 0, -9.3], 0.2), prop('blank', [4.6, 5.6, Z0], 0, {}, 1.3), prop('blank', [-W, 6.4, -7.4], 0, {}, 1.1),
   prop('papers', [1.7, 0, 0], 0, { n: 18, w: 3.6, d: 9, seed: 41 }), prop('clock', [0, 5, Z0], 0), prop('kwast', [-W, 0, 1.6], EAST, { h: 1.9 }),
-  prop('outside', [0, DOOR + 1.1, Z0 - 3.6], 0, { w: 9, h: 7 }),
 ];
 
 const hallWith = (last: boolean): LevelData => ({
@@ -40,7 +39,7 @@ const hallWith = (last: boolean): LevelData => ({
     ...wall('x', [Z1, Z1 + T], -W, W, 0, H), ...wall('x', [Z0 - T, Z0], -W, W, 0, H, [{ from: -0.65, to: 0.65, y0: DOOR, y1: DOOR + 2.2 }]),
     box('floor', [-W - PASS, -0.3, -3.5], [-W - T, 0, -1.3]), box('wall', [-W - PASS, 0, -3.5], [-W - T, 2.6, -3.2]), box('wall', [-W - PASS, 0, -1.6], [-W - T, 2.6, -1.3]),
     box('wall', [-W - PASS - T, 0, -3.5], [-W - PASS, 2.6, -1.3]), box('ceiling', [-W - PASS - T, 2.6, -3.5], [-W - T, 2.9, -1.3]),
-    // Outside. The only place that was painted from the start.
+    // Outside. Ink paints it behind the exit to the credits (`src/render/outside.ts`).
     box('stone', [-3, DOOR - 0.3, Z0 - 4], [3, DOOR, Z0 - T]), box('none', [-3, DOOR, Z0 - 4], [-2.9, 6, Z0 - T]), box('none', [2.9, DOOR, Z0 - 4], [3, 6, Z0 - T]),
   ],
   surfaces: [
@@ -61,7 +60,7 @@ const hallWith = (last: boolean): LevelData => ({
   ],
   exits: [
     { id: 'corridor', min: [-W - 3.4, 0, -3.2], max: [-W - 2.2, 2.4, -1.6], to: 'corridor' },
-    { id: 'outside', min: [-2.9, DOOR, Z0 - 4], max: [2.9, 6, Z0 - 2], to: 'credits' },
+    { id: 'outside', min: [-2.9, DOOR, Z0 - 4], max: [2.9, 6, Z0 - 2.9], to: 'credits' },
   ],
   solvedBy: 'front',
   dressing,

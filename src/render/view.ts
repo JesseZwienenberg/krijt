@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import type { Dir, LevelData, SignState, V3, WorldState } from '../contracts';
+import { levelById } from '../content';
 import { bodyScale, ROT, targetFrame, type World } from '../sim';
 import { DIRS } from '../sim/geom';
 import { drawBody } from './bodies';
@@ -8,14 +9,17 @@ import { Drawing, KIND, T } from './draw';
 import { Dust, FuturePath } from './dots';
 import { InkMesh, neat, type Handwriting, type InkPoint } from './handwriting';
 import { glassMaterial, initNoise, inkMaterial, lineMaterial, NOISE, penMaterial, shadowMaterial, stainMaterial, U } from './materials';
+import { Lemma } from './lemma';
 import { faceMatrix, mechanismViews, type MechView } from './mechanisms';
-import { boardPicture, catPicture, DECALS, glyphPicture, heightsPicture, notePicture, PICTURES, platePicture, texture } from './pictures';
+import { beyondPicture, boardPicture, DECALS, glyphPicture, heightsPicture, notePicture, PICTURES, platePicture, texture } from './pictures';
+import { Outside } from './outside';
+import { ROOMS } from './palette';
 import { drawProp } from './props';
 import { drawGlass, drawSolids, drawSurfaces, Volume } from './room';
 
 export interface Eye { pos: V3; quat: THREE.Quaternion; fov: number }
-interface Slice { group: THREE.Group; mat: THREE.ShaderMaterial; pen: THREE.ShaderMaterial }
-interface BodyView extends Slice { scale: number; quat: THREE.Quaternion; jolt: number; tilt: number; reach: number;
+interface Slice { group: THREE.Group; mat: THREE.ShaderMaterial; pen: THREE.ShaderMaterial; hollow?: THREE.Mesh }
+interface BodyView extends Slice { scale: number; quat: THREE.Quaternion; jolt: number; tilt: number; reach: number; thin: number;
   /** The part that already came out of a doorway, and the way it went. */
   twin: Slice | null; way: THREE.Matrix4 | null }
 interface SignView { a: InkMesh | null; b: InkMesh | null; sign: SignState; gone: number; drawn: number }
@@ -43,6 +47,8 @@ export class View {
   boil = true;
   /** Time runs backwards: signs that disappear are un-drawn instead of wiped. */
   backwards = false;
+  /** What you are writing on right now. It is drawn solid, also when you hold it. */
+  desk: string | null = null;
   /** The next new sign draws itself, because it came from a button. */
   drawIn = false;
   private scene = new THREE.Scene(); private room = new THREE.Group();
@@ -52,14 +58,15 @@ export class View {
   private world!: World; private level!: LevelData;
   private shadowRT: THREE.WebGLRenderTarget; private sunCam = new THREE.OrthographicCamera(); private sunMaterial = shadowMaterial(); private shadowDirty = true;
   private main: THREE.WebGLRenderTarget; private quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2)); private flat = new THREE.Scene(); private flatCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
-  private post: THREE.ShaderMaterial; private cat: { mesh: THREE.Mesh; open: THREE.Texture; shut: THREE.Texture } | null = null; private live: InkMesh | null = null;
+  private post: THREE.ShaderMaterial; private cat: Lemma | null = null; private live: InkMesh | null = null;
+  private outside: { world: Outside; door: string; open: number } | null = null;
   private w = 1; private h = 1; private trash: { dispose(): void }[] = [];
   boardTexture: THREE.CanvasTexture | null = null; private proofTexture: THREE.CanvasTexture | null = null;
 
   constructor(readonly canvas: HTMLCanvasElement) {
     this.renderer = new THREE.WebGLRenderer({ canvas, antialias: false, alpha: false, powerPreference: 'high-performance' });
     this.renderer.outputColorSpace = THREE.LinearSRGBColorSpace; this.renderer.autoClear = false; this.renderer.setClearColor('#f8f2e3');
-    this.renderer.info.autoReset = false;
+    this.renderer.info.autoReset = false; this.sunCam.layers.enable(1);
     initNoise();
     this.shadowRT = new THREE.WebGLRenderTarget(2048, 2048, { depthTexture: new THREE.DepthTexture(2048, 2048, THREE.UnsignedIntType) });
     this.shadowRT.depthTexture!.minFilter = this.shadowRT.depthTexture!.magFilter = THREE.NearestFilter;
@@ -67,9 +74,9 @@ export class View {
     this.main = new THREE.WebGLRenderTarget(4, 4, { samples: 4, stencilBuffer: true });
     this.post = new THREE.ShaderMaterial({
       depthTest: false, depthWrite: false,
-      uniforms: { ...U, t: { value: this.main.texture }, uAsp: { value: 1 }, uStill: { value: 0 }, uPage: { value: 0 } },
+      uniforms: { ...U, t: { value: this.main.texture }, uAsp: { value: 1 }, uStill: { value: 0 }, uPage: { value: 0 }, uSpill: { value: 0 } },
       vertexShader: 'varying vec2 u;void main(){u=uv;gl_Position=vec4(position.xy,0.,1.);}',
-      fragmentShader: `varying vec2 u;uniform sampler2D t;uniform float uAsp,uStill,uPage;uniform vec2 uRes;${NOISE}
+      fragmentShader: `varying vec2 u;uniform sampler2D t;uniform float uAsp,uStill,uPage,uSpill;uniform vec2 uRes;${NOISE}
 void main(){
   float sh=min(uAsp,1.);vec2 px=u*vec2(uAsp,1.)/sh*900.;
   vec2 uu=u+(vec2(vn(px*.013),vn2(px*.013))-.5)*.0035;
@@ -79,6 +86,8 @@ void main(){
   c*=.955+.09*(fb(px*.35)*.6+fb(px*.08)*.4);
   vec2 e=min(u,1.-u)*vec2(uAsp,1.)/sh,q=u*vec2(uAsp,1.)/sh;
   float m=min(e.x,e.y)-.010-.030*fb(q*7.+2.)-.012*vn(q*60.);
+  // Outside, the paint runs over the torn edge, in tongues.
+  {float w=fb(q*2.3+5.)*.8+vn(q*23.)*.2;m+=uSpill*.09*smoothstep(.0,.07,w-mix(.85,.41,uSpill));}
   // Turning the page: the frayed edge closes to an empty sheet and opens again.
   m-=uPage*(.62+.25*(fb(q*3.)-.5));
   vec3 paper=vec3(.965,.94,.885)*(.985+.03*vn(px*.9)*vn2(px*.31));
@@ -107,15 +116,15 @@ void main(){
     this.trash = []; const shared = new Set<THREE.Material>([lineMaterial(), glassMaterial()]);
     this.room.traverse(o => { if (o instanceof THREE.Mesh) { o.geometry.dispose(); if (!shared.has(o.material as THREE.Material)) (o.material as THREE.Material).dispose(); } }); this.room.clear(); this.openings.reset();
     for (const s of this.signs.values()) { s.a?.dispose(); s.b?.dispose(); }
-    this.signs.clear(); this.bodies.clear(); this.mechs.clear(); this.volume?.dispose(); this.cat = null; this.flowKey = '';
+    this.signs.clear(); this.bodies.clear(); this.mechs.clear(); this.volume?.dispose(); this.cat = null; this.flowKey = ''; this.outside = null; U.uPour.value.set(0, -999, 0, 0);
     this.world = world; const l = (this.level = world.level);
 
     const v = (this.volume = new Volume(l)), m = inkMaterial();
-    U.uVol.value = v.tex; U.uVolMin.value.set(...v.min); U.uVolSize.value.set(...v.size);
+    ROOMS[l.room].forEach((c, i) => U.uTile.value[i]!.set(c)); U.uVol.value = v.tex; U.uVolMin.value.set(...v.min); U.uVolSize.value.set(...v.size);
     const d = new Drawing();
     drawSolids(d, l); drawSurfaces(d, l);
     for (const p of l.dressing) drawProp(d, p);
-    this.boardFrame(d, l.board); if (l.proof) this.boardFrame(d, l.proof); this.exitFrames(d); this.cables(d); this.rails(d);
+    this.boardFrame(d, l.board); if (l.proof) this.boardFrame(d, l.proof); this.exitFrames(d); this.passages(d); this.cables(d); this.rails(d);
     if (l.solids.some(s => s.look === 'glass')) { const g = drawGlass(d, l).mesh(glassMaterial()); g.children[0]!.layers.set(1); g.children[0]!.name = 'glass'; g.children[0]!.renderOrder = 1; this.add(g); }
     this.add(d.mesh(m));
     const blank = l.dressing.filter(p => p.p === 'blank');
@@ -123,22 +132,36 @@ void main(){
     this.pictures();
     for (const def of l.bodies) {
       const mat = inkMaterial({ calm: 0.75, body: true }), pen = penMaterial(), group = drawBody(def).mesh(mat, pen);
-      this.add(group); this.bodies.set(def.id, { group, mat, pen, scale: 1, quat: new THREE.Quaternion(), jolt: 0, tilt: 0, reach: Math.hypot(...def.size) / 2, twin: null, way: null });
+      this.add(group); this.bodies.set(def.id, { group, mat, pen, scale: 1, quat: new THREE.Quaternion(), jolt: 0, tilt: 0, reach: Math.hypot(...def.size) / 2, thin: 0, twin: null, way: null });
       // The end of a corridor is a wall, not an object: tiles count from the floor.
       if (def.look === 'endwall') { mat.uniforms.uCalm!.value = 0; mat.uniforms.uLift!.value = def.size[1] / 2; }
     }
+    this.outsideOf(l);
     this.mechs = mechanismViews(l, m); for (const v of this.mechs.values()) this.add(v.group);
     this.aimSun(l); this.shadowDirty = true;
     this.renderer.compile(this.scene, this.camera);
   }
 
   private add(o: THREE.Object3D): void { this.room.add(o); }
-  private picture(c: HTMLCanvasElement, w: number, h: number, m: THREE.Matrix4, o: { cut?: boolean; side?: THREE.Side; wet?: boolean } = {}): THREE.Mesh {
+  private picture(c: HTMLCanvasElement, w: number, h: number, m: THREE.Matrix4, o: { cut?: boolean; side?: THREE.Side } = {}): THREE.Mesh {
     const t = texture(c), g = new THREE.PlaneGeometry(w, h);
     g.setAttribute('kind', new THREE.Float32BufferAttribute([0, 0, 0, 0], 1)); g.setAttribute('color', new THREE.Float32BufferAttribute(new Array(12).fill(1), 3));
     const k = new THREE.Mesh(g, inkMaterial({ map: t, calm: 0.6, ...o })); k.applyMatrix4(m); this.trash.push(t); this.add(k);
     return k;
   }
+
+  /** The world behind the front door is only painted for a room where that door can open. */
+  private outsideOf(l: LevelData): void {
+    const exit = l.exits.find(e => e.to === 'credits'), door = l.mechanisms.find(m => m.type === 'door'); if (!exit || door?.type !== 'door' || !l.chalk) return;
+    const world = new Outside([(door.min[0] + door.max[0]) / 2, door.min[1] + 0.015, door.min[2] - 0.2]); this.room.add(world.group); this.trash.push(world); this.outside = { world, door: door.id, open: 0 };
+  }
+  private syncOutside(s: WorldState, dt: number): void {
+    const o = this.outside; if (!o) return; const ajar = s.mechs[o.door]!.value > 0.01, p = o.world.group.position;
+    o.world.group.visible = ajar; o.open = ajar ? o.open + dt : 0;
+    U.uPour.value.set(p.x, p.y, p.z, ajar ? 5.5 * (1 - Math.exp(-o.open * 0.55)) : 0);
+  }
+  /** How far you are outside, 0 to 1. */
+  private spill(eye: V3): number { const o = this.outside; return o?.world.group.visible ? THREE.MathUtils.smoothstep(o.world.group.position.z + 1.5 - eye[2], 0, 2.6) : 0; }
 
   private boardFrame(d: Drawing, b: { at: V3; normal: Dir; size: [number, number] }): void {
     const [w, h] = b.size;
@@ -159,6 +182,30 @@ void main(){
         for (const s of [-1, 1]) k.box(0.1, h + 0.05, 0.46, s * (W / 2 - 0.02), h / 2, 0.02, 'cream', KIND.wood);
         k.box(W + 0.16, 0.1, 0.46, 0, h + 0.03, 0.02, 'cream', KIND.wood);
       });
+    }
+  }
+  /** How deep the passage behind a door is, or 0 when there is none. */
+  private alcove(l: LevelData, door: THREE.Matrix4): number {
+    const eye = new THREE.Vector3(0, 1, -0.2).applyMatrix4(door), to = new THREE.Vector3(0, 0, -1).transformDirection(door), k = Math.abs(to.x) > 0.5 ? 0 : 2, o = k ? 0 : 2; let best = 9;
+    for (const s of l.solids) { const c = eye.getComponent(o), d = to.getComponent(k), z = eye.getComponent(k), n = (d > 0 ? s.min[k] - z : z - s.max[k]) + 0.2; if (n > 0 && c > s.min[o] && c < s.max[o] && eye.y > s.min[1] && eye.y < s.max[1]) best = Math.min(best, n); }
+    return best < 9 ? best : 0;
+  }
+  /** The hall and the corridor have passages without a door of their own: at the end you see where they go. */
+  private openWays(l: LevelData): void {
+    if (l.room) return;
+    for (const e of l.exits) {
+      const room = levelById(e.to)?.room; if (room === undefined || e.needs) continue;
+      const c = e.min.map((n, i) => (n + e.max[i]!) / 2) as V3, k: 0 | 2 | null = c[0] < l.bounds.min[0] || c[0] > l.bounds.max[0] ? 0 : c[2] < l.bounds.min[2] || c[2] > l.bounds.max[2] ? 2 : null; if (k === null) continue;
+      const side = Math.sign(c[k]! - (l.bounds.min[k]! + l.bounds.max[k]!) / 2), o = k ? 0 : 2, wall = l.solids.filter(s => s.look !== 'none' && (side > 0 ? s.min[k]! >= c[k]! : s.max[k]! <= c[k]!) && s.min[o]! < c[o]! && s.max[o]! > c[o]! && s.min[1] < 1 && s.max[1] > 1).map(s => (side > 0 ? s.min[k]! : s.max[k]!)).sort((a, b) => side * (a - b))[0]; if (wall === undefined) continue;
+      const top = Math.min(...l.solids.filter(s => s.min[1] > 1.5 && s.min[0] < c[0] && s.max[0] > c[0] && s.min[2] < c[2] && s.max[2] > c[2]).map(s => s.min[1])), h = (Number.isFinite(top) ? top : e.max[1]) - e.min[1], at = [...c] as V3; at[k] = wall; at[1] = e.min[1] + h / 2;
+      this.picture(beyondPicture(room ? 'class' : 'corridor', [ROOMS[room][0], ROOMS[room][1]]), e.max[o]! - e.min[o]!, h, faceMatrix(at, [k ? 0 : -side, 0, k ? -side : 0], [0, 1, 0], 0.01));
+    }
+  }
+  /** Tiles along the passage, so that you leave through a piece of the corridor. */
+  private passages(d: Drawing): void {
+    const l = this.level; if (l.room) for (const m of l.mechanisms) if (m.type === 'door') {
+      const { w, at } = facing(m, l), end = this.alcove(l, at); if (!end) continue;
+      d.at(at, k => { for (const s of [-1, 1]) k.box(0.012, 1.3, end - 0.1, s * (w / 2 - 0.004), 0.65, -(end + 0.1) / 2, 'tile', KIND.tiles).box(0.035, 0.07, end - 0.1, s * (w / 2 - 0.012), 1.33, -(end + 0.1) / 2, 'wood2', KIND.wood); });
     }
   }
   /** A brass tube from each button to what it opens, so that you can see what belongs together. */
@@ -186,20 +233,18 @@ void main(){
     for (const n of l.notes ?? []) this.picture(notePicture(n.note), ...n.size, faceMatrix(n.at, DIRS[n.normal], n.normal[1] === 'y' ? [0, 0, -1] : [0, 1, 0], 0.006));
     for (const p of l.dressing) {
       const o = p.o ?? {}, m = T(...p.at, p.rx ?? 0, p.ry ?? 0, 0, p.s ?? 1), pic = PICTURES[p.p], ink = DECALS[p.p];
-      if (pic) this.picture(pic.draw(o), ...pic.size(o), m.multiply(T(0, pic.lift ?? 0, 0.03)), { cut: pic.cut, wet: pic.wet });
+      if (pic) this.picture(pic.draw(o), ...pic.size(o), m.multiply(T(0, pic.lift ?? 0, 0.03)), { cut: pic.cut });
       if (ink) { const t = texture(ink.draw(o)), k = new THREE.Mesh(new THREE.PlaneGeometry(...ink.size(o)), stainMaterial(t, ink.strength)); k.applyMatrix4(m.multiply(T(0, p.p === 'kwast' ? ink.size(o)[1] / 2 : 0, 0.004))); k.layers.set(1); k.name = 'stain'; k.renderOrder = 1; this.trash.push(t); this.add(k); }
       if (p.p === 'classdoor' && typeof o.glyph === 'string') this.picture(glyphPicture(o.glyph), 0.52, 0.39, m.multiply(T(0, 2.6, 0.03)));
     }
+    this.openWays(l);
     if (l.room) for (const m of l.mechanisms) if (m.type === 'door') {
       const { w, h, deep, at } = facing(m, l);
+      const end = this.alcove(l, at); if (end) this.picture(beyondPicture(), w, 2.5, at.clone().multiply(T(0, 1.25, 0.01 - end)));
       this.picture(platePicture('way out', 'down'), 1.25, 0.39, at.clone().multiply(T(0, h + 0.72, deep / 2 + 0.17)));
       this.picture(heightsPicture(), 0.36, 1.44, at.clone().multiply(T(w / 2 - 0.079, 1.05, deep / 2 + 0.02, 0, -PI2)));
     }
-    if (l.cat) {
-      const s = l.cat.ceiling ? -1 : 1, open = texture(catPicture()), shut = texture(catPicture(true));
-      const mesh = this.picture(catPicture(), 0.62, 0.62, T(l.cat.at[0], l.cat.at[1] + 0.305 * s, l.cat.at[2], 0, l.cat.ry, l.cat.ceiling ? Math.PI : 0), { cut: true, side: THREE.DoubleSide });
-      this.trash.push(open, shut); this.cat = { mesh, open, shut };
-    }
+    if (l.cat) { this.cat = new Lemma(l, l.cat); this.trash.push(this.cat); this.add(this.cat.mesh); }
   }
   private aimSun(l: LevelData): void {
     const s = new THREE.Vector3(...l.sun).normalize(), c = new THREE.Vector3(...l.bounds.min).add(new THREE.Vector3(...l.bounds.max)).multiplyScalar(0.5), r = new THREE.Vector3(...l.bounds.max).sub(new THREE.Vector3(...l.bounds.min)).length() / 2 + 0.5, k = this.sunCam;
@@ -239,7 +284,7 @@ void main(){
     t.image = boardPicture(p.size, lines, all ? (before + (all - before) * write) / all : 1, rows); t.needsUpdate = true;
   }
   /** Lemma walks. Null puts her back in her place. */
-  catAt(p: V3 | null): void { const m = this.cat?.mesh, l = this.level.cat; if (!m || !l) return; const s = l.ceiling && !p ? -1 : 1, at = p ?? l.at; T(at[0], at[1] + 0.305 * s, at[2], 0, l.ry, l.ceiling && !p ? Math.PI : 0).decompose(m.position, m.quaternion, m.scale); m.updateMatrix(); m.matrixWorldNeedsUpdate = true; }
+  catAt(p: V3 | null): void { this.cat?.walk(p); }
   /** How many doorways deep the picture goes, 1 to 3. */
   get depth(): number { return this.openings.depth; }
   set depth(v: number) { this.openings.depth = Math.max(1, Math.min(3, Math.round(v))); }
@@ -265,15 +310,29 @@ void main(){
       const s = Math.sin(time * 46) * v.jolt * 0.03, moved = Math.abs(g.position.x - x) + Math.abs(g.position.y - y) + Math.abs(g.position.z - z) + Math.abs(g.scale.x - v.scale) > 1e-4;
       g.position.set(x, y, z); g.quaternion.copy(v.quat); g.rotateX(s * Math.cos(v.tilt)); g.rotateZ(s * Math.sin(v.tilt)); g.scale.setScalar(v.scale); v.mat.uniforms.uScale!.value = v.scale;
       g.visible = !q.broken;
-      this.slice(v, ways);
+      this.slice(v, ways); this.thin(v, b.player.holding === id && this.desk !== id, dt);
       if (moved) this.shadowDirty = true;
     }
     const frame = { a, b, t, dt, backwards: this.backwards, at: (id: string) => this.bodies.get(id)!.group.position };
     for (const m of this.mechs.values()) if (m.update(frame)) this.shadowDirty = true;
     this.syncSigns(b, dt);
     this.syncPaint(b, t, alwaysPainted);
-    if (this.cat) { const u = (this.cat.mesh.material as THREE.ShaderMaterial).uniforms.map!; u.value = time % 5.3 < 0.14 ? this.cat.shut : this.cat.open; }
+    this.syncOutside(b, dt);
+    this.cat?.sync(a, b, t, dt, time, this.camera.position);
     this.chalkDust.update(dt); this.plaster.update(dt);
+  }
+
+  /** What you hold is drawn as outlines with a light wash, lighter the more of the view it takes. */
+  private thin(v: BodyView, held: boolean, dt: number): void {
+    const was = v.thin; v.thin = held ? Math.min(1, v.thin + dt * 6) : Math.max(0, v.thin - dt * 6); if (!was && !v.thin) return;
+    const big = (v.reach * v.scale) / Math.max(0.05, this.camera.position.distanceTo(v.group.position)), k = mix(1, mix(0.5, 0.14, THREE.MathUtils.smoothstep(big, 0.3, 0.95)), v.thin), on = v.thin > 0;
+    for (const s of v.twin ? [v, v.twin] : [v]) {
+      const body = s.group.children.find(c => c.name === 'body') as THREE.Mesh, lines = s.group.children.find(c => c.name === 'lines');
+      if (on && !s.hollow) { const m = inkMaterial({ body: true, hollow: true }); m.colorWrite = false; m.transparent = true; m.uniforms.uCut = s.mat.uniforms.uCut!; s.hollow = new THREE.Mesh(body.geometry, m); s.hollow.name = 'hollow'; s.hollow.layers.set(1); s.hollow.renderOrder = 7; s.group.add(s.hollow); }
+      if (s.hollow) s.hollow.visible = on;
+      // First the whole room, its lines too, then the depth of this thing, its wash, its lines and what is written on it.
+      body.layers.set(on ? 1 : 0); body.renderOrder = on ? 8 : 0; if (lines) lines.renderOrder = on ? 9 : 2; s.mat.transparent = on; s.mat.depthWrite = !on; s.mat.uniforms.uThin!.value = k;
+    }
   }
 
   /** Halfway through a doorway a thing is on both sides: this side is cut at the paper, and so is its twin over there. */
@@ -285,7 +344,7 @@ void main(){
     if (!way) { if (v.twin) v.twin.group.visible = false; return; }
     if (!v.twin) {
       const mat = inkMaterial({ calm: 0.75, body: true }), pen = penMaterial(), group = new THREE.Group();
-      for (const c of g.children as THREE.Mesh[]) { const m = new THREE.Mesh(c.geometry, c.name === 'lines' ? pen : mat); m.name = c.name; m.frustumCulled = c.frustumCulled; m.renderOrder = c.renderOrder; m.layers.mask = c.layers.mask; group.add(m); }
+      for (const c of g.children as THREE.Mesh[]) if (c.name !== 'hollow') { const m = new THREE.Mesh(c.geometry, c.name === 'lines' ? pen : mat); m.name = c.name; m.frustumCulled = c.frustumCulled; m.renderOrder = c.renderOrder; m.layers.mask = c.layers.mask; group.add(m); }
       group.matrixAutoUpdate = false; this.add(group); v.twin = { group, mat, pen };
     }
     g.updateMatrix(); v.twin.group.visible = true; v.twin.group.matrix.multiplyMatrices(v.way!, g.matrix); v.twin.group.matrixWorldNeedsUpdate = true;
@@ -313,7 +372,7 @@ void main(){
         // Follow the drawn object rather than the exact state, so the chalk never slides on it.
         if (t.on === 'body') { const o = this.bodies.get(t.id)!, c = s.bodies[t.id]!.pos, k = v0(o, f.scale); f.at = f.at.map((n, j) => (n - c[j]!) * k + o.group.position.getComponent(j)) as V3; f.scale = o.scale; }
         if (v.gone > 0 && this.backwards) { m.draw = 1 - v.gone; m.fade = 1; } else { m.draw = v.drawn; m.fade = v.gone > 0 ? 1 - v.gone : 1; }
-        m.place(f.at, f.right, f.up, f.normal, f.scale); m.hang = t.on === 'surface' && ways.has(t.id); m.twin(t.on === 'body' ? this.bodies.get(t.id)!.way : null);
+        m.place(f.at, f.right, f.up, f.normal, f.scale); m.hang = t.on === 'surface' && ways.has(t.id); m.order = t.on === 'body' && this.bodies.get(t.id)!.thin > 0 ? 10 : 4; m.twin(t.on === 'body' ? this.bodies.get(t.id)!.way : null);
         if (i < 4 && v.sign.by === 'player') { U.uG.value[i++]!.set(f.at[0] + f.normal[0] * 0.3, f.at[1] + f.normal[1] * 0.3, f.at[2] + f.normal[2] * 0.3, 0.7 * (1 - v.gone)); }
       }
     }
@@ -344,7 +403,7 @@ void main(){
     this.renderer.info.reset();
     if (this.shadowDirty) { this.shadowDirty = false; this.drawShadow(); }
     this.renderer.setRenderTarget(this.main); this.renderer.clear(); this.openings.render(this.camera, this.eyeScale, this.main);
-    this.post.uniforms.uStill!.value = this.still; this.post.uniforms.uPage!.value = this.page;
+    this.post.uniforms.uStill!.value = this.still; this.post.uniforms.uPage!.value = this.page; this.post.uniforms.uSpill!.value = this.spill(eye.pos) * (1 - Math.min(1, this.page * 3));
     this.renderer.setRenderTarget(null); this.renderer.render(this.flat, this.flatCam);
   }
   /** Calls and triangles of the heaviest view; `views` is how many were drawn, doorways included. */
