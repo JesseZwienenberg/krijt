@@ -69,3 +69,5 @@ One line per choice that the brief left open.
 - Ink: the world outside is only paint, without pen lines, and it runs over the edge of the page. Inside is the drawing, outside is not.
 - Ink: Lemma walks backwards in the last corridor and keeps her distance. In the finale she waits on top of the stairs under the door, and runs ahead when it opens.
 - Ink: at the end of an open passage hangs a picture of the place it leads to, darker in the distance, because a bare end looked like a niche.
+- Hand: Mr. Kwast's lines appear at the top and not at the bottom, because the lower half belongs to what you carry and to your thumbs. They leave as soon as they can be read.
+- Hand: in portrait the sign buttons lie in a row at the bottom, so that they do not cover the page you write on.
