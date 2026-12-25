@@ -29,6 +29,18 @@ describe('The Umbrella', () => {
     expect(feet(p.s)).toBeCloseTo(-4.6, 2);
     expect(p.had('solved')).toBe(false);
   });
+  it('the crate alone does not reach the other side, whenever you let go of it', () => {
+    let far = 0;
+    for (let n = 0; n < 75; n++) {
+      const p = at('r1-umbrella').walk(-1.1, 1.8).toward(-1.1, 0.5).pick('crate').walk(0, 2.4).face(0).until(s => s.player.pos[2] < 0.5, 200, { move: [0, 1] });
+      for (let i = 0; i < n; i++) p.tick({ move: [0, 1] });
+      // Against the wall of the pit there may be no room to let go.
+      if (p.s.player.holding) p.tick({ commands: [{ t: 'context' }] });
+      if (p.s.player.holding) continue;
+      p.wait(150); const [, y, z] = p.s.bodies.crate!.pos; far = Math.min(far, z); expect(y, `let go after ${n}`).not.toBeCloseTo(-2.5, 1);
+    }
+    expect(far).toBeLessThan(-3);
+  });
   it('the trench leads out of the pit', () => {
     const p = at('r1-umbrella').walk(0, 3); press(p, NORTH, 240);
     p.walk(2.6, -0.6).walk(2.6, 5);

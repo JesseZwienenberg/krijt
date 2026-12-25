@@ -98,3 +98,4 @@ One line per choice that the brief left open.
 - The pit of The Ceiling Exam stays 11.6 m wide. Falling across with a light crate ends more than 9 m short and a giant 6 m, so Mr. Kwast says that it cannot work instead.
 - In Equilibrium the lift counts as standing at the door only when it stands still (`still` on a zone), and then up to 0.42 m from the sill, just under a step. Before, the room was solved while the lift still glided past.
 - No furniture may look like a crate. The school bag stood on the floor like one and cost a blind player eight tries, so plants and dumbbells stand there now.
+- The gap in The Umbrella is 4.1 m and the far side lies 2.9 m lower. At 3 m, a crate let go of in the air landed on the far edge and became a stepping stone, without any chalk.

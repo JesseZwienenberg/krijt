@@ -3,9 +3,9 @@ import { box, doorHole, EAST, prop, stairs, THICK as T, wall, wayOut, WEST, wind
 
 /**
  * 3. The Umbrella. Idea: what you carry counts too. 2 down and 1 up on a mass of 3 is a third of gravity.
- * Walking off the edge brings you 2.2 m, with the crate 3.8 m. The stairs in the trench lead back out of the pit.
+ * The gap is 4.1 m. You alone get 2.9 m across, a crate that you let go of in the air 3.8 m, and with − on it 4.7 m. The stairs in the trench lead back out of the pit.
  */
-const W = 3.2, H = 4.2, Z0 = -9, Z1 = 5.4, FAR = -2.4, PIT = -4.6, GAP = -3;
+const W = 3.2, H = 4.2, Z0 = -9, Z1 = 5.4, FAR = -2.9, PIT = -4.6, GAP = -4.1;
 const out = wayOut(0, FAR, Z0, 'r1-equilibrium', ['over']), win = windows(-1, -W, 1.9, [1.2, 3.8], { radiator: true }), low = windows(1, W, 0.4, [-5, -7.4]);
 
 export const umbrella: LevelData = {
