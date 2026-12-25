@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import type { Dir, LevelData, SignState, V3, WorldState } from '../contracts';
 import { levelById } from '../content';
-import { bodyScale, ROT, targetFrame, type World } from '../sim';
+import { bodyScale, ROT, targetFrame, type World, landing } from '../sim';
 import { DIRS } from '../sim/geom';
 import { drawBody } from './bodies';
 import { Doorways, eyeThrough, inFrame, passage, planeOf, through, type Doorway } from './doorways';
@@ -9,6 +9,7 @@ import { Drawing, KIND, T } from './draw';
 import { Dust, FuturePath } from './dots';
 import { InkMesh, neat, type Handwriting, type InkPoint } from './handwriting';
 import { type InkOptions, glassMaterial, initNoise, inkMaterial, lineMaterial, NOISE, penMaterial, shadowMaterial, stainMaterial, U } from './materials';
+import { Landing } from './landing';
 import { Lemma } from './lemma';
 import { faceMatrix, mechanismViews, type MechView } from './mechanisms';
 import { type Beyond, beyondPicture, boardPicture, DECALS, glyphPicture, heightsPicture, notePicture, PICTURES, platePicture, texture } from './pictures';
@@ -36,7 +37,7 @@ function facing(m: { min: V3; max: V3 }, l: LevelData): { w: number; h: number; 
 export class View {
   readonly renderer: THREE.WebGLRenderer;
   readonly camera = new THREE.PerspectiveCamera(60, 2, 0.03, 90);
-  readonly chalkDust = new Dust('red', 160); readonly plaster = new Dust('paper', 220); readonly future = new FuturePath();
+  readonly chalkDust = new Dust('red', 160); readonly plaster = new Dust('paper', 220); readonly future = new FuturePath(); private landing = new Landing();
   /** Written strokes by handwriting id. */
   readonly ink = new Map<number, Handwriting>();
   scale = 1;
@@ -100,7 +101,7 @@ void main(){
 }`,
     });
     this.quad.material = this.post; this.quad.frustumCulled = false; this.flat.add(this.quad);
-    this.scene.add(this.room, this.chalkDust.points, this.plaster.points, this.future.points);
+    this.scene.add(this.room, this.chalkDust.points, this.plaster.points, this.future.points, this.landing.mesh);
     this.openings = new Doorways(this.renderer, this.scene);
     this.camera.matrixAutoUpdate = this.camera.matrixWorldAutoUpdate = false;
   }
@@ -118,7 +119,7 @@ void main(){
     this.trash = []; const shared = new Set<THREE.Material>([lineMaterial(), glassMaterial()]);
     this.room.traverse(o => { if (o instanceof THREE.Mesh) { o.geometry.dispose(); if (!shared.has(o.material as THREE.Material)) (o.material as THREE.Material).dispose(); } }); this.room.clear(); this.openings.reset();
     for (const s of this.signs.values()) { s.a?.dispose(); s.b?.dispose(); }
-    this.signs.clear(); this.bodies.clear(); this.mechs.clear(); this.volume?.dispose(); this.cat = null; this.flowKey = ''; this.outside = null; U.uPour.value.set(0, -999, 0, 0);
+    this.signs.clear(); this.bodies.clear(); this.mechs.clear(); this.volume?.dispose(); this.cat = null; this.flowKey = ''; this.outside = null; this.landing.reset(); U.uPour.value.set(0, -999, 0, 0);
     this.world = world; const l = (this.level = world.level);
 
     const v = (this.volume = new Volume(l)), m = inkMaterial();
@@ -304,7 +305,7 @@ void main(){
   sync(a: WorldState, b: WorldState, t: number, dt: number, time: number, alwaysPainted: boolean): void {
     U.uT.value = time; U.uBoil.value = this.boil ? (Math.floor(time * 5) % 4) * 3.3 : 0;
     this.openings.sync(this.world, b, dt, time, (g, which) => { const m = this.signs.get(g.id)?.[which ? 'b' : 'a'], t = which ? g.b : g.a; if (!m || !t) return null; const [x, y, w, h] = m.reach; return [t.u + x, t.v + y, w, h]; }); const ways = this.openings.ways;
-    this.player = { pos: [...b.player.pos], scale: b.player.scale };
+    this.player = { pos: [...b.player.pos], scale: b.player.scale }; this.lands(b, dt);
     for (const [id, v] of this.bodies) {
       const p = a.bodies[id]!, q = b.bodies[id]!, g = v.group;
       // Through a doorway: the way it came is continued on this side, so that the movement has no seam.
@@ -327,6 +328,12 @@ void main(){
     this.syncOutside(b, dt);
     this.cat?.sync(a, b, t, dt, time, this.camera.position); if (this.cat) this.cat.mesh.visible = !this.writes;
     this.chalkDust.update(dt); this.plaster.update(dt);
+  }
+
+  /** Shows where the thing in your hands will stand. A button on the floor is not solid, so the outline goes on top of it. */
+  private lands(s: WorldState, dt: number): void {
+    const to = this.desk ? null : landing(this.world, s), pad = to && !to.up && this.level.mechanisms.some(m => m.type === 'button' && m.normal === '+y' && Math.abs(m.at[1] - to.box.min[1]) < 0.05 && m.at[0] + m.size[0] / 2 > to.box.min[0] && m.at[0] - m.size[0] / 2 < to.box.max[0] && m.at[2] + m.size[1] / 2 > to.box.min[2] && m.at[2] - m.size[1] / 2 < to.box.max[2]);
+    this.landing.sync(to, pad ? 0.08 : 0, dt);
   }
 
   /** What you hold is drawn as outlines with a light wash, lighter the more of the view it takes. */
