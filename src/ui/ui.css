@@ -45,19 +45,23 @@ svg { display: block; overflow: visible; fill: none; stroke: var(--ink); stroke-
 #guess circle { stroke-width: 2.5; stroke-dasharray: 126; stroke-dashoffset: 126; }
 #guess.on circle { transition: stroke-dashoffset .5s linear; stroke-dashoffset: 0; }
 
-#say { position: absolute; left: 50%; bottom: 7%; max-width: min(70vw, 640px); transform: translateX(-50%) rotate(-.6deg); padding: .15em .9em .25em; background: #23453f; color: #f5f4e6; font-size: 1.25em; line-height: 1.15; text-align: center; border: 2px solid var(--ink); border-radius: 3px 5px 4px 6px; box-shadow: 3px 3px 0 -1px var(--ink); transition: opacity .35s; }
+/* At the top: the lower half belongs to what you carry and to your thumbs. */
+#say { position: absolute; left: 0; right: 0; margin: 0 auto; width: fit-content; top: max(24px, env(safe-area-inset-top)); max-width: min(62vw, 600px); transform: rotate(-.6deg); padding: .15em .9em .25em; background: #23453f; color: #f5f4e6; font-size: 1.15em; line-height: 1.12; text-align: center; text-wrap: balance; border: 2px solid var(--ink); border-radius: 3px 5px 4px 6px; box-shadow: 3px 3px 0 -1px var(--ink); transition: opacity .35s; }
 
-.sheet { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; pointer-events: auto; padding: 24px; transition: opacity .5s; }
+.sheet { position: absolute; inset: 0; display: grid; place-content: safe center; text-align: center; pointer-events: auto; padding: 24px; overflow-y: auto; touch-action: pan-y; transition: opacity .5s; }
 .sheet h1 { margin: 0; font-size: clamp(84px, 24vh, 168px); line-height: .9; letter-spacing: .02em; }
 .sheet h2 { margin: 0 0 .1em; font-size: 2em; line-height: 1; }
 .sheet p { margin: .25em auto; max-width: 30em; line-height: 1.15; }
+/* With large text on a low screen the way on should still be in sight. */
+@media (orientation: landscape) { #result { font-size: min(1em, 6.4vh); } }
 .sheet .grade { font-size: 1.7em; }
 .sheet .tally { display: flex; gap: 9px; justify-content: center; margin: .5em; }
 .sheet .tally svg { width: 17px; height: 48px; stroke-width: 2; }
 .word { padding: .25em .9em .35em; margin: .4em .3em 0; font-size: 1.2em; border: 2px solid var(--ink); border-radius: 255px 15px 225px 15px / 15px 225px 15px 255px; background: var(--paper); }
-#half { position: absolute; left: 50%; top: max(14px, env(safe-area-inset-top)); transform: translateX(-50%); width: 128px; height: 52px; transition: opacity .2s; }
+#half { position: absolute; left: 50%; top: max(26px, env(safe-area-inset-top)); transform: translateX(-50%); width: 128px; height: 52px; transition: opacity .2s; }
 #half svg { width: 100%; height: 100%; }
 #half .disc { fill: var(--paper); fill-opacity: .9; stroke-width: 2.2; }
+#half:not(.hidden) ~ #say { top: calc(max(26px, env(safe-area-inset-top)) + 58px); }
 #signs.half .round:not(#sign-equals) { opacity: .45; }
 #signs.half #sign-equals svg { animation: breathe 1.5s ease-in-out infinite; }
 
@@ -92,6 +96,13 @@ svg { display: block; overflow: visible; fill: none; stroke: var(--ink); stroke-
 #settings input[type=checkbox] { width: 26px; height: 26px; accent-color: #47556b; pointer-events: auto; }
 #debug { position: absolute; left: 50%; top: 8px; transform: translateX(-50%); font: 12px/1.3 monospace; background: rgb(248 242 227 / .85); padding: 2px 8px; white-space: pre; }
 #debug select { font: inherit; pointer-events: auto; }
+@media (orientation: portrait) {
+  #signs, .left #signs { top: auto; bottom: max(20px, env(safe-area-inset-bottom)); transform: none; grid-auto-flow: column; }
+  #guess { bottom: 100px; }
+  #half { left: 54%; }
+  #say { top: calc(max(24px, env(safe-area-inset-top)) + 64px); max-width: 88vw; }
+  #half:not(.hidden) ~ #say { top: calc(max(24px, env(safe-area-inset-top)) + 70px); }
+}
 @media (max-height: 380px) { #context { bottom: 92px; } #signs { gap: 6px; } #settings label { min-height: 40px; } }
 #ending { background: var(--paper); }
 #ending .slate { min-width: min(76vw, 620px); min-height: 46vh; padding: 5vh 5vw; background: #33312d; color: #efe9dc; border: 7px solid #6b6558; border-radius: 5px 8px 4px 7px; display: grid; align-content: center; text-align: left; }

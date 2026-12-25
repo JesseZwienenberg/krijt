@@ -277,7 +277,7 @@ export class Game {
     if (!heard) this.sound.refused(); if (why === 'no-chalk') this.hud.noChalk();
     const line: Partial<Record<typeof why, LineKey>> = { 'mixed-pair': 'mixed', 'same-target': 'sameTarget', 'same-sign': 'sameSign', 'no-room': 'noRoom', 'not-yours': 'notYours', 'pair-limit': 'pairLimit' }; const k = line[why]; if (k && !heard) this.show(this.teacher.say(k));
   }
-  private show(line: string | null): void { if (line) this.hud.say(line, Math.max(3.6, 1.6 + line.length * 0.055)); }
+  private show(line: string | null): void { if (line) this.hud.say(line, Math.max(2.8, 1.3 + line.length * 0.05)); }
   /** One of the six drawings in the margins. */
   private note(k: NoteKey): void { const seen = this.save.notes; if (!seen.includes(k)) { seen.push(k); store(this.save); } this.sound.paper(); this.hud.say(`${NOTES[k].text}${seen.length > 1 ? `  (${seen.length} of ${Object.keys(NOTES).length})` : ''}`, 7); }
 
