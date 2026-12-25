@@ -23,6 +23,10 @@ export const U = {
   uView: { value: 1 },
   /** 1 takes all colour out of the world again. */
   uDrain: { value: 0 },
+  /** The colours of this room: dark and light tiles, and a tint for the plaster. */
+  uTile: { value: [new THREE.Color(), new THREE.Color(), new THREE.Color(1, 1, 1)] },
+  /** Colour that flows in from outside: the foot of the doorway and how far it has come. */
+  uPour: { value: new THREE.Vector4(0, -999, 0, 0) },
   /** Parts that were never drawn: centre and radius. */
   uBlank: { value: Array.from({ length: 4 }, () => new THREE.Vector4(0, -999, 0, 0)) },
   uG: { value: Array.from({ length: 4 }, () => new THREE.Vector4(0, -999, 0, 0)) },
@@ -49,27 +53,27 @@ const BLANK = `
 uniform vec4 uBlank[4];
 float blank(vec3 w){float b=0.;for(int i=0;i<4;i++){float r=uBlank[i].w;if(r>0.)b=max(b,smoothstep(-.12,.22,r-length(w-uBlank[i].xyz)+(vn(w.xz*1.7+w.y*1.3)-.5)*r*.55+(vn2(w.xy*5.+w.z*4.)-.5)*.3));}return b;}`;
 
-/** `cut`: only the part of the picture that is painted. `body`: can be sliced by a doorway. `wet`: always painted. */
-export interface InkOptions { map?: THREE.Texture; cut?: boolean; side?: THREE.Side; calm?: number; body?: boolean; wet?: boolean }
+/** `cut`: only the part of the picture that is painted. `body`: can be sliced by a doorway. `hollow`: leaves only its depth, so that something thin in front of the eye hides its own back. */
+export interface InkOptions { map?: THREE.Texture; cut?: boolean; side?: THREE.Side; calm?: number; body?: boolean; hollow?: boolean }
 
-/** Pen and watercolour. `kind` per vertex: 0 picture, 1 herringbone, 2 wood, 3 tiled wall, 4 plain, 5 chalk paper, 6 plaster, 7 light. */
+/** Pen and watercolour. `kind` per vertex: 0 picture, 1 herringbone, 2 wood, 3 tiled wall, 4 plain, 5 chalk paper, 6 plaster, 7 light, 8 square tiles, 9 planks. */
 export function inkMaterial(o: InkOptions = {}): THREE.ShaderMaterial {
   return keep(new THREE.ShaderMaterial({
     side: o.side ?? THREE.FrontSide,
-    uniforms: { ...U, map: { value: o.map ?? null }, uCalm: { value: o.calm ?? 0 }, uScale: { value: 1 }, uLift: { value: 0 }, uCut: { value: new THREE.Vector4(0, 0, 0, 1) } },
-    defines: { ...(o.map ? { USE_PICTURE: 1 } : {}), ...(o.cut ? { CUT: 1 } : {}), ...(o.body ? { BODY: 1 } : {}), ...(o.wet ? { WET: 1 } : {}) },
+    uniforms: { ...U, map: { value: o.map ?? null }, uCalm: { value: o.calm ?? 0 }, uScale: { value: 1 }, uLift: { value: 0 }, uThin: { value: 1 }, uCut: { value: new THREE.Vector4(0, 0, 0, 1) } },
+    defines: { ...(o.map ? { USE_PICTURE: 1 } : {}), ...(o.cut ? { CUT: 1 } : {}), ...(o.body ? { BODY: 1 } : {}), ...(o.hollow ? { HOLLOW: 1 } : {}) },
     vertexShader: `
 attribute float kind;attribute vec3 color;varying float vK;varying vec3 vW,vN2,vO,vL,vC;varying vec2 vU;varying vec4 vS;uniform mat4 uSunMat;uniform float uScale,uLift;
 void main(){vK=kind;vC=color;vU=uv;vO=position*uScale;vO.y+=uLift;vL=normal;vec4 w=modelMatrix*vec4(position,1.);vW=w.xyz;vN2=normalize(mat3(modelMatrix)*normal);vS=uSunMat*vec4(w.xyz+vN2*.03,1.);gl_Position=projectionMatrix*viewMatrix*w;}`,
     fragmentShader: `
 precision highp float;precision highp sampler3D;
 varying float vK;varying vec3 vW,vN2,vO,vL,vC;varying vec2 vU;varying vec4 vS;
-uniform sampler3D uVol;uniform vec3 uVolMin,uVolSize,uSun,uLine,uSign;uniform sampler2D uShadow;uniform float uFront,uWet,uCalm,uBoil,uDetail,uT,uView,uDrain;uniform vec4 uG[4];uniform float uRef;
+uniform sampler3D uVol;uniform vec3 uVolMin,uVolSize,uSun,uLine,uSign;uniform sampler2D uShadow;uniform float uFront,uWet,uCalm,uBoil,uDetail,uT,uView,uDrain;uniform vec4 uG[4],uPour;uniform vec3 uTile[3];uniform float uRef;
 #ifdef USE_PICTURE
 uniform sampler2D map;
 #endif
 #ifdef BODY
-uniform vec4 uCut;
+uniform vec4 uCut;uniform float uThin;
 #endif
 ${NOISE}${BLANK}
 // Line density stays the same on screen: with distance every second line fades away, so nothing crawls.
@@ -96,6 +100,9 @@ void main(){
 #ifdef BODY
   if(dot(uCut.xyz,vW)+uCut.w<0.)discard;
 #endif
+#ifdef HOLLOW
+  gl_FragColor=vec4(1.);return;
+#endif
   vec3 N=normalize(vN2);if(!gl_FrontFacing)N=-N;
   vec3 base=vC,aN=abs(vL);
 #ifdef USE_PICTURE
@@ -105,7 +112,7 @@ void main(){
 #endif
 #endif
   vec2 q=aN.y>.6?vO.xz:(aN.x>.6?vO.zy:vO.xy);q+=aN.zx*3.7+aN.yy*1.3;
-  float n1=fb(q*1.3),dist=length(cameraPosition-vW)*uView,crack=0.,calm=uCalm,near=1.-smoothstep(4.,13.,dist);
+  float n1=fb(q*1.3),dist=length(cameraPosition-vW)*uView,crack=0.,bare=0.,grain=0.,calm=uCalm,near=1.-smoothstep(4.,13.,dist);
   if(vK<.5){}
   else if(vK<1.5){
     vec2 p=vO.xz*1.55;float r=mod(floor(p.x),2.),yy=p.y+(r<.5?p.x:-p.x),id=floor(yy*2.2),fy=fract(yy*2.2),fx=fract(p.x);
@@ -113,21 +120,32 @@ void main(){
     crack=max(pen(min(fy,1.-fy),.022,aw.y),pen(min(fx,1.-fx),.012,aw.x));
     float t=h2(vec2(id,floor(p.x)));base*=.8+.36*t;base=mix(base,base*vec3(1.1,.95,.8),h2(vec2(id+40.,floor(p.x)+9.)));base*=.92+.16*vn(vec2(yy*22.,p.x*2.5));
   }else if(vK<2.5){
+    grain=1.;
     vec2 g=aN.y>.6?vO.zx:(aN.x>.6?vO.yz:vO.yx);base*=.84+.3*vn(g*vec2(26.,3.));
   }else if(vK<3.5){
     float y=vO.y;
     if(y<1.32){vec2 p=vec2(aN.x>.6?vO.z:vO.x,y)*vec2(3.3,6.6);p.x+=mod(floor(p.y),2.)*.5;vec2 f=fract(p),aw=fwidth(vec2(aN.x>.6?vO.z:vO.x,y))*vec2(3.3,6.6);
       crack=max(pen(min(f.x,1.-f.x),.016,aw.x),pen(min(f.y,1.-f.y),.035,aw.y));
-      float t=h2(floor(p)+3.);base=mix(vec3(.25,.53,.50),vec3(.36,.66,.59),t);if(t>.93)base=vec3(.86,.72,.44);base*=.94+.18*smoothstep(.3,.9,f.y);}
+      float t=h2(floor(p)+3.);base=mix(uTile[0],uTile[1],t);if(t>.93)base=vec3(.86,.72,.44);base*=.94+.18*smoothstep(.3,.9,f.y);}
     else if(y<1.42)base=vec3(.58,.42,.28);
-    else base*=.92+.16*n1;
+    else {base*=(.92+.16*n1)*uTile[2];bare=1.;}
   }else if(vK<4.5){base*=.92+.16*n1;}
   else if(vK<5.5){base=vec3(.985,.965,.915);calm=1.;}
-  else if(vK<6.5){base*=.93+.14*n1;}
+  else if(vK<6.5){base*=.93+.14*n1;if(aN.y<.6){base*=uTile[2];bare=1.;}}
   else if(vK<7.5){}
   else if(vK<8.5){
     vec2 p=q*3.3,f=fract(p),aw=fwidth(q)*3.3;crack=max(pen(min(f.x,1.-f.x),.016,aw.x),pen(min(f.y,1.-f.y),.016,aw.y));
     float t=h2(floor(p)+3.);base=mix(base*.88,base*1.14,t);if(t>.95)base=vec3(.86,.72,.44);
+  }else{
+    grain=1.;vec2 g=aN.y>.6?vO.zx:(aN.x>.6?vO.yz:vO.yx);float p=g.y*3.6,id=floor(p),f=fract(p),aw=fwidth(p),end=fract(g.x*.42+h2(vec2(id,3.))),ae=fwidth(g.x)*.42;
+    base*=(.80+.34*h2(vec2(id,floor(g.x*.42+h2(vec2(id,3.)))+5.)))*(.86+.26*vn(g*vec2(3.,26.)));crack=max(pen(min(f,1.-f),.022,aw),pen(min(end,1.-end),.004,ae));
+  }
+  // Here and there the plaster has let go of the bricks.
+  if(bare>.5&&uDetail>.3){
+    float m=fb(q*.33+21.)*.86+vn(q*2.6)*.14-.655;
+    if(m>0.){vec2 p=q*vec2(3.4,8.5);p.x+=mod(floor(p.y),2.)*.5;vec2 f=fract(p),aw=fwidth(q)*vec2(3.4,8.5);float t=h2(floor(p)+7.);
+      crack=max(crack,max(pen(min(f.x,1.-f.x),.03,aw.x),pen(min(f.y,1.-f.y),.05,aw.y))*step(.18,h2(floor(p)+17.)));base=mix(vec3(.80,.62,.42),vec3(.90,.76,.54),t);}
+    crack=max(crack,pen(abs(m),.0022,fwidth(m))*.9);
   }
 
   vec3 uvw=(vW-uVolMin)/uVolSize;
@@ -146,14 +164,12 @@ void main(){
   vec3 paper=vec3(.972,.948,.890);
   vec3 wash=mix(paper,pow(base,vec3(.8))*1.18+.10,.86);
   float bl=fb(q*2.3+9.);
-  wash=mix(wash,paper,smoothstep(.52,.72,bl)*.5*(1.-calm));wash*=1.-.17*smoothstep(.035,.0,abs(bl-.5))*(1.-calm*.7)*smoothstep(.35,.75,vn2(q*.8));
+  wash=mix(wash,paper,smoothstep(.52,.72,bl)*mix(.5,.14,grain)*(1.-calm));wash*=1.-mix(.17,.07,smoothstep(.55,.8,lum))*smoothstep(.030,.0,abs(bl-.5))*(1.-calm*.7)*smoothstep(.35,.75,vn2(q*.8));
   wash=mix(wash*vec3(.79,.80,.93),wash*vec3(1.05,1.03,.96),mix(.14+.36*ao,1.,lit));
   // The uneven wet front. It runs ahead in corners, because the flow volume is shorter there.
   float flow=texture(uVol,uvw+N*.2/uVolSize).g*40.+(fb(q*.9+3.)-.5)*3.4+(vn(q*6.)-.5)*.35-(1.-ao)*.7;
   float edge=uFront-flow,painted=smoothstep(0.,.10,edge)*(1.-uDrain);
-#ifdef WET
-  painted=1.;
-#endif
+  if(uPour.w>0.){float e=uPour.w-length((vW-uPour.xyz)*vec3(1.,.8,.7))+(fb(q*.9+3.)-.5)*2.2+(vn(q*6.)-.5)*.35;painted=max(painted,smoothstep(0.,.10,e));}
   vec3 dry=mix(paper*(.985+.03*n1),paper*vec3(.93,.925,.93),(1.-lit)*.35+(1.-ao)*.25);
 #ifdef USE_PICTURE
   // Before the paint comes, a picture is thinned black ink.
@@ -174,11 +190,11 @@ void main(){
   col=mix(col,paper,smoothstep(7.,24.,dist)*.35);
   col=mix(col,col*mix(vec3(1.),uSign*1.25,.5),clamp(length(gl)*.45,0.,.5));
   col=mix(col,paper,blank(vW));
-#ifdef WET
-  // The only place that was ever finished.
-  col=mix(paper,pow(pic.rgb,vec3(.92)),.96)*(1.-.10*smoothstep(.035,.0,abs(bl-.5)));
-#endif
+#ifdef BODY
+  gl_FragColor=vec4(col,uThin);
+#else
   gl_FragColor=vec4(col,1.);
+#endif
 }`,
   }));
 }

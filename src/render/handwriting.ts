@@ -67,6 +67,8 @@ export class InkMesh {
     this.mesh = new THREE.Mesh(handwritingGeometry(strokes, width, white), this.mat);
     this.mesh.renderOrder = 4; this.mesh.frustumCulled = false; this.mesh.matrixAutoUpdate = false; this.mesh.layers.set(1);
   }
+  /** What it is drawn after: writing on something thin comes last. */
+  set order(v: number) { this.mesh.renderOrder = v; if (this.double) this.double.renderOrder = v; }
   set draw(v: number) { this.mat.uniforms.uDraw!.value = v; }
   /** Hanging in an open doorway: it fades when you walk through it. */
   set hang(on: boolean) { this.mat.uniforms.uHang!.value = on ? 1 : 0; }
