@@ -13,12 +13,13 @@ const W = 6, H = 8, Z0 = -10, Z1 = 6, DOOR = 1.6, D = 0.8, FX = -3.1, BEAM = 0.7
 const pieces = [['bookcase', 1.2, 2, -4.4], ['cabinet', 0.8, 1.6, -2.4], ['bench', 0.4, 1.2, -0.4]] as const;
 const HOLLOW = { x0: FX - 0.85, x1: FX + 0.85, z0: -5, z1: 0.2 };
 
+// His minuses are on the undersides, where everyone who walks through the hall looks up at them.
 const dressing: PropDef[] = [
   prop('chandelier', [2.9, H, -4], 0), prop('column', [-5.4, 0, -9.4], 0, { h: H }), prop('column', [5.4, 0, -9.4], 0, { h: H }), prop('column', [5.4, 0, 5.4], 0, { h: H }),
-  prop('missingstairs', [0, 0, Z0 + 1.2], 0, { w: 1.4, d: 2.4, h: 1.2 }), prop('coats', [-1.9, 0, Z1], Math.PI), prop('portrait', [-W, 2.6, 3.4], EAST),
-  prop('blot', [2.6, 0.005, 1.4], 0, { r: 0.7 }), prop('blot', [-1.4, 0.005, 3.2], 0, { r: 0.35 }), prop('curl', [5.7, 0, -7.4], WEST, { w: 1.2 }), prop('curl', [-5.7, 0, 5], EAST, { w: 0.9 }),
+  prop('missingstairs', [0, 0, Z0 + 1.2], 0, { w: 1.4, d: 2.4, h: 1.2 }), prop('coats', [-1.9, 0, Z1], Math.PI), prop('portrait', [-W, 0, 3.4], EAST),
+  { ...prop('blot', [2.6, 0.005, 1.4], 0, { r: 0.7 }), rx: -Math.PI / 2 }, { ...prop('blot', [-1.4, 0.005, 3.2], 0, { r: 0.35 }), rx: -Math.PI / 2 }, prop('curl', [5.7, 0, -7.4], WEST, { w: 1.2 }), prop('curl', [-5.7, 0, 5], EAST, { w: 0.9 }),
   prop('sketch', [5.1, 0, -4.6], -0.3, { w: 1.4, h: 2, d: 0.7 }), prop('rubble', [1.5, 0, -9.3], 0.2), prop('blank', [4.6, 5.6, Z0], 0, {}, 1.3), prop('blank', [-W, 6.4, -7.4], 0, {}, 1.1),
-  prop('papers', [1, 0, 0], 0, { n: 18, w: 4, d: 9, seed: 41 }), prop('clock', [0, 5, Z0], 0), prop('kwast', [-W, 0, 1.6], EAST, { h: 1.9 }),
+  prop('papers', [1.7, 0, 0], 0, { n: 18, w: 3.6, d: 9, seed: 41 }), prop('clock', [0, 5, Z0], 0), prop('kwast', [-W, 0, 1.6], EAST, { h: 1.9 }),
   prop('outside', [0, DOOR + 1.1, Z0 - 3.6], 0, { w: 9, h: 7 }),
 ];
 
@@ -45,7 +46,7 @@ const hallWith = (last: boolean): LevelData => ({
     { id: 'tall-east', at: [W, H / 2, 2.6], normal: '-x', up: '+y', size: [2.4, H - 0.04] },
     { id: 'tall-south', at: [3, H / 2, Z1], normal: '-z', up: '+y', size: [2.4, H - 0.04] },
   ],
-  bodies: pieces.map(([id, h, mass, z]) => ({ id, look: id, at: [FX, H - h / 2, z], size: [1.4, h, D], mass, writable: true })),
+  bodies: pieces.map(([id, h, mass, z]) => ({ id, look: id, at: [FX, H - h / 2, z], size: [1.4, h, D], mass, writable: ['-y', '+x', '-x', '+z', '-z'] })),
   mechanisms: [
     { type: 'proof', id: 'proof', sign: 0 },
     { type: 'zone', id: 'threshold', min: [-0.65, 1.7, Z0], max: [0.65, 3, Z0 + 0.7], who: 'player' },
@@ -53,7 +54,7 @@ const hallWith = (last: boolean): LevelData => ({
   ],
   kwastSigns: [
     { kind: 'equals', a: { on: 'surface', id: 'front-door', u: 0, v: 0.35 }, b: { on: 'surface', id: 'opposite', u: 0, v: 0.35 }, ...(last ? {} : { fixed: true }) },
-    ...pieces.map(([id]) => ({ kind: 'minus' as const, a: { on: 'body' as const, id, face: '+x' as const, u: 0, v: 0 }, ...(last ? {} : { fixed: true }) })),
+    ...pieces.map(([id]) => ({ kind: 'minus' as const, a: { on: 'body' as const, id, face: '-y' as const, u: 0, v: 0 }, ...(last ? {} : { fixed: true }) })),
   ],
   exits: [
     { id: 'corridor', min: [-W - 2, 0, -3.2], max: [-W - 1.1, 2.4, -1.6], to: 'corridor' },
