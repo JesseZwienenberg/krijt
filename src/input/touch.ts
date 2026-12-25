@@ -34,8 +34,9 @@ export class Touch {
     return x || y ? [x, y] : this.move;
   }
   /** Pixels looked since the last call, smoothed a little. */
-  takeLook(): [number, number] {
-    const k = 0.55, dx = this.pending[0] * k, dy = this.pending[1] * k;
+  takeLook(dt = 1 / 60): [number, number] {
+    // The same smoothness at every frame rate: about 20 ms behind the finger.
+    const k = 1 - Math.exp(-dt * 48), dx = this.pending[0] * k, dy = this.pending[1] * k;
     this.pending[0] -= dx; this.pending[1] -= dy;
     if (Math.abs(this.pending[0]) + Math.abs(this.pending[1]) < 0.02) this.pending = [0, 0];
     this.look = [dx, dy];
@@ -44,11 +45,16 @@ export class Touch {
 
   giveBack(l: [number, number]): void { this.pending[0] += l[0]; this.pending[1] += l[1]; }
 
+  /** Thumbs that were already down stop walking and looking. */
+  private letGo(): void { this.down.clear(); this.stickId = this.lookId = -1; this.move = [0, 0]; this.pending = [0, 0]; this.on.stick(null); }
+
   private start(e: PointerEvent): void {
     e.preventDefault();
     try { this.el.setPointerCapture(e.pointerId); } catch { /* a synthetic pointer */ }
     const x = e.clientX, y = e.clientY;
-    if (this.grabId < 0 && this.on.grab(x, y)) { this.grabId = e.pointerId; return; }
+    if (this.grabId < 0 && this.on.grab(x, y)) { this.letGo(); this.grabId = e.pointerId; return; }
+    // One finger writes. A palm or a second finger does nothing meanwhile.
+    if (this.grabId >= 0) return;
     this.down.set(e.pointerId, { x, y, t: e.timeStamp, far: false });
     const left = x < innerWidth * 0.42 !== this.leftHanded;
     if (left && this.stickId < 0 && e.pointerType !== 'mouse') { this.stickId = e.pointerId; this.origin = [x, y]; }

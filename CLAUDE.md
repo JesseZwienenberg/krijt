@@ -37,6 +37,8 @@ First-person puzzle game in the browser. The full brief is `docs/BRIEF.md`; read
 - `src/contracts`: types for level data, world state, intents and events. A level is typed data (`src/content/r1-wardrobe.ts` is the example).
 - `src/sim`: `step(world, state, intent)` runs one tick of 1/60 s and returns events. `laws.ts` holds what each sign means; ask it for mass, size and gravity instead of reading signs elsewhere. `vertical.ts` puts everything that must move together in one group: total force / total mass. `Timeline` records inputs and rewinds exactly. `predict` runs ahead for the dotted line.
 - `src/render`: `View` reads the state and draws. `materials.ts` has the ink shader; `room.ts` turns solids into walls with only their real edges, and bakes a 3D grid used for corner shade and for the flow of paint. `props.ts` has the furniture. Use colours from `palette.ts` only. `doorways.ts` draws the world again through each mouth, counting depth in the stencil: solid things are on layer 0, and lines, chalk, glass and dust on layer 1. Give a new world material to `keep()`, or it ignores the stencil. `bodies.ts`, `mechanisms.ts` and the `props*.ts` files hold the looks; a prop is one function in a table.
+- `src/audio`: `sound.ts` makes every sound, `space.ts` finds the ways a sound reaches the ear (also through doorways), `ears.ts` turns simulation events into sound. The finale calls `undone`, `comingDown`, `silence`, `outside` and `scribble`.
+- An exit with `to: 'credits'` ends the game with the credits (`src/ui/credits.ts`).
 - `src/app/game.ts`: the loop, writing on a page, taps, saving.
 
 ## Rules of the repository

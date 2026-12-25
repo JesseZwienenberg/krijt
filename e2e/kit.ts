@@ -4,7 +4,7 @@ import { expect, type CDPSession, type Page } from '@playwright/test';
 export class Player {
   errors: string[] = [];
   private constructor(readonly page: Page, private readonly cdp: CDPSession) {}
-  static async open(page: Page, query = ''): Promise<Player> {
+  static async open(page: Page, query = '&level=r1-wardrobe'): Promise<Player> {
     const p = new Player(page, await page.context().newCDPSession(page));
     if (process.env.SLOW) await p.cdp.send('Emulation.setCPUThrottlingRate', { rate: +process.env.SLOW });
     page.on('console', m => { if (m.type() === 'error') p.errors.push(m.text()); }); page.on('pageerror', e => p.errors.push(String(e)));

@@ -66,3 +66,13 @@ export function recognize(strokes: readonly (readonly Point[])[]): Reading {
   // Three flat lines: somebody went over an = twice.
   return s.every(x => Math.abs(x.angle) < 0.8) ? { kind: 'equals', open: false } : { kind: null, open: false };
 }
+
+/**
+ * Makes a pair out of one stroke, in the same hand: while an = waits for its other half and there is no chalk
+ * for anything else, a single stroke can only have been meant as the second =.
+ */
+export function pairUp<P extends Point>(stroke: readonly P[]): P[][] {
+  const ys = stroke.map(p => p[1]), xs = stroke.map(p => p[0]), gap = Math.max(0.12, 0.32 * (Math.max(...xs) - Math.min(...xs))) / 2, tall = Math.max(...ys) - Math.min(...ys);
+  const move = (d: number, bend: number): P[] => stroke.map((p, i) => [p[0] + bend * 0.4, p[1] + d + bend * Math.sin((i / Math.max(1, stroke.length - 1)) * Math.PI), ...p.slice(2)] as unknown as P);
+  return [move(gap + tall * 0.1, 0), move(-gap - tall * 0.1, 0.012)];
+}

@@ -231,6 +231,8 @@ void main(){
     const before = lines.slice(0, -1).reduce((n, l) => n + l.length, 0), all = before + (lines[lines.length - 1]?.length ?? 0);
     t.image = boardPicture(p.size, lines, all ? (before + (all - before) * write) / all : 1, rows); t.needsUpdate = true;
   }
+  /** Lemma walks. Null puts her back in her place. */
+  catAt(p: V3 | null): void { const m = this.cat?.mesh, l = this.level.cat; if (!m || !l) return; const s = l.ceiling && !p ? -1 : 1, at = p ?? l.at; T(at[0], at[1] + 0.305 * s, at[2], 0, l.ry, l.ceiling && !p ? Math.PI : 0).decompose(m.position, m.quaternion, m.scale); m.updateMatrix(); m.matrixWorldNeedsUpdate = true; }
   /** How many doorways deep the picture goes, 1 to 3. */
   get depth(): number { return this.openings.depth; }
   set depth(v: number) { this.openings.depth = Math.max(1, Math.min(3, Math.round(v))); }
