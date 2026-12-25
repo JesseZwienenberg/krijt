@@ -119,17 +119,18 @@ Ways out:
 
 | Question | Answer | Situations |
 |---|---|---|
-| Can you get out with all 3 chalk? | Yes | 31,244 |
-| Can you get out with 2 chalk? | No way out found | 29,038 |
-| Can you get out without an =? | No way out found | 24,810 |
-| Can you get out without the crate? | No way out found | 24,810 |
+| Can you get out with all 3 chalk? | Yes | 188,650 |
+| Can you get out with 2 chalk? | No way out found | 169,866 |
+| Can you get out without an =? | No way out found | 146,352 |
+| Can you get out without the crate? | No way out found | 79,307 |
 
 Ways out:
 
-- 3 chalk, about 9 s of walking and waiting: = platform~trunk + − trunk, then = platform~trunk + − crate + − trunk
-- 3 chalk, about 12 s of walking and waiting: = platform~trunk + − trunk, then = platform~trunk + − crate + − trunk, then − crate + − trunk
-- 3 chalk, about 14 s of walking and waiting: = platform~trunk + − trunk, then = platform~trunk + − crate + − trunk, then = platform~trunk + − crate
-- 3 chalk, about 16 s of walking and waiting: = platform~trunk + − trunk, then = platform~trunk + − crate + − trunk, then − crate + − platform
+- 3 chalk, about 10 s of walking and waiting: = platform~trunk + − trunk, then = platform~trunk + − platform + − trunk
+- 3 chalk, about 11 s of walking and waiting: = platform~trunk + − trunk, then = platform~trunk + − crate + − trunk
+- 3 chalk, about 12 s of walking and waiting: = platform~trunk + − trunk, then = platform~trunk + − platform + − trunk, then = platform~trunk + − crate + − platform
+- 3 chalk, about 14 s of walking and waiting: = platform~trunk + − trunk, then = platform~trunk + − platform + − trunk, then = crate~platform + − trunk
+- 3 chalk, about 15 s of walking and waiting: = platform~trunk + − trunk, then = platform~trunk + − platform + − trunk, then = crate~platform + − platform + − trunk
 
 A − on the platform instead of on the crate also takes you up, but then you ride past the door and have to step off on the way. It still turns on the balance of weights, so it stays.
 
