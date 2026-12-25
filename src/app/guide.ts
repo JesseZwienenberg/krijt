@@ -42,7 +42,13 @@ export class Guide {
     // While something rises or falls, the plan is still at work: nobody is stuck then.
     const moving = !s.frozen && [p, ...Object.values(s.bodies)].some(b => Math.abs(b.vel[1]) > 0.05); this.calm = moving ? 0 : this.calm + dt; if (moving) { this.wrote = 0; this.stuck = Math.min(this.stuck, 55); }
     const mine = s.signs.filter(g => g.by === 'player');
-    if (n.page) return this.knows('write') ? null : this.tries > 1 ? { id: 'button', text: GUIDE.button, el: '#sign-minus', tap: true } : { id: 'stroke', text: GUIDE.stroke, hand: 'stroke' };
+    for (const q of mine) this.learn(q.kind === 'equals' && !q.b ? 'half equals' : q.kind);
+    if (n.page && this.knows('write')) {
+      if (mine.some(q => q.kind === 'equals' && !q.b)) return this.knows('equals') ? null : { id: 'second', text: GUIDE.second };
+      if (l.signs.includes('double') && !this.knows('double')) return { id: 'double', text: GUIDE.double, el: '#sign-double' };
+      return l.signs.includes('equals') && !l.signs.includes('double') && !this.knows('half equals') ? { id: 'equals', text: GUIDE.equals, el: '#sign-equals' } : null;
+    }
+    if (n.page) return this.tries > 1 ? { id: 'button', text: GUIDE.button, el: '#sign-minus', tap: true } : { id: 'stroke', text: GUIDE.stroke, hand: 'stroke' };
     if (l.id === 'r1-wardrobe' && s.solvedAt === null) { const t = this.wardrobe(n, mine); if (t) return t; }
     if (l.id === 'r1-wardrobe' && s.solvedAt !== null) return n.solved(l.id) ? null : { id: 'open', text: GUIDE.open, at: [0, 1.3, -5] };
     if (!s.frozen && !this.knows('walk')) return { id: 'walk', text: GUIDE.walk, hand: 'walk' };
