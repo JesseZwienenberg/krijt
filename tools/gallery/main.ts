@@ -1,7 +1,7 @@
 import '@fontsource/caveat/700.css';
 import { lookQuat } from '../../src/app/eye';
 import type { SignKind, V3, WorldState } from '../../src/contracts';
-import { LEVELS } from '../../src/content';
+import { LEVELS, PLACES } from '../../src/content';
 import { View } from '../../src/render/view';
 import { clone, compile, IDLE, start, step, type World } from '../../src/sim';
 import { ROOMS } from './rooms';
@@ -14,7 +14,7 @@ const view = new View(document.querySelector('canvas')!), q = new URLSearchParam
 let world: World, s: WorldState, before: WorldState, painted = false;
 export const gallery = {
   view, get state() { return s; },
-  open(id: string, paint = true): void { world = compile([...ROOMS, ...LEVELS].find(l => l.id === id)!); s = start(world); before = clone(s); painted = paint; view.load(world); view.page = 0; view.boil = false; for (let i = 0; i < 40; i++) view.sync(s, s, 1, 0.05, 1, painted); },
+  open(id: string, paint = true): void { world = compile([...ROOMS, ...LEVELS, ...PLACES].find(l => l.id === id)!); s = start(world); before = clone(s); painted = paint; view.load(world); view.page = 0; view.boil = false; for (let i = 0; i < 40; i++) view.sync(s, s, 1, 0.05, 1, painted); },
   /** On a surface, or on a face of a body when `face` is given. */
   write(kind: SignKind, id: string, u = 0, v = 0, face?: '+x' | '-x' | '+z' | '-z'): string[] { return this.run(0, { kind, id, u, v, face }); },
   run(ticks: number, w?: { kind: SignKind; id: string; u: number; v: number; face?: '+x' | '-x' | '+z' | '-z' }): string[] {

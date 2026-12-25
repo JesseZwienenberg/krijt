@@ -243,19 +243,21 @@ void main(){float m=texture2D(map,vU+(vec2(vn(vP*7.+uBoil*.2),vn2(vP*7.))-.5)*.0
 /** Depth from the sun. Window light does not cast a shadow. */
 export const shadowMaterial = (): THREE.ShaderMaterial => new THREE.ShaderMaterial({ side: THREE.DoubleSide, colorWrite: false, vertexShader: 'attribute float kind;varying float k;void main(){k=kind;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}', fragmentShader: 'varying float k;void main(){if(k>6.5)discard;gl_FragColor=vec4(1.);}' });
 
+/** White chalk does not show on pale paper, so Mr. Kwast rubbed ink on the wall first. This is how wide, next to the stroke. */
+export const SMUDGE = 2.6;
 /** Handwriting. `k.x` runs along the stroke, `k.y` across, `k.z` is the moment it was drawn (0 to 1). */
 export function chalkMaterial(white = false): THREE.ShaderMaterial {
   return keep(new THREE.ShaderMaterial({
-    transparent: true, depthWrite: false, side: THREE.DoubleSide,
+    transparent: true, depthWrite: false, side: THREE.DoubleSide, defines: white ? { SMUDGED: 1 } : {},
     uniforms: { ...U, uDraw: { value: 1 }, uFade: { value: 1 }, uHang: { value: 0 }, uInkColor: white ? U.uWhite : U.uSign },
     vertexShader: `attribute vec4 k;attribute vec2 e;varying vec4 vK;varying vec2 vP,vE;varying float vNear;uniform float uHang;void main(){vK=k;vE=e;vP=position.xy;vec4 p=modelViewMatrix*vec4(position,1.);vNear=mix(1.,smoothstep(.12,.7,abs(dot(normalize((modelViewMatrix*vec4(0.,0.,1.,0.)).xyz),p.xyz))),uHang);gl_Position=projectionMatrix*p;vec4 z=projectionMatrix*vec4(p.xyz*.99,1.);gl_Position.z=z.z/z.w*gl_Position.w;}`,
     fragmentShader: `
-varying vec4 vK;varying vec2 vP,vE;varying float vNear;uniform float uDraw,uFade,uT;uniform vec3 uInkColor;${NOISE}
+varying vec4 vK;varying vec2 vP,vE;varying float vNear;uniform float uDraw,uFade,uT;uniform vec3 uInkColor,uLine;${NOISE}
 void main(){
   if(vK.z>uDraw)discard;
   // The tooth of the paper: chalk only touches the high parts, more so when it is pressed.
   float tooth=vn(vP*170.)*.46+vn2(vP*370.)*.34+fb(vP*30.)*.20;tooth=clamp((tooth-.5)*2.7+.60,0.,1.25);
-  float cap=max(0.,1.-min(vE.x,vE.y)/.017),across=length(vec2(abs(vK.y),cap));
+  float cap=max(0.,(${(0.001 + 0.016 * (white ? SMUDGE : 1)).toFixed(4)}-min(vE.x,vE.y))/.017),across=length(vec2(abs(vK.y),cap));
   float press=vK.w,ragged=(vn(vec2(vK.x*34.,3.+sign(vK.y)*9.))-.5)*.34;
   float body=1.-smoothstep(.52,1.12,across+ragged);
   float streak=vn2(vec2(vK.x*2.2,vK.y*11.+5.));
@@ -263,6 +265,11 @@ void main(){
   float dust=smoothstep(1.45,.3,across)*.17;
   // Erasing: the felt takes the dust off unevenly.
   float wipe=smoothstep(uFade-.25,uFade+.02,fb(vP*5.)*.9+.05);if(uFade<1.)a*=1.-wipe;
+#ifdef SMUDGED
+  float rub=max(.9*(1.-smoothstep(1.85,2.3,across+ragged)),.42*(1.-smoothstep(1.4,3.3,across+ragged*3.))*(.7+.6*fb(vP*14.)));if(uFade<1.)rub*=1.-wipe;
+  float lit=smoothstep(.12,.5,body*(.85+.3*streak)-tooth*.24);if(uFade<1.)lit*=1.-wipe;float both=max(lit,rub)*min(1.,uFade*4.)*vNear;if(both<.02)discard;
+  gl_FragColor=vec4(mix(uLine,uInkColor,lit),both);return;
+#endif
   a=max(a*.96,dust*step(.999,uFade))*min(1.,uFade*4.)*vNear;if(a<.02)discard;
   gl_FragColor=vec4(uInkColor*(1.06-.20*tooth)+.05*streak*(1.-tooth),a);
 }`,
