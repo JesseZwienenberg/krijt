@@ -1,6 +1,6 @@
 import type { V3, WorldState } from '../contracts';
 import { GOALS, GUIDE } from '../content/guide';
-import { chalkUsed, targetFrame, type World } from '../sim';
+import { chalkUsed, lawless, targetFrame, type World } from '../sim';
 
 /** One thing to do now. `at` is a place in the room, `el` a button. `tap` shows a finger there, otherwise it is only pointed out. */
 export interface Tip { id: string; text: string; title?: string; at?: V3; el?: string; tap?: boolean; hand?: 'walk' | 'look' | 'stroke'; low?: boolean }
@@ -63,6 +63,7 @@ export class Guide {
     }
 
     // Every other room: first where to go, then only what is new.
+    if (l.id === 'finale' && lawless(w, s)) return (this.won += dt) > 16 && this.won < 40 ? { id: 'over', text: GUIDE.over, el: '#rewind' } : null;
     const door = l.mechanisms.some(m => m.type === 'door' && s.mechs[m.id]!.active), back = l.surfaces.find(f => l.id === 'r3-uneven-door' && f.id === 'big');
     if (back && door && p.scale > 1 && p.grounded) {
       const there = mine.some(q => q.kind === 'equals' && [q.a, q.b].some(t => t?.on === 'surface' && t.id === 'big'));

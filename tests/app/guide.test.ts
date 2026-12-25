@@ -3,7 +3,7 @@ import { Guide, type Now } from '../../src/app/guide';
 import { LEVELS, levelById } from '../../src/content';
 import { GOALS } from '../../src/content/guide';
 import type { Command } from '../../src/contracts';
-import { compile, start, Timeline } from '../../src/sim';
+import { assumption, compile, start, Timeline } from '../../src/sim';
 
 const play = (id: string, learned: string[] = [], solved: string[] = []) => {
   const world = compile(levelById(id)!), time = new Timeline(world, start(world, solved)), guide = new Guide(learned, () => {});
@@ -32,6 +32,10 @@ describe('the guide', () => {
       expect(GOALS[l.id], l.id).toBeTruthy(); const known = ['walk', 'look', 'write'], g = play(l.id, known, ['r1-wardrobe']);
       expect(g.see()?.text).toBe(GOALS[l.id]); g.run(900); expect(known).toContain(`goal ${l.id}`);
     }
+  });
+  it('says how to go back when the last = is gone too early', () => {
+    const g = play('finale', ['walk', 'look']), his = g.time.state.signs.find(x => assumption(g.time.world, x))!;
+    g.run(1, [0, 0], [{ t: 'erase', sign: his.id }]); expect(g.run(600)).toBeUndefined(); expect(g.run(420)).toBe('over');
   });
   it('tells a giant at the last door where the paper is', () => {
     const g = play('r3-uneven-door', ['walk', 'look']); Object.assign(g.time.state.player, { scale: 2, pos: [1.7, 6, -8] }); expect(g.run(90)).toBe('big');
