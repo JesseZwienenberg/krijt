@@ -36,6 +36,6 @@ export const hereIsThere: LevelData = {
     prop('papers', [0.8, 0, 1.6], 0, { n: 10, w: 1.6, d: 3, seed: 9 }), prop('cradle', [2.4, 0, 3.4], 0.4),
   ],
   sun: [0.66, -0.66, -0.3],
-  board: { at: [-0.75, P + 1.5, Z0 + 0.05], normal: '+z', size: [1.3, 1.2], text: ['here = there'], hints: ['How many surfaces does a room have?', 'There is only one sheet of paper behind the glass. Look up.', 'One = on the wall beside you, one on that ceiling. Take the crate along.'] },
+  board: { at: [-0.75, P + 1.5, Z0 + 0.05], normal: '+z', size: [1.3, 1.2], text: ['A crate on the', 'button opens', 'the door.'], hints: ['The button behind the glass opens the door. Something heavy has to stay on it, and you cannot walk there.', 'An = on two papers makes them one opening. There is one paper behind the glass: on the ceiling.', 'Write = on the wall beside you and = on that ceiling. Pick up the crate and walk into the wall.'] },
   cat: { at: [2.4, P, -2.4], ry: 0.2 },
 };

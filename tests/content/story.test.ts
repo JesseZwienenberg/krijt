@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { V3 } from '../../src/contracts';
 import { LEVELS, levelById, PLACES, roomsDone, route } from '../../src/content';
 import { LINES } from '../../src/content/lines';
-import { Pilot, thing } from '../../src/content/pilot';
+import { paper, Pilot, thing } from '../../src/content/pilot';
 import { SOLUTIONS } from '../../src/content/solutions';
 import { NOTES } from '../../src/content/story';
 import { Teacher } from '../../src/content/teacher';
@@ -64,6 +64,14 @@ describe('Mr. Kwast', () => {
     expect(watched('r2-endless-fall', play('in person')).said).toContain(LINES.smashYou[0]);
     const lift = watched('r2-ballast', play('turn the lift around'));
     expect(lift.said).toContain(LINES.liftOff[0]); expect(lift.t.grade(levelById('r2-ballast')!, 3)).toBe(LINES.own[0]);
+  });
+  it('says that a slow shot was too slow, and does not thank you for it', () => {
+    const shoot = (speed: number) => watched('r2-endless-fall', p => {
+      p.walk(-2.9, -0.5).toward(-2.9, -1.7).pick('crate').write('equals', paper('floor'), paper('ceiling')).walk(-2.15, 0).face(-Math.PI / 2).drop();
+      p.until(s => s.bodies.crate!.vel[1] < -speed).move(p.sign('equals'), 1, paper('wall')).wait(200);
+    }).said;
+    for (const v of [13, 15, 17]) { expect(shoot(v)).toContain(LINES.bent[0]); expect(shoot(v)).not.toContain(LINES.dropped[0]); }
+    expect(shoot(19)).not.toContain(LINES.bent[0]);
   });
   it('does not mention the table that left when you no longer need it', () => {
     const { said } = watched('r1-joint-effort', SOLUTIONS.find(s => s.level === 'r1-joint-effort')!.play);

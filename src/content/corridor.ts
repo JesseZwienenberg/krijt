@@ -55,7 +55,7 @@ export const corridor: LevelData = {
     prop('trophies', [W, 0, -8.6], WEST), prop('radiator', [-W, 0, -6.4], EAST), prop('lamp', [0, H, -3], 0, { drop: 0.6 }), prop('lamp', [0, H, -8], 0, { drop: 0.6 }), prop('papers', [0, 0, -5], 0, { n: 9, w: 1, d: 10, seed: 51 }),
   ],
   sun: [0.2, -0.95, -0.24],
-  board: { at: [-W + 0.05, 1.7, -10.9], normal: '+x', size: [1.5, 1.1], text: ['Do not run', 'in the corridor.'], hints: ['It would help if you did not look so eager.', 'It only moves when it is being watched.', 'It is shy.'] },
+  board: { at: [-W + 0.05, 1.7, -10.9], normal: '+x', size: [1.5, 1.1], text: ['Do not stare', 'at the last door.'], hints: ['Doors with a light on have a lesson behind them. The last door is different.', 'The last door moves away when you walk towards it and look at it.', 'It is shy. Turn around and walk to it backwards.'] },
   cat: { at: [0.9, 0, -9.4], ry: 0 },
   notes: [{ note: 'bell', at: [W - 0.01, 0.35, 0.4], normal: '-x', size: [0.3, 0.3] }],
 };

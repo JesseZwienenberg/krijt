@@ -10,7 +10,7 @@ const out = wayOut(0, FAR, Z0, 'r1-equilibrium', ['over']), win = windows(-1, -W
 
 export const umbrella: LevelData = {
   id: 'r1-umbrella', room: 1, title: 'The Umbrella', chalk: 1, record: 1, signs: ['minus'],
-  spawn: { at: [0, 0, 4.4], yaw: 0, pitch: -0.12 },
+  spawn: { at: [0.2, 0, 1.5], yaw: 0.12, pitch: -0.42 },
   bounds: { min: [-W, PIT, Z0], max: [W, H, Z1] },
   solids: [
     box('floor', [-W - T, PIT, 0], [2, 0, Z1 + T]), box('floor', [2, PIT, 4.6], [W + T, 0, Z1 + T]),
@@ -26,7 +26,7 @@ export const umbrella: LevelData = {
     ...out.solids,
   ],
   surfaces: [],
-  bodies: [{ id: 'crate', look: 'crate', at: [-1.2, 0.4, 1.9], size: [0.8, 0.8, 0.8], mass: 1, writable: true }],
+  bodies: [{ id: 'crate', look: 'crate', at: [-1.1, 0.4, 0.5], size: [0.8, 0.8, 0.8], mass: 1, writable: true }],
   mechanisms: [{ type: 'zone', id: 'over', min: [-W, FAR, Z0], max: [W, H, GAP - 0.4], who: 'player' }, out.door],
   exits: [out.exit], solvedBy: 'over',
   dressing: [
@@ -34,11 +34,11 @@ export const umbrella: LevelData = {
     prop('beam', [0, H, 2.6], 0, { w: 2 * W }), prop('beam', [0, H, -1.5], 0, { w: 2 * W }), prop('beam', [0, H, -5.6], 0, { w: 2 * W }),
     prop('lamp', [0, H, -6.6], 0, { drop: 2.4 }), prop('lamp', [1.4, H, 3.6], 0, { drop: 0.9 }),
     prop('bookshelf', [-2.3, FAR, Z0], 0, { w: 1.7, h: 2.1, seed: 12 }), prop('globe', [2.4, FAR, -8.2], 0, { stand: true }),
-    prop('coats', [W, 0, 4.4], WEST), prop('map', [W, 1.9, 2.4], WEST), prop('clock', [-1.6, 1.6, Z0], 0),
+    prop('coats', [W, 0, 4.4], WEST), prop('map', [1.75, 0.3, Z0], 0), prop('clock', [-1.6, 1.6, Z0], 0), prop('marks', [-W, PIT, -0.8], EAST, { h: 4.6 }),
     prop('papers', [0, FAR, -5.4], 0, { n: 10, w: 2.2, d: 3, seed: 6 }), prop('papers', [-0.4, PIT, -1.5], 0, { n: 7, w: 2, d: 1, seed: 2 }), prop('satchel', [-2.7, 0, 4.7], EAST),
   ],
   sun: [0.66, -0.64, -0.38],
-  board: { at: [1.75, 0.3, Z0 + 0.05], normal: '+z', size: [1.5, 1.2], text: ['(2 − 1) / 3', '= one third'], hints: ['How far do you get, and how far is it?', 'You need more time in the air. Something could hold you up a little.', 'Pick up the crate, write − on it, and walk off the edge.'] },
+  board: { at: [W - 0.05, 1.15, -3], normal: '-x', size: [1.5, 1.2], text: ['Get across.', 'Too far to fall?', 'Fall slower.'], hints: ['The way out is across the gap. If you just walk off the edge, you fall too fast to reach it.', 'Whatever you hold falls with you. A crate that falls up would slow you down.', 'Pick up the crate, write − on it, and walk off the edge while you hold it.'] },
   cat: { at: [-0.6, H, -4.2], ry: 0.2, ceiling: true },
   notes: [{ note: 'tea', at: [-W + 0.01, PIT + 0.6, -1.2], normal: '+x', size: [0.34, 0.34] }],
 };
