@@ -82,6 +82,7 @@ function mechanisms(w: World, s: WorldState, ev: SimEvent[]): void {
     }
     if (m.type === 'seesaw') seesaw(w, s, m);
     if (st.active !== was) ev.push({ t: 'mech', id: m.id, active: st.active });
-    if (st.active && s.solvedAt === null && w.level.solvedBy === m.id) { s.solvedAt = s.tick; ev.push({ t: 'solved' }); }
+    // A door counts when it is really open: a pulse of its button is not a solution.
+    if ((m.type === 'door' ? st.active && st.value >= 0.6 : st.active) && s.solvedAt === null && w.level.solvedBy === m.id) { s.solvedAt = s.tick; ev.push({ t: 'solved' }); }
   }
 }
