@@ -71,3 +71,4 @@ One line per choice that the brief left open.
 - Ink: at the end of an open passage hangs a picture of the place it leads to, darker in the distance, because a bare end looked like a niche.
 - Hand: Mr. Kwast's lines appear at the top and not at the bottom, because the lower half belongs to what you carry and to your thumbs. They leave as soon as they can be read.
 - Hand: in portrait the sign buttons lie in a row at the bottom, so that they do not cover the page you write on.
+- Hand: picking up is drawn as a hand under a box and putting down as a box above the floor. A blind player read an arrow up as climbing.
