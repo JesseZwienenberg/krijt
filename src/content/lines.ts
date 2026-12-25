@@ -10,6 +10,7 @@ export const LINES = {
   sameTarget: ['Everything equals itself. Next.'],
   sameSign: ['It says that already.'],
   noRoom: ['There is no room for that much.'],
+  tooBig: ['That doorway would be bigger than its paper.'],
   notYours: ['That one is mine.', 'Not yet. It is still holding something up.'],
   pairLimit: ['Two doorways are plenty.'],
   noPaper: ['Chalk wants paper. Look for the double frame.', 'Tiles do not hold an argument.'],

@@ -10,12 +10,12 @@ import { SOLUTIONS } from './solutions';
  */
 const REST = 9, S = 60;
 /** Answers to something the player just tried. These come every time, one line after the other, and do not wait. */
-const ALWAYS = new Set<LineKey>(['cat', 'mixed', 'sameTarget', 'sameSign', 'noRoom', 'notYours', 'pairLimit', 'noPaper', 'bent']);
+const ALWAYS = new Set<LineKey>(['cat', 'mixed', 'sameTarget', 'sameSign', 'noRoom', 'tooBig', 'notYours', 'pairLimit', 'noPaper', 'bent']);
 /** True in every room, so once per sitting is enough. */
 const ONCE = new Set<LineKey>(['carry', 'held', 'linked', 'firstDoor', 'crateThrough', 'dropped', 'roof', 'bump', 'ceiling', 'idleSign', 'bigCrate']);
 /** Too good to miss: these do not wait for the last line to fade. */
 const BIG = new Set<LineKey>(['smash', 'smashYou', 'liftOff', 'beamDone', 'keyDone', 'oneTooMany']);
-const WHY: Partial<Record<Extract<SimEvent, { t: 'refused' }>['why'], LineKey>> = { 'mixed-pair': 'mixed', 'same-target': 'sameTarget', 'same-sign': 'sameSign', 'no-room': 'noRoom', 'not-yours': 'notYours', 'pair-limit': 'pairLimit', 'no-chalk': 'noChalk' };
+const WHY: Partial<Record<Extract<SimEvent, { t: 'refused' }>['why'], LineKey>> = { 'mixed-pair': 'mixed', 'same-target': 'sameTarget', 'same-sign': 'sameSign', 'no-room': 'noRoom', 'too-big': 'tooBig', 'not-yours': 'notYours', 'pair-limit': 'pairLimit', 'no-chalk': 'noChalk' };
 
 /** Which signs have been on which things. */
 const ways = (s: WorldState, out: Set<string>): void => { for (const g of s.signs) if (g.by === 'player' && (g.b || g.kind !== 'equals')) out.add(`${g.kind} ${[g.a.id, g.b?.id ?? ''].sort().join(' ')}`); };

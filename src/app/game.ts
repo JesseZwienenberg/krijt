@@ -35,7 +35,8 @@ export class Game {
   save: Save; time!: Timeline; private world!: World; private prev!: WorldState;
   private head = new Head(); private acc = 0; private clock = 0; private last = 0; private queue: Command[] = []; private eye!: Eye;
   private running = false; private painted = false; private page: Page | null = null; private lean = 0; private leanEye: Eye | null = null;
-  private rewinding = 0; private rewound = 0; private moving: { sign: number; which: 0 | 1; from: [number, number]; far: boolean; du: number; dv: number } | null = null;
+  /** Going back halts just before one of your signs would change, so that you do not lose more than you meant to. */
+  private notch = 0; private rewinding = 0; private rewound = 0; private moving: { sign: number; which: 0 | 1; from: [number, number]; far: boolean; du: number; dv: number } | null = null;
   private guide!: Guide; private coach: Coach; private tip: Tip | null = null; private quiet = 0;
   private teacher = new Teacher(); private finale: Finale; private fresh = true; private hand = { at: 0, now: 0, long: 0 };
   private future = ''; private pushed = 0; private pushing: { id: string; moved: boolean } | null = null; private hint = 0; private leaving = -1;
@@ -178,14 +179,18 @@ export class Game {
     if (on && (this.page || !this.running || this.leaving >= 0)) return;
     if (on === this.rewinding > 0) return;
     this.sound.rewind(on);
-    if (on) { this.rewinding = 1e-6; this.rewound = 0; this.touch.reset(); this.queue = []; this.hud.hush(); }
+    if (on) { this.rewinding = 1e-6; this.rewound = 0; this.notch = 0; this.touch.reset(); this.queue = []; this.hud.hush(); }
     else { this.rewinding = 0; this.view.backwards = false; this.show(this.teacher.rewound(this.rewound)); this.sound.painted = this.painted || this.state.solvedAt !== null; if (!this.frozen) this.sound.freeze(false); }
   }
 
   /** `without` is the sign under the finger: its own doorway should not open below it. */
   private pickAt(x: number, y: number, without = 0): ReturnType<typeof pick> { const r = this.view.ray(x, y), s = this.state; return pick(this.world, without ? { ...s, signs: s.signs.filter(g => g.id !== without) } : s, r.o, r.d); }
   /** The blackboard says a little more every time. */
-  private ask(): void { this.guide.asked(); this.quiet = 9; this.hud.say(this.world.level.board.hints[Math.min(2, this.hint++)]!, 8); this.sound.chalkDown(); this.sound.chalkUp(); }
+  private ask(): void {
+    const now = performance.now(); if (!this.hint || now - this.asked > 15_000) { this.hint = Math.min(3, this.hint + 1); this.asked = now; }
+    this.guide.asked(); this.quiet = 9; this.hud.say(`${this.hint} of 3. ${this.world.level.board.hints[this.hint - 1]!}`, 8); this.sound.chalkDown(); this.sound.chalkUp();
+  }
+  private asked = 0;
   private tap(x: number, y: number): void {
     if (!this.running || this.page || this.rewinding || this.leaving >= 0) return;
    
@@ -301,7 +306,7 @@ export class Game {
   }
   private refuse(why: Extract<SimEvent, { t: 'refused' }>['why'], heard = false): void {
     if (!heard) this.sound.refused(); if (why === 'no-chalk') this.hud.noChalk();
-    const line: Partial<Record<typeof why, LineKey>> = { 'mixed-pair': 'mixed', 'same-target': 'sameTarget', 'same-sign': 'sameSign', 'no-room': 'noRoom', 'not-yours': 'notYours', 'pair-limit': 'pairLimit' }; const k = line[why]; if (k && !heard) this.show(this.teacher.say(k), true);
+    const line: Partial<Record<typeof why, LineKey>> = { 'mixed-pair': 'mixed', 'same-target': 'sameTarget', 'same-sign': 'sameSign', 'no-room': 'noRoom', 'too-big': 'tooBig', 'not-yours': 'notYours', 'pair-limit': 'pairLimit' }; const k = line[why]; if (k && !heard) this.show(this.teacher.say(k), true);
   }
   private idle = 0;
   /** A line of Mr. Kwast. He keeps quiet while the guide talks, unless it answers what you just did. */
@@ -314,7 +319,7 @@ export class Game {
     const tip = this.guide.see({ world: this.world, state: this.state, dt, page: !!this.page, busy, context, solved: this.solved }); if (tip && !this.tip) this.hud.hush(); this.tip = tip;
     if (this.called !== (tip?.el ?? '')) { if (this.called) document.querySelector(this.called)?.classList.remove('call'); this.called = tip?.el ?? ''; if (this.called) document.querySelector(this.called)?.classList.add('call'); }
     if (!tip) { this.coach.show(null); return; }
-    const c: Coaching = { id: tip.id, text: tip.text, ...(tip.title ? { title: tip.title } : {}), ...(tip.low ? { low: true } : {}), ...(tip.hand ? { hand: tip.hand } : {}) }, box = tip.el ? document.querySelector(tip.el)?.getBoundingClientRect() : null;
+    const c: Coaching = { id: tip.id, text: tip.text, ...(tip.title ? { title: tip.title } : {}), ...(tip.low || (tip.id === 'edit' && this.highSign()) ? { low: true } : {}), ...(tip.hand ? { hand: tip.hand } : {}) }, box = tip.el ? document.querySelector(tip.el)?.getBoundingClientRect() : null;
     if (box?.width && !tip.at) c.mark = { x: box.left + box.width / 2, y: box.top + box.height / 2, kind: 'ring', turn: 0 };
     else if (tip.at && !(this.frozen && tip.id.startsWith('goal'))) {
       const q = this.view.project(tip.at), w = innerWidth, h = innerHeight, m = 70, pause = document.querySelector('#freeze')?.getBoundingClientRect(), rewind = document.querySelector('#rewind')?.getBoundingClientRect();
@@ -326,6 +331,8 @@ export class Game {
     }
     this.coach.show(c, !!this.half);
   }
+  /** Is one of your signs where the card at the top would cover it? */
+  private highSign(): boolean { return this.state.signs.some(g => g.by === 'player' && [g.a, g.b].some(t => { if (!t) return false; const q = this.view.project(targetFrame(this.world, this.state, t).at); return q.ahead && q.y > 0 && q.y < innerHeight * 0.36 && q.x > 0 && q.x < innerWidth; })); }
   /** One of the six drawings in the margins. */
   private note(k: NoteKey): void { const seen = this.save.notes; if (!seen.includes(k)) { seen.push(k); store(this.save); } this.sound.paper(); this.hud.say(`${NOTES[k].text}${seen.length > 1 ? `  (${seen.length} of ${Object.keys(NOTES).length})` : ''}`, 7); }
 
@@ -382,11 +389,14 @@ export class Game {
 
     if (this.rewinding > 0) {
       // Slow at first, faster the longer the button is held.
-      this.rewinding += dt; const speed = Math.min(6, 1 + this.rewinding * 0.9); this.view.backwards = true; this.acc += dt * speed;
+      this.view.backwards = true; if (this.notch > 0) this.notch = Math.max(1e-6, this.notch - dt); else { this.rewinding += dt; this.acc += dt * Math.min(6, 1 + this.rewinding * 0.9); }
+      if (this.notch > 0 && this.notch <= 1e-6) this.acc = TICK;
       while (this.acc >= TICK) {
         this.acc -= TICK; this.prev = clone(this.state); let more = false;
         // Time in which nothing happened passes quickly, or holding the button seems to do nothing.
-        for (let i = 0; i < 30; i++) { const was = this.state; more = this.time.back(); if (!more) break; this.rewound++; if (happened(was, this.state)) break; }
+        for (let i = 0; i < 30; i++) { const was = this.state, then = this.time.before;
+          if (then && this.rewound && !this.notch && written(then) !== written(was)) { this.notch = 0.7; this.rewinding = 1e-6; this.acc = 0; more = true; break; }
+          this.notch = 0; more = this.time.back(); if (!more) break; this.rewound++; if (happened(was, this.state)) break; }
         if (!more) { this.acc = 0; this.prev = clone(this.state); break; }
       }
       if (this.leaving >= 0) this.leaving = -1;
@@ -455,6 +465,8 @@ export class Game {
   private showStats(ms: number): void { this.shown = this.shown * 0.9 + ms * 0.1; const s = this.view.stats; (this.hud.debug.firstChild as HTMLElement).textContent = `${this.shown.toFixed(1)} ms  ${s.calls} calls  ${(s.triangles / 1000).toFixed(0)}k tris  ${Math.round(s.width * this.ratio)}×${Math.round(s.height * this.ratio)}  tick ${this.state.tick} `; }
 }
 /** Whether anything but the clock and the eyes of the player differs. */
+/** Which signs there are. Where they stand does not count: dragging one is a single change. */
+const written = (s: WorldState): string => s.signs.map(g => g.id + (g.b ? '=' : '')).join();
 const happened = (a: WorldState, b: WorldState): boolean => {
   const far = (p: V3, q: V3): boolean => p.some((n, i) => Math.abs(n - q[i]!) > 1e-4);
   return far(a.player.pos, b.player.pos) || a.player.holding !== b.player.holding || JSON.stringify(a.signs) !== JSON.stringify(b.signs) || Object.entries(a.bodies).some(([k, o]) => far(o.pos, b.bodies[k]!.pos)) || Object.entries(a.mechs).some(([k, m]) => m.active !== b.mechs[k]!.active);

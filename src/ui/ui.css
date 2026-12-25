@@ -71,7 +71,7 @@ svg { display: block; overflow: visible; fill: none; stroke: var(--ink); stroke-
 #half-back { position: absolute; right: 0; top: 0; width: 46px; height: 100%; }
 #half .disc { fill: var(--paper); fill-opacity: .9; stroke-width: 2.2; }
 #half:not(.hidden) ~ #say { top: calc(max(26px, env(safe-area-inset-top)) + 58px); }
-#signs.half .round:not(#sign-equals) { opacity: .45; }
+#signs.half .round:not(#sign-equals) { opacity: .7; }
 #signs.half #sign-equals svg { animation: breathe 1.5s ease-in-out infinite; }
 
 .paged { background: rgb(248 242 227 / .97); place-content: safe center; justify-items: center; overflow-y: auto; touch-action: pan-y; padding: max(16px, env(safe-area-inset-top)) max(24px, env(safe-area-inset-right)) max(16px, env(safe-area-inset-bottom)) max(24px, env(safe-area-inset-left)); }
