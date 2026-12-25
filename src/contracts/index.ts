@@ -218,6 +218,8 @@ export type SimEvent =
   | { t: 'dropped'; id: string }
   /** who is 'player' or a body id. The renderer rolls the view from the old frame to the new one. */
   | { t: 'passed'; who: string; sign: number; from: 0 | 1; scale: number; flipped: boolean }
+  /** The player and the end of the corridor went back by whole bays. Nobody may see this. */
+  | { t: 'jumped'; by: V3; body: string }
   | { t: 'flipped'; grav: 1 | -1 }
   | { t: 'mech'; id: string; active: boolean }
   | { t: 'broke'; id: string; speed: number }
@@ -230,4 +232,5 @@ export type Pick =
   /** Something that takes chalk. `sign` is set when the tap is on a sign already there. */
   | { kind: 'target'; target: Target; at: V3; normal: V3; up: V3; dist: number; sign: number | null; which: 0 | 1; through: number }
   | { kind: 'board' | 'cat' | 'blocked'; at: V3; dist: number }
+  | { kind: 'note'; note: string; at: V3; dist: number }
   | null;
