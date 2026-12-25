@@ -43,7 +43,7 @@ async function serve(room, port) {
     const [name, ...rest] = line.trim().split(/\s+/), a = rest.map(Number); if (a.some(Number.isNaN)) return `not a number in "${line}"`;
     switch (name) {
       case 'look': break;
-      case 'tap': await Promise.all([touch('touchStart', a[0], a[1]), touch('touchEnd')]); await run(0.8); break;
+      case 'tap': await Promise.all([touch('touchStart', a[0], a[1]), touch('touchEnd')]); await run(+(process.env.TAP ?? 0.8)); break;
       case 'draw': { const p = []; for (let i = 0; i + 1 < a.length; i += 2) p.push([a[i], a[i + 1]]); if (p.length < 2) return 'draw needs two points'; await path(p); break; }
       case 'turn': { let [dx, dy = 0] = a; while (Math.abs(dx) > 1 || Math.abs(dy) > 1) { const x = Math.max(-200, Math.min(200, dx)), y = Math.max(-150, Math.min(150, dy)); await path([[620, 200], [620 + Math.sign(x || 1) * 20, 200], [620 + x, 200 + y]], 0.15); dx -= x; dy -= y; } break; }
       case 'walk': { const [dx, dy, s = 1] = a; await touch('touchStart', 150, 280); await touch('touchMove', 150 + dx / 2, 280 + dy / 2); await run(0.017); await touch('touchMove', 150 + dx, 280 + dy); await run(s, strip); await touch('touchEnd'); await run(0.1); break; }

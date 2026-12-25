@@ -63,3 +63,5 @@ One line per choice that the brief left open.
 - Phase 2: the finale watches the state of the world, so rewinding also undoes the noise, the silence and the lost colour.
 - Phase 2: a page on a floor or ceiling can lie a quarter turn from how it looks. The strokes are read as you see them, not as the paper lies.
 - Phase 2: while you drag an =, its own doorway stays shut under your finger, or you would drop the sign on the other side.
+- The start of the game explains itself in plain words, against sections 6 and 11 of the brief: Jesse played it, did not know what to do, and asked for more help at the start. `src/app/guide.ts` leads through the hall, the corridor and The Wardrobe step by step, says once per room where the way out is and what is new, and points at the blackboard after 75 seconds. It can be switched off in the settings.
+- Chalk used is the most that was in use in this attempt, so a sign that was wiped off still counts, and what was rewound does not.

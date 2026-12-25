@@ -33,3 +33,10 @@ it('goes on from a rewound moment exactly as before', () => {
   for (const i of log.slice(-150)) t.advance(i);
   expect(t.state).toEqual(end);
 });
+
+it('counts the chalk an attempt took, also when a sign was wiped off, but not what was rewound', () => {
+  const t = game(hall({ bodies: [crate('a', [0, 0.4, -2])] })); expect(t.chalk).toBe(0);
+  write(t, 'minus', on('a')); run(t, 5); t.advance({ move: [0, 0], look: [0, 0], commands: [{ t: 'erase', sign: t.state.signs[0]!.id }] }); run(t, 5);
+  expect(t.state.signs).toHaveLength(0); expect(t.chalk).toBe(1);
+  while (t.back()) { /* to the start */ } expect(t.chalk).toBe(0);
+});

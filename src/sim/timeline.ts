@@ -1,4 +1,5 @@
 import type { Intent, SimEvent, WorldState } from '../contracts';
+import { chalkUsed } from './laws';
 import { IDLE, step } from './step';
 import { clone, start, type World } from './world';
 
@@ -12,6 +13,8 @@ export class Timeline {
   state: WorldState;
   private log: Intent[] = [];
   private keys: WorldState[] = [];
+  /** The most chalk in use at once, up to and including each remembered tick. */
+  private most: number[] = [];
   private tail: { from: number; states: WorldState[] } | null = null;
 
   constructor(readonly world: World, from?: WorldState) {
@@ -20,11 +23,13 @@ export class Timeline {
   }
 
   get length(): number { return this.log.length; }
+  /** How many pieces of chalk this attempt took: a sign that was wiped off still counts, what was rewound does not. */
+  get chalk(): number { return this.most.at(-1) ?? chalkUsed(this.state); }
 
   /** Runs one tick. Ticks in which nothing can happen (frozen, no input) are not remembered. */
   advance(intent: Intent): SimEvent[] {
-    if (this.state.frozen && !intent.commands.length) return step(this.world, this.state, intent.look[0] || intent.look[1] ? this.keep(intent) : IDLE);
-    return step(this.world, this.state, this.keep(intent));
+    if (this.state.frozen && !intent.commands.length && !intent.look[0] && !intent.look[1]) return step(this.world, this.state, IDLE);
+    const was = this.chalk, ev = step(this.world, this.state, this.keep(intent)); this.most[this.log.length - 1] = Math.max(was, chalkUsed(this.state)); return ev;
   }
 
   private keep(i: Intent): Intent {
@@ -44,7 +49,7 @@ export class Timeline {
       this.tail = { from: k, states };
     }
     this.state = clone(this.tail.states[n - k * EVERY]!);
-    this.log.length = n;
+    this.log.length = this.most.length = n;
     this.keys.length = Math.min(this.keys.length, k + 1);
     return true;
   }
