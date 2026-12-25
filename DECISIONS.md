@@ -75,6 +75,9 @@ One line per choice that the brief left open.
 - Ink: lit plaster has light shading and fine cracks that only show from close by. From afar walls stay calm.
 - Ink: while you hold something, a dashed outline on the ground shows where it will stand when you let go (`landing` in `src/sim`). Players needed several tries, because the crate in their hands hid the spot.
 - Ink: stains on pale walls are a thicker layer of the wall's own ochre. Bare paper next to it looked pink. The palette test now also refuses pink and salmon.
+- Ink: bare wood is a shade darker than paper and has pen grain, also without paint. Only what is white and smooth takes chalk.
+- Ink: glass is light blue in iron frames, with slanted glints, before and after the paint. Loose grey strokes looked like sunlight.
+- Ink: the signs above classroom doors are chalk on dark boards, and hang across the corridor as well as on the wall.
 - The start of the game explains itself in plain words, against sections 6 and 11 of the brief: Jesse played it, did not know what to do, and asked for more help at the start. `src/app/guide.ts` leads through the hall, the corridor and The Wardrobe step by step, says once per room where the way out is and what is new, and points at the blackboard after 75 seconds. It can be switched off in the settings.
 - Chalk used is the most that was in use in this attempt, so a sign that was wiped off still counts, and what was rewound does not.
 - School: Jesse found the start unclear, so every blackboard now states the goal in plain words, and the three hints say what is in the way, what to look at, and nearly the answer. This wins from the riddles in the brief.

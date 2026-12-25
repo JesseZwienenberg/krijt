@@ -22,7 +22,7 @@ it.each(PROP_NAMES)('prop %s can be drawn and is cheap', p => { const d = new Dr
 describe.each([...LEVELS, ...PLACES, ...ROOMS])('$id', l => {
   it('uses only props that exist', () => expect(l.dressing.filter(p => !knownProp(p.p)).map(p => p.p)).toEqual([]));
   it('stays under 200,000 triangles', () => {
-    const d = new Drawing(); drawSolids(d, l); drawSurfaces(d, l); let n = cost(drawGlass(d, l)); for (const p of l.dressing) drawProp(d, p); n += cost(d);
+    const d = new Drawing(); drawSolids(d, l); drawSurfaces(d, l); let n = drawGlass(d, l).getAttribute('position').count / 3; for (const p of l.dressing) drawProp(d, p); n += cost(d);
     for (const b of l.bodies) n += cost(drawBody(b));
     expect(n).toBeLessThan(170_000); // The rest is for moving parts and pictures.
   });
