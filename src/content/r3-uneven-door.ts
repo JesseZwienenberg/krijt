@@ -21,14 +21,16 @@ export const unevenDoor: LevelData = {
     ...wall('z', [-W - T, -W], Z0 - T, Z1 + T, 0, H), ...wall('z', [W, W + T], Z0 - T, Z1 + T, 0, H), ...wall('x', [Z1, Z1 + T], -W, W, 0, H),
     // The front of the ledge: open on the right, a wall on the left with paper on its back.
     ...wall('x', [EDGE - T, EDGE], -W, W, UP, H, [{ from: 0, to: 3.6, y0: UP, y1: H }]),
+    // A post between the two papers, or they look like one from the side.
+    box('wood', [-1.74, UP, EDGE - T - 0.05], [-1.57, H, EDGE - T]),
     ...wall('x', [Z0 - T, Z0], -W, W, 0, H, [doorHole(DX, UP)]),
     ...out.solids,
   ],
   surfaces: [
     { id: 'step', at: [-1.2, 0, 2.3], normal: '+y', up: '-z', size: [1.6, 2.4] },
     { id: 'middle', at: [1.8, 0, -1.2], normal: '+y', up: '-z', size: [2.8, 4.6] },
-    { id: 'big', at: [-3.1, UP + 2.35, EDGE - T], normal: '-z', up: '+y', size: [2.8, 4.6] },
-    { id: 'small', at: [-0.85, UP + 1.2, EDGE - T], normal: '-z', up: '+y', size: [1.5, 2.3] },
+    { id: 'big', at: [-3.19, UP + 2.35, EDGE - T], normal: '-z', up: '+y', size: [2.8, 4.6] },
+    { id: 'small', at: [-0.77, UP + 1.2, EDGE - T], normal: '-z', up: '+y', size: [1.5, 2.3] },
   ],
   bodies: [],
   mechanisms: [
