@@ -106,7 +106,8 @@ export type Mechanism =
    */
   | { type: 'proof'; id: string; sign: number };
 
-export interface Exit { id: string; min: V3; max: V3; to: string }
+/** `needs`: mechanisms that must be active before it lets anyone out. */
+export interface Exit { id: string; min: V3; max: V3; to: string; needs?: string[] }
 
 export interface PropDef { p: string; at: V3; ry?: number; rx?: number; s?: number; o?: Record<string, unknown> }
 
