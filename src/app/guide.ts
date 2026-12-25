@@ -1,6 +1,6 @@
 import type { V3, WorldState } from '../contracts';
 import { GOALS, GUIDE } from '../content/guide';
-import { chalkUsed, lawless, targetFrame, type World } from '../sim';
+import { bodyBox, chalkUsed, lawless, targetFrame, type World } from '../sim';
 
 /** One thing to do now. `at` is a place in the room, `el` a button. `tap` shows a finger there, otherwise it is only pointed out. */
 export interface Tip { id: string; text: string; title?: string; at?: V3; el?: string; tap?: boolean; hand?: 'walk' | 'look' | 'stroke'; low?: boolean }
@@ -65,7 +65,11 @@ export class Guide {
     }
 
     // Every other room: first where to go, then only what is new.
-    if (l.id === 'finale' && lawless(w, s)) return (this.won += dt) > 16 && this.won < 40 ? { id: 'over', text: GUIDE.over, el: '#rewind' } : null;
+    if (l.id === 'finale' && lawless(w, s)) {
+      // Not when the way up stands, and not to somebody who is climbing it.
+      const front = l.mechanisms.find(m => m.type === 'door'), z = front?.type === 'door' ? front.max[2] : 0, sill = l.exits.find(x => x.to === 'credits')!.min[1], stairs = w.bodyIds.map(id => bodyBox(w, s, id)).some(b => b.min[0] < 0.6 && b.max[0] > -0.6 && b.min[2] < z + 1.2 && b.max[1] > sill - 0.9);
+      this.won += dt; return !stairs && p.pos[1] < 1.5 && this.won > 16 && this.won < 40 ? { id: 'over', text: GUIDE.over, el: '#rewind' } : null;
+    }
     // What fell into the hollow cannot be lifted out again.
     if (l.id === 'finale' && l.bodies.some(b => s.bodies[b.id]!.pos[1] - b.size[1] / 2 < -0.3) && !this.knows('sunk') && this.spend('sunk', dt, 14)) return { id: 'sunk', text: GUIDE.sunk, el: '#rewind' };
     const door = l.mechanisms.some(m => m.type === 'door' && s.mechs[m.id]!.active), back = l.surfaces.find(f => l.id === 'r3-uneven-door' && f.id === 'big');
@@ -89,7 +93,7 @@ export class Guide {
     const tied = l.id === 'r2-twins' && !s.frozen && !p.holding && !n.context && mine.find(q => q.kind === 'equals' && q.b && q.a.on === 'body'), near = tied ? [tied.a.id, tied.b!.id].map(id => s.bodies[id]!.pos).find(b => Math.hypot(b[0] - p.pos[0], b[2] - p.pos[2]) < 1.5) : null;
     if (near && !this.knows('tied') && this.spend('tied', dt, 7)) return { id: 'tied', text: GUIDE.tied, at: near };
     if (p.holding && !this.knows('drop') && this.spend('drop', dt, 6)) return { id: 'drop', text: GUIDE.drop, el: '#context' };
-    if (!s.frozen && l.chalk > 0 && chalkUsed(s) >= l.chalk) { this.wrote += dt; if (this.wrote > 14 && !this.knows('rewind') && this.spend('rewind', dt, 9)) return { id: 'rewind', text: GUIDE.rewind, el: '#rewind' }; }
+    if (!s.frozen && l.chalk > 0 && chalkUsed(s) >= l.chalk) { this.wrote += dt; if (this.wrote > 14 && l.id !== 'finale' && !this.knows('rewind') && this.spend('rewind', dt, 9)) return { id: 'rewind', text: GUIDE.rewind, el: '#rewind' }; }
     // Nothing written for a while: say again where to go.
     this.empty = mine.length || s.frozen ? 0 : this.empty + dt; if (goal && this.empty > 35) { if (this.empty > 45) this.empty = -30; return { id: `${g} again`, text: goal, low: true, ...(out ? { at: out } : {}) }; }
     if (l.room && !this.hinted && this.time(dt) > 75) { if (this.stuck > 88) this.stuck = -60; return { id: 'stuck', text: GUIDE.stuck, at: l.board.at, tap: true }; }

@@ -27,7 +27,7 @@ function chalked(strokes: readonly (readonly InkPoint[])[], tall: number): HTMLC
 
 /** The end: cards of text while the player's handwriting drifts past. A tap turns the card, the last one stays with a button. */
 export function credits(root: HTMLElement, hands: readonly { strokes: readonly (readonly InkPoint[])[] }[], o: { calm: boolean; done(): void; cards?: string[][]; seconds?: number }): HTMLElement {
-  const sheet = document.createElement('div'), sky = document.createElement('div'), card = document.createElement('div'), cards = o.cards ?? CREDITS, seconds = o.seconds ?? 5.2;
+  const sheet = document.createElement('div'), sky = document.createElement('div'), card = document.createElement('div'), cards = o.cards ?? CREDITS, seconds = o.seconds ?? 3.8;
   sheet.id = 'credits'; sheet.className = 'sheet'; sky.className = o.calm ? 'sky calm' : 'sky'; card.className = 'card'; card.setAttribute('role', 'status'); sheet.append(sky, card);
   const real = hands.filter(h => h.strokes.some(s => s.length > 1)).slice(-28);
   // Lanes above and below the text, so that nothing covers a word.

@@ -31,7 +31,7 @@ export const GUIDE = {
   beam: 'Well done. The beam is your bridge to the door.',
   out: 'Well done. The door is open: walk out.',
   rewind: 'Want to try something else? Hold this button to turn back time.',
-  half: 'Now write the other = on a second paper or thing.',
+  half: 'Now write the other = on a second paper or thing. It takes no extra chalk.',
   wood: 'Chalk only holds on the white paper of this thing. To pick something up, walk closer.',
   dormant: 'The × 2 counts as soon as this paper gets an = too: then its doorway is twice as big.',
   paper: 'Chalk only holds on blank white paper, not here.',
