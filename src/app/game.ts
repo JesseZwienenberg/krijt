@@ -76,7 +76,7 @@ export class Game {
   // ------------------------------------------------------------ menu
   private menu(): void {
     this.touch.reset(); this.sound.scrape(0, false); this.persist();
-    this.hud.openMenu({ title: this.world.level.title, settings: this.save.settings, rooms: rooms(LEVELS, this.save), offline: storedOffline(), install: this.install.ready ? () => void this.install.ask() : null, restart: () => this.visit(this.world.level.id), hint: this.world.level.room && this.state.solvedAt === null ? () => this.ask() : null, go: id => this.visit(id) });
+    this.hud.openMenu({ title: this.world.level.title, settings: this.save.settings, rooms: rooms(LEVELS, this.save), offline: storedOffline(), install: this.install.ready ? () => void this.install.ask() : null, restart: () => this.visit(this.world.level.id), hint: (this.world.level.room || this.world.level.id === 'finale') && this.state.solvedAt === null ? () => this.ask() : null, go: id => this.visit(id) });
   }
   private visit(id: string): void { this.open(id); this.persist(); this.enter(); }
   /** The back button of the phone. */
