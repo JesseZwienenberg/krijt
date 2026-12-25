@@ -1,7 +1,7 @@
 import type { SignKind } from '../contracts';
 import type { InkPoint } from '../render/handwriting';
 import { credits } from './credits';
-import { EMPTY_MARK, HALF, ICON, round, SIGN_ICON, stick, TICK_MARK } from './icons';
+import { CLOCK, EMPTY_MARK, HALF, ICON, round, SIGN_ICON, stick, TICK_MARK } from './icons';
 import { FIELDS, type Settings } from './settings';
 
 const el = <K extends keyof HTMLElementTagNameMap>(tag: K, id: string, cls = '', html = ''): HTMLElementTagNameMap[K] => { const e = document.createElement(tag); if (id) e.id = id; if (cls) e.className = cls; e.innerHTML = html; return e; };
@@ -22,18 +22,18 @@ const NAMES: Record<SignKind, string> = { minus: 'Write minus', equals: 'Write e
 export class Hud {
   private chalk = el('div', 'chalk'); private knob: SVGElement; private stickEl = el('div', 'stick', 'hidden', '<svg viewBox="-62 -62 124 124"><path d="M0 -57C34 -58 57 -33 56 1C55 33 32 57 -2 56C-34 55 -57 32 -56 -2C-55 -34 -31 -57 4 -57" stroke-width="2"/><circle class="knob" r="22" stroke-width="2.4"/></svg>');
   private menu = this.button('menu', 'Menu', ICON.menu); private rewindB = this.button('rewind', 'Rewind', ICON.rewind); private freezeB = this.button('freeze', 'Stop time', ICON.freeze); private contextB = this.button('context', 'Pick up', ICON.pick);
-  private page = el('div', 'pageui', 'hidden'); private signs = el('div', 'signs'); private guessEl = el('div', 'guess'); private sayEl = el('div', 'say', 'hidden'); private sheet: HTMLElement | null = null; private halfB = el('div', 'half', 'hidden', HALF);
+  private page = el('div', 'pageui', 'hidden'); private signs = el('div', 'signs'); private guessEl = el('div', 'guess'); private sayEl = el('div', 'say', 'hidden'); private backEl = el('div', 'rewound', 'hidden', CLOCK); private sheet: HTMLElement | null = null; private halfB = el('div', 'half', 'hidden', HALF);
   /** Open menu pages, the last one on top. */
   private pages: HTMLElement[] = [];
-  private sayTimer = 0; private seen = { chalk: '', context: '', go: false, guess: '', half: false };
+  private sayTimer = 0; private seen = { chalk: '', context: '', go: false, guess: '', half: false, back: '' };
   readonly debug = el('div', 'debug', 'hidden');
 
   constructor(private readonly root: HTMLElement, private readonly on: HudEvents) {
     this.knob = this.stickEl.querySelector('.knob')!;
     const back = this.button('back', 'Back', ICON.back);
-    this.page.append(this.signs, back, this.guessEl);
+    this.page.append(el('div', 'edge'), this.signs, back, this.guessEl);
     this.sayEl.setAttribute('role', 'status'); this.contextB.classList.add('hidden'); { const x = el('button', 'half-back'); x.setAttribute('aria-label', 'Take back the first half'); this.tap(x, () => on.cancelHalf()); this.halfB.append(x); }
-    root.append(this.chalk, this.stickEl, this.menu, this.rewindB, this.freezeB, this.contextB, this.halfB, this.page, this.sayEl, this.debug);
+    root.append(this.chalk, this.stickEl, this.menu, this.rewindB, this.freezeB, this.contextB, this.halfB, this.page, this.sayEl, this.backEl, this.debug);
     this.tap(this.freezeB, () => on.freeze()); this.tap(this.contextB, () => on.context()); this.tap(back, () => on.back()); this.tap(this.menu, () => this.on.pause(true));
     const hold = (v: boolean) => (e: Event): void => { e.preventDefault(); this.rewindB.classList.toggle('held', v); on.rewind(v); };
     this.rewindB.addEventListener('pointerdown', hold(true)); for (const n of ['pointerup', 'pointercancel', 'lostpointercapture']) this.rewindB.addEventListener(n, hold(false));
@@ -57,6 +57,11 @@ export class Hud {
   context(a: 'pick' | 'drop' | 'use' | null): void { const k = a ?? ''; if (k === this.seen.context) return; this.seen.context = k; this.contextB.classList.toggle('hidden', !a); if (a) { this.contextB.innerHTML = round(ICON[a]); this.contextB.setAttribute('aria-label', { pick: 'Pick up', drop: 'Put down', use: 'Use' }[a]); } }
   /** An = waits for its other side: a slip of paper says so, and the = button stands out. */
   waiting(on: boolean): void { if (on === this.seen.half) return; this.seen.half = on; this.halfB.classList.toggle('hidden', !on); this.signs.classList.toggle('half', on); }
+  /** While you rewind: how much time you have taken back, and whether there is any left. Null puts the clock away. */
+  rewound(ticks: number | null, left: number): void {
+    const s = Math.floor((ticks ?? 0) / 60), k = ticks === null ? '' : left ? `${s} s back` : 'The start'; if (ticks !== null) this.backEl.querySelector('.hand')!.setAttribute('transform', `rotate(${-ticks / 10})`);
+    if (k === this.seen.back) return; this.seen.back = k; this.backEl.classList.toggle('hidden', !k); if (k) this.backEl.querySelector('span')!.textContent = k;
+  }
   stick(s: { x: number; y: number; dx: number; dy: number } | null): void { this.stickEl.classList.toggle('hidden', !s); if (s) { this.stickEl.style.transform = `translate(${s.x}px,${s.y}px)`; this.knob.setAttribute('transform', `translate(${s.dx * 0.8} ${s.dy * 0.8})`); } }
   guess(k: SignKind | null, waiting: boolean): void {
     const key = `${k}${waiting}`; if (key === this.seen.guess) return; this.seen.guess = key;

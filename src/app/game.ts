@@ -176,7 +176,7 @@ export class Game {
     if (on && (this.page || !this.running || this.leaving >= 0)) return;
     if (on === this.rewinding > 0) return;
     this.sound.rewind(on);
-    if (on) { this.rewinding = 1e-6; this.rewound = 0; this.touch.reset(); this.queue = []; }
+    if (on) { this.rewinding = 1e-6; this.rewound = 0; this.touch.reset(); this.queue = []; this.hud.hush(); }
     else { this.rewinding = 0; this.view.backwards = false; this.show(this.teacher.rewound(this.rewound)); this.sound.painted = this.painted || this.state.solvedAt !== null; if (!this.frozen) this.sound.freeze(false); }
   }
 
@@ -389,7 +389,7 @@ export class Game {
     this.view.desk = this.page?.target.on === 'body' ? this.page.target.id : null;
     this.view.sync(this.prev, S, t, dt, this.clock, this.painted); this.foresee(); /* Behind a sheet one picture in four is enough: it saves the battery, and keeps the buttons quick on a slow phone. */ if (draw && !(this.paused && this.view.page === 0 && ++this.idle % 4)) this.view.render(shown); else this.view.aim(shown);
     if (this.running) {
-      this.showChalk(); this.hud.frozen(this.frozen); this.hud.waiting(!!this.half && this.rewinding <= 0);
+      this.showChalk(); this.hud.frozen(this.frozen); this.hud.waiting(!!this.half && this.rewinding <= 0); this.hud.rewound(this.rewinding > 0 ? this.rewound : null, this.time.length);
       if (!this.paused && this.leaving < 0 && !this.frozen && (this.unsaved += dt) > AUTOSAVE) { this.unsaved = 0; this.persist(); }
       const context = !this.page && !this.frozen && this.leaving < 0 && this.rewinding <= 0 ? contextAction(this.world, S) : null; this.hud.context(context?.do ?? null); this.lead(dt, context);
       this.sound.tick(this.frozen);

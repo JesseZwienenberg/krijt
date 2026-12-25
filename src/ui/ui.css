@@ -34,6 +34,9 @@ svg { display: block; overflow: visible; fill: none; stroke: var(--ink); stroke-
 #stick .knob { transition: none; fill: var(--paper); fill-opacity: .8; }
 
 #pageui { position: absolute; inset: 0; transition: opacity .2s; }
+/* An open page has an edge of paper around the whole view, so that you never take it for walking around, or the other way round. */
+#edge { position: absolute; inset: 13px; border: 2.4px solid var(--ink); border-radius: 26px 14px 30px 12px / 14px 28px 12px 24px; box-shadow: 0 0 0 60px var(--paper); transition: inset .25s ease-out; }
+#pageui.hidden #edge { inset: -14px; }
 #signs { position: absolute; right: max(24px, env(safe-area-inset-right)); top: 50%; transform: translateY(-50%); display: grid; gap: 12px; }
 .left #signs { right: auto; left: max(24px, env(safe-area-inset-left)); }
 #signs .round, #back { position: relative; }
@@ -47,6 +50,10 @@ svg { display: block; overflow: visible; fill: none; stroke: var(--ink); stroke-
 
 /* At the top: the lower half belongs to what you carry and to your thumbs. */
 #say { position: absolute; left: 0; right: 0; margin: 0 auto; width: fit-content; top: max(24px, env(safe-area-inset-top)); max-width: min(62vw, 600px); transform: rotate(-.6deg); padding: .15em .9em .25em; background: #23453f; color: #f5f4e6; font-size: 1.15em; line-height: 1.12; text-align: center; text-wrap: balance; border: 2px solid var(--ink); border-radius: 3px 5px 4px 6px; box-shadow: 3px 3px 0 -1px var(--ink); transition: opacity .35s; }
+
+/* The time you have taken back: at the top, away from the thumb that holds the button. */
+#rewound { position: absolute; top: max(16px, env(safe-area-inset-top)); left: 50%; transform: translateX(-50%); display: flex; align-items: center; gap: 10px; width: 184px; padding: 5px 14px 5px 6px; background: var(--paper); border: 2.4px solid var(--ink); border-radius: 36px 28px 34px 30px / 32px 36px 30px 34px; font-size: 1.3em; line-height: 1; white-space: nowrap; }
+#rewound svg { flex: none; width: 56px; height: 56px; }
 
 .sheet { position: absolute; inset: 0; display: grid; place-content: safe center; text-align: center; pointer-events: auto; padding: 24px; overflow-y: auto; touch-action: pan-y; transition: opacity .5s; }
 .sheet h1 { margin: 0; font-size: clamp(84px, 24vh, 168px); line-height: .9; letter-spacing: .02em; }
@@ -101,6 +108,7 @@ svg { display: block; overflow: visible; fill: none; stroke: var(--ink); stroke-
 @media (orientation: portrait) {
   #signs, .left #signs { top: auto; bottom: max(20px, env(safe-area-inset-bottom)); transform: none; grid-auto-flow: column; }
   #guess { bottom: 100px; }
+  #rewound { top: calc(max(24px, env(safe-area-inset-top)) + 64px); }
   #say { top: calc(max(24px, env(safe-area-inset-top)) + 64px); max-width: 88vw; }
   #half:not(.hidden) ~ #say { top: calc(max(24px, env(safe-area-inset-top)) + 70px); }
 }

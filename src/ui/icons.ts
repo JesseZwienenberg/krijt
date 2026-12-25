@@ -28,3 +28,5 @@ export const stick = (left: boolean): string =>
 export const HALF = '<svg viewBox="0 0 150 60" aria-hidden="true"><path class="disc" d="M12 7C50 2 104 4 137 7C146 20 145 42 138 53C100 57 44 58 13 53C4 40 5 19 14 6"/><path d="M22 25L48 24M23 37L49 36" stroke-width="4.5"/><path d="M66 22C68 14 82 14 82 23C82 30 74 30 74 37M74 45L74.5 45.5" stroke-width="3.4" stroke-dasharray="none"/><path d="M106 21L126 41M126 20L105 41"/></svg>';
 export const TICK_MARK = '<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M7 22L16 32L34 8" stroke-width="4"/></svg>';
 export const EMPTY_MARK = '<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 6C30 6 35 13 34 21C33 30 27 35 19 34C10 33 6 27 6 19C7 11 12 6 22 6" stroke-width="2.4"/></svg>';
+/** The clock that turns back while you rewind, with room for the seconds. */
+export const CLOCK = '<svg viewBox="-34 -34 68 68"><path class="disc" d="M0 -30C18 -31 31 -17 30 1C30 18 17 31 -1 30C-18 30 -31 17 -30 -1C-30 -18 -17 -30 2 -30"/><path d="M0 -25V-21M25 0H21M0 25V21M-25 0H-21"/><g class="hand"><path d="M0 5V-17M-5 -12L0 -18L5 -12"/></g></svg><span></span>';

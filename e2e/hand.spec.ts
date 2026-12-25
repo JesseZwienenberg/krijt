@@ -72,3 +72,11 @@ test('a swipe to look around is not the second half of an =, one level stroke is
   await p.stroke([370, 210], [560, 204]); await expect.poll(whole).toBe(true);
   expect(p.errors).toEqual([]);
 });
+
+test('a clock counts back while you rewind, also when you only stood still', async ({ page }) => {
+  const p = await Player.open(page), clock = page.locator('#rewound'); await p.start(); await page.waitForTimeout(3000); await expect(clock).toBeHidden();
+  const b = (await page.locator('#rewind').boundingBox())!, touch = (type: 'pointerdown' | 'pointerup'): Promise<void> => page.locator('#rewind').dispatchEvent(type, { clientX: b.x + 30, clientY: b.y + 30, isPrimary: true });
+  await touch('pointerdown'); await expect(clock).toBeVisible(); await expect(clock).toContainText(/\d+ s back|The start/); await expect(clock).toHaveText('The start', { timeout: 15_000 });
+  const c = (await clock.boundingBox())!; expect(c.y + c.height).toBeLessThan(b.y);
+  await touch('pointerup'); await expect(clock).toBeHidden(); expect(p.errors).toEqual([]);
+});
