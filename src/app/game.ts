@@ -217,7 +217,7 @@ export class Game {
     this.leanEye = pageEye(frame, this.eye.quat, PAGE_TALL * frame.scale, this.fov, wall && wall.kind !== 'cat' ? wall.dist : Infinity);
     this.freeze(true); this.touch.reset(); this.hud.mode('write'); this.hud.hush(); this.view.future.set([]); this.future = '';
   }
-  private closePage(): void { const p = this.page; if (!p) return; this.page = null; this.sound.chalkUp(); this.view.writing(null); this.hud.mode('play'); if (p.thawAfter) this.freeze(false); }
+  private closePage(): void { const p = this.page; if (!p) return; this.page = null; this.bent = true; this.sound.chalkUp(); this.view.writing(null); this.hud.mode('play'); if (p.thawAfter) this.freeze(false); }
 
   /** The page of a floor or a ceiling can lie a quarter or half turn from how it looks to you. This turns strokes upright, or back. */
   private turned(raw: InkPoint[][], back = false): InkPoint[][] {
@@ -357,7 +357,7 @@ export class Game {
     if (!document.hidden && !this.held) this.advance(raw);
   }
   /** Seconds left in which the head goes back to the horizon after a doorway. */
-  private upright = 0;
+  private upright = 0; private bent = false;
   /** Tests hold the clock and advance it themselves. */
   held = false;
   advance(raw: number, draw = true): void {
@@ -366,6 +366,8 @@ export class Game {
     const look = this.touch.takeLook(dt), s = this.save.settings, k = (s.sensitivity * 2.6) / Math.max(innerWidth, 420);
     const intent: Intent = { move: this.running && !this.paused ? this.touch.walk() : [0, 0], look: [look[0] * k, look[1] * k * (s.invert ? 1 : -1)], commands: [] };
     if (look[0] || look[1] || this.page) this.upright = 0;
+    // Whoever bent over a page and walks on looks ahead again.
+    if (look[1]) this.bent = false; else if (this.bent && !this.page && Math.hypot(...intent.move) > 0.5) { this.bent = false; if (Math.abs(this.state.player.pitch) > 0.35) this.upright = 1.4; }
     if (this.upright > 0 && !this.rewinding && !this.paused && !this.frozen && this.leaving < 0) { this.upright -= dt; intent.look[1] -= this.state.player.pitch * (1 - Math.exp(-dt * 3.2)); }
 
     if (this.rewinding > 0) {

@@ -74,10 +74,10 @@ export class Guide {
     if (mine.some(q => q.kind === 'equals' && !q.b) && !this.knows('half')) { if (this.spend('half', dt, 9)) return { id: 'half', text: GUIDE.half }; }
     const goal = GOALS[l.id], g = `goal ${l.id}`;
     if (mine.length) this.learn(g);
-    if (goal && !this.knows(g)) { this.goal += dt; if (this.goal > 3 + goal.length * 0.07) this.learn(g); return { id: g, title: l.title, text: goal, low: true, ...(l.id === 'finale' ? { at: [0, 2.7, -10] as V3 } : out ? { at: out } : {}) }; }
+    if (goal && !this.knows(g)) { this.goal += dt; if (this.goal > 3 + goal.length * 0.07) this.learn(g); return { id: g, title: l.title, text: goal, ...(l.id === 'r1-joint-effort' ? {} : { low: true }), ...(l.id === 'finale' ? { at: [0, 2.7, -10] as V3 } : out ? { at: out } : {}) }; }
     if (s.frozen && mine.length && !this.knows('edit') && this.spend('edit', dt, 8)) { return { id: 'edit', text: GUIDE.edit, el: '#freeze' }; }
     if (l.id === 'r1-joint-effort' && mine.length === 1 && !s.frozen && this.calm > 2.5 && !this.knows('weak') && this.spend('weak', dt, 8)) return { id: 'weak', text: GUIDE.weak, at: targetFrame(w, s, mine[0]!.a).at };
-    if (n.context?.do === 'pick' && !this.knows('pick')) return { id: 'pick', text: GUIDE.pick, el: '#context', at: s.bodies[n.context.id]!.pos };
+    if (n.context?.do === 'pick' && l.id !== 'r1-joint-effort' && !this.knows('pick')) return { id: 'pick', text: GUIDE.pick, el: '#context', at: s.bodies[n.context.id]!.pos };
     if (p.holding && !this.knows('drop') && this.spend('drop', dt, 6)) return { id: 'drop', text: GUIDE.drop, el: '#context' };
     if (!s.frozen && l.chalk > 0 && chalkUsed(s) >= l.chalk) { this.wrote += dt; if (this.wrote > 14 && !this.knows('rewind') && this.spend('rewind', dt, 9)) return { id: 'rewind', text: GUIDE.rewind, el: '#rewind' }; }
     // Nothing written for a while: say again where to go.
