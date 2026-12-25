@@ -67,8 +67,10 @@ test('a swipe to look around is not the second half of an =, one level stroke is
     const g = window.krijt! as unknown as { queue: unknown[]; openPage(t: unknown): void }; g.queue.push({ t: 'write', kind: 'equals', target: { on: 'surface', id: 'wall', u: 0, v: 0 }, ink: 0 }, { t: 'freeze', on: true });
     await new Promise(r => setTimeout(r, 400)); g.openPage({ on: 'surface', id: 'ceiling', u: 0, v: 0 });
   });
-  const whole = (): Promise<boolean> => page.evaluate(() => !!window.krijt!.state.signs[0]?.b); await page.waitForTimeout(1200);
-  await p.stroke([420, 300], [500, 120]); await page.waitForTimeout(1800); expect(await whole()).toBe(false); await expect(page.locator('#pageui')).toBeVisible();
+  const whole = (): Promise<boolean> => page.evaluate(() => !!window.krijt!.state.signs[0]?.b);
+  // A page takes a stroke when you lean over it and nothing is crumbling. On a slow machine that can take seconds.
+  const blank = (): Promise<unknown> => page.waitForFunction(() => { const g = window.krijt! as unknown as { lean: number; page: { raw: unknown[]; crumble: number } | null }; return g.lean > 0.9 && g.page && !g.page.raw.length && g.page.crumble < 0; });
+  await blank(); await p.stroke([420, 300], [500, 120]); await page.waitForFunction(() => (window.krijt! as unknown as { page: { crumble: number } }).page.crumble >= 0); await blank(); expect(await whole()).toBe(false); await expect(page.locator('#pageui')).toBeVisible();
   await p.stroke([370, 210], [560, 204]); await expect.poll(whole).toBe(true);
   expect(p.errors).toEqual([]);
 });
