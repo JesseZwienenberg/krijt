@@ -73,6 +73,6 @@ export const wardrobe: LevelData = {
   solvedBy: 'button',
   dressing,
   sun: [-0.7, -0.6, -0.36],
-  board: { at: [1.75, 2.0, BACK + 0.05], normal: '+z', size: [1.35, 1.3], text: ['8 > 2', 'so: do not push'], hints: ['What holds a wardrobe down?', 'The button is where nothing ever falls. Usually.', 'One straight stroke, on the paper on its doors: −'] },
+  board: { at: [1.75, 2.0, BACK + 0.05], normal: '+z', size: [1.6, 1.4], text: ['Way out: behind', 'the wardrobe.', '8 > 2: too heavy', 'to push.'], hints: ['The way out is behind the wardrobe. It is too heavy to push, so it has to move in another way.', 'Look up: the button that opens the door is on the ceiling, right above the wardrobe.', 'Tap the paper on the wardrobe and draw one straight stroke: −. Then it falls up.'] },
   cat: { at: [-2.5, H, -2.9], ry: 0.5, ceiling: true },
 };

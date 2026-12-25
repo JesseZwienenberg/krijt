@@ -24,14 +24,14 @@ Ways out:
 
 | Question | Answer | Situations |
 |---|---|---|
-| Can you get out with all 2 chalk? | Yes | 26,467 |
-| Can you get out with 1 chalk? | No way out found | 23,878 |
-| Can you get out without a − on the crate? | No way out found | 15,473 |
-| Can you get out without a − on the table? | No way out found | 13,947 |
+| Can you get out with all 2 chalk? | Yes | 149,434 |
+| Can you get out with 1 chalk? | No way out found | 140,164 |
+| Can you get out without a − on the crate? | No way out found | 78,253 |
+| Can you get out without a − on the table? | No way out found | 65,042 |
 
 Ways out:
 
-- 2 chalk, about 6 s of walking and waiting: − crate + − table
+- 2 chalk, about 6 s of walking and waiting: − crate, then − crate + − table
 
 ## The Umbrella
 
@@ -39,14 +39,14 @@ Ways out:
 
 | Question | Answer | Situations |
 |---|---|---|
-| Can you get out with all 1 chalk? | Yes | 25,406 |
-| Can you get out with 0 chalk? | No way out found | 9,497 |
-| Can you get out without a − on the crate? | No way out found | 9,571 |
-| Can you get out without the crate? | No way out found | 281 |
+| Can you get out with all 1 chalk? | Yes | 123,919 |
+| Can you get out with 0 chalk? | No way out found | 35,431 |
+| Can you get out without a − on the crate? | No way out found | 35,656 |
+| Can you get out without the crate? | No way out found | 582 |
 
 Ways out:
 
-- 1 chalk, about 6 s of walking and waiting: − crate
+- 1 chalk, about 5 s of walking and waiting: − crate
 
 ## Equilibrium
 
@@ -54,14 +54,15 @@ Ways out:
 
 | Question | Answer | Situations |
 |---|---|---|
-| Can you get out with all 1 chalk? | Yes | 6,832 |
-| Can you get out with 0 chalk? | No way out found | 21 |
-| Can you get out without a − on the trunk? | No way out found | 42 |
+| Can you get out with all 1 chalk? | Yes | 18,632 |
+| Can you get out with 0 chalk? | No way out found | 42 |
+| Can you get out without a − on the trunk? | No way out found | 84 |
 
 Ways out:
 
-- 1 chalk, about 4 s of walking and waiting: − trunk
 - 1 chalk, about 4 s of walking and waiting: − trunk, then − four
+- 1 chalk, about 4 s of walking and waiting: − trunk
+- 1 chalk, about 6 s of walking and waiting: − trunk, then − one
 
 After the − on your own trunk, a − on the other pan also brings you back. That is the same thought about balance.
 
@@ -86,13 +87,14 @@ Ways out:
 
 | Question | Answer | Situations |
 |---|---|---|
-| Can you get out with all 1 chalk? | Yes | 57,828 |
-| Can you get out with 0 chalk? | No way out found | 7,506 |
-| Can you get out without a doorway in the ceiling? | No way out found | 45,795 |
+| Can you get out with all 1 chalk? | Yes | 352,513 |
+| Can you get out with 0 chalk? | No way out found | 16,905 |
+| Can you get out without a doorway in the ceiling? | No way out found | 134,166 |
 
 Ways out:
 
-- 1 chalk, about 6 s of walking and waiting: = ceiling~floor, then = floor~wall
+- 1 chalk, about 5 s of walking and waiting: = ceiling~floor, then = floor~wall
+- 1 chalk, about 8 s of walking and waiting: = ceiling~floor, then = floor~wall, then − crate
 
 The crate is not needed: you can fall through the floor yourself, move the sign, and break the planks in person. That is the same idea, and a better story, so it stays.
 
@@ -203,12 +205,12 @@ Ways out:
 
 | Question | Answer | Situations |
 |---|---|---|
-| Can you get out with all 2 chalk? | Yes | 136,175 |
-| Can you get out with 1 chalk? | No way out found | 107,834 |
-| Can you get out without walking on the ceiling? | No way out found | 127,887 |
+| Can you get out with all 2 chalk? | Yes | 211,379 |
+| Can you get out with 1 chalk? | No way out found | 178,855 |
+| Can you get out without walking on the ceiling? | No way out found | 204,728 |
 
 Ways out:
 
-- 2 chalk, about 19 s of walking and waiting: = tall-east~tall-south + − tall-south
+- 2 chalk, about 14 s of walking and waiting: = tall-east~tall-south + − tall-south
 
 Taking back the − of the bookcase first, and then falling on top of it, also works. It needs the same insight about what he wrote, so it stays.

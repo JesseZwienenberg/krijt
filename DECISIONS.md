@@ -72,7 +72,10 @@ One line per choice that the brief left open.
 - Ink: a button on a floor is low, with a slope around it, because things slide onto it. On a ceiling it sticks out, so that you see it.
 - The start of the game explains itself in plain words, against sections 6 and 11 of the brief: Jesse played it, did not know what to do, and asked for more help at the start. `src/app/guide.ts` leads through the hall, the corridor and The Wardrobe step by step, says once per room where the way out is and what is new, and points at the blackboard after 75 seconds. It can be switched off in the settings.
 - Chalk used is the most that was in use in this attempt, so a sign that was wiped off still counts, and what was rewound does not.
+- School: Jesse found the start unclear, so every blackboard now states the goal in plain words, and the three hints say what is in the way, what to look at, and nearly the answer. This wins from the riddles in the brief.
 - Hand: Mr. Kwast's lines appear at the top and not at the bottom, because the lower half belongs to what you carry and to your thumbs. They leave as soon as they can be read.
 - Hand: in portrait the sign buttons lie in a row at the bottom, so that they do not cover the page you write on.
 - Hand: picking up is drawn as a hand under a box and putting down as a box above the floor. A blind player read an arrow up as climbing.
+- School: The Endless Fall is about saving up speed and not about aiming. So its papers are as large as one doorway, the opening is wider than the paper opposite, and the falling happens beside the line of the shot.
 - Hand: the "= ?" slip lies beside the chalk and only its × takes a touch. In the middle it lay over the ceiling paper that a blind player wanted to write on.
+- Hand: the second half of an = has to be one to four roughly level strokes above each other. A blind player who did not see the open page swiped to look around, and that counted as the second =.

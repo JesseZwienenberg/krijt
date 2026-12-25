@@ -35,6 +35,6 @@ export const seesaw: LevelData = {
     prop('lamp', [-1.6, H, 4], 0, { drop: 1.1 }), prop('lamp', [1.6, H, -6], 0, { drop: 1.1 }), prop('clock', [-2.1, 4.4, Z0], 0), prop('chair', [-3.4, 0, 0.7], EAST, {}, 1.7),
   ],
   sun: [0.62, -0.7, -0.36],
-  board: { at: [-2.2, FAR + 1.7, Z0 + 0.05], normal: '+z', size: [1.6, 1.3], text: ['16 × 2 = ?', '1 × 4 = 4'], hints: ['What counts more: the mass, or where you put it?', 'Twice as wide, twice as high, twice as deep. That is not two crates.', 'Put the crate on the last tray, and only then write ×2 on it.'] },
+  board: { at: [-2.2, FAR + 1.7, Z0 + 0.05], normal: '+z', size: [1.6, 1.3], text: ['Balance the beam', 'and walk across.', '16 × 2 = ? × 4'], hints: ['The beam is your bridge, but only in balance. On the far side hang 16 crates, and you have one.', 'The last tray counts the most. And ×2 makes a crate twice as big, which is 8 times as heavy.', 'Put the crate on the last tray first. Then write ×2 on it, because after that you cannot lift it.'] },
   cat: { at: [1.6, FAR, -5.6], ry: -0.2 },
 };
