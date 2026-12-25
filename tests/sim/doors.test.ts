@@ -90,3 +90,12 @@ it('passing is exact when time runs backwards', () => {
   for (let i = 0; i < 200; i++) { seen.push(structuredClone(t.state)); run(t, 1, { move: [0.3, 1] }); }
   while (seen.length) { t.back(); expect(t.state).toEqual(seen.pop()); }
 });
+
+it('keeps whatever falls for ever, however small and fast', () => {
+  for (const scale of [1, 0.5, 0.25]) for (let z = -0.7; z <= 0.7; z += 0.1) {
+    const t = game(closed({ bodies: [crate('c', [0, 4 + z, z])] })); t.state.bodies.c!.scale = scale;
+    write(t, 'equals', { on: 'surface', id: '+y', u: 0, v: 0 }); write(t, 'equals', { on: 'surface', id: '-y', u: 0, v: 0 });
+    for (let i = 0; i < 900; i++) { run(t, 1); const y = t.state.bodies.c!.pos[1]; if (y < -0.6 || y > S + 0.6) throw new Error(`size ${scale}, z ${z}: lost at ${y} after ${i} ticks`); }
+    expect(t.state.bodies.c!.vel[1]).toBeLessThan(-20);
+  }
+});

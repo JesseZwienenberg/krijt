@@ -1,4 +1,4 @@
-import type { SimEvent, V3, WorldState } from '../contracts';
+import { TICK, type SimEvent, type V3, type WorldState } from '../contracts';
 import { add, boxAt, dot, overlaps, sweep, type Box } from './geom';
 import { bodyBox, bodyScale, mouthOn, playerBox, playerHalf, type Mouth } from './laws';
 import { composeDir } from './rot';
@@ -135,12 +135,12 @@ export class Space {
     for (const id of w.bodyIds) {
       const b = s.bodies[id]!;
       if (b.broken || id === p.holding) continue;
-      const g = this.crossed(id, bodyBox(w, s, id), b.pos);
+      const g = this.crossed(id, bodyBox(w, s, id), b.pos, b.vel);
       if (!g) continue;
       b.pos = mapPoint(g, b.pos); b.vel = capped(mapDir(g, b.vel), g.k); this.carry(id, g);
       ev.push({ t: 'passed', who: id, sign: g.a.sign, from: g.a.which, scale: g.k, flipped: g.flip });
     }
-    const g = this.crossed('player', playerBox(s), p.pos);
+    const g = this.crossed('player', playerBox(s), p.pos, p.vel);
     if (!g) return;
     const k = p.scale * g.k, h = playerHalf(k), to = mapPoint(g, p.pos), cut = this.gates.find(o => o.a === g.b)!.cut;
     // The player stays upright, so there may be less room than for something that turns along: keep inside the mouth, then step out.
@@ -165,10 +165,11 @@ export class Space {
     ev.push({ t: 'passed', who: 'player', sign: g.a.sign, from: g.a.which, scale: g.k, flipped: g.flip });
   }
   private carry(id: string, g: Gate): void { const b = this.s.bodies[id]!; b.scale *= g.k; if (g.flip) b.grav = (b.grav * -1) as 1 | -1; b.rot = composeDir(b.rot, d => mapDir(g, d)); }
-  private crossed(who: string, box: Box, c: V3): Gate | null {
+  /** At full speed something small can be all the way through within one tick, so one step of depth still counts. */
+  private crossed(who: string, box: Box, c: V3, v: V3): Gate | null {
     for (const g of this.gates) {
       const q = add(c, g.a.at, -1), [front] = ends(box, g.a, g.a.out);
-      if (dot(q, g.a.out) < 0 && front > -1e-6 && Math.abs(dot(q, g.a.right)) < g.a.size[0] / 2 && Math.abs(dot(q, g.a.up)) < g.a.size[1] / 2 && this.may(who, g)) return g;
+      if (dot(q, g.a.out) < 0 && front > -1e-6 - Math.max(0, -dot(v, g.a.out)) * TICK && Math.abs(dot(q, g.a.right)) < g.a.size[0] / 2 && Math.abs(dot(q, g.a.up)) < g.a.size[1] / 2 && this.may(who, g)) return g;
     }
     return null;
   }
