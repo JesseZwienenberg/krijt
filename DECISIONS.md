@@ -68,3 +68,4 @@ One line per choice that the brief left open.
 - Hand: Mr. Kwast's lines appear at the top and not at the bottom, because the lower half belongs to what you carry and to your thumbs. They leave as soon as they can be read.
 - Hand: in portrait the sign buttons lie in a row at the bottom, so that they do not cover the page you write on.
 - Hand: picking up is drawn as a hand under a box and putting down as a box above the floor. A blind player read an arrow up as climbing.
+- School: The Endless Fall is about saving up speed and not about aiming. So its papers are as large as one doorway, the opening is wider than the paper opposite, and the falling happens beside the line of the shot.

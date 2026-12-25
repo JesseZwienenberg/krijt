@@ -10,7 +10,7 @@ import { SOLUTIONS } from './solutions';
  */
 const REST = 9, S = 60;
 /** Answers to something the player just tried. These come every time, one line after the other, and do not wait. */
-const ALWAYS = new Set<LineKey>(['cat', 'mixed', 'sameTarget', 'sameSign', 'noRoom', 'notYours', 'pairLimit', 'noPaper']);
+const ALWAYS = new Set<LineKey>(['cat', 'mixed', 'sameTarget', 'sameSign', 'noRoom', 'notYours', 'pairLimit', 'noPaper', 'bent']);
 /** True in every room, so once per sitting is enough. */
 const ONCE = new Set<LineKey>(['carry', 'held', 'linked', 'firstDoor', 'crateThrough', 'dropped', 'roof', 'bump', 'ceiling', 'idleSign', 'bigCrate']);
 /** Too good to miss: these do not wait for the last line to fade. */
@@ -22,7 +22,7 @@ const ways = (s: WorldState, out: Set<string>): void => { for (const g of s.sign
 
 export class Teacher {
   private told = new Map<LineKey, number>(); private next = 0; private ticks = 0;
-  private air = 0; private still = 0; private pushed = 0; private passes: number[] = []; private erased = 0; private shy = 0; private count = new Map<string, number>(); private falls = new Map<string, number>();
+  private air = 0; private shot = 0; private still = 0; private pushed = 0; private passes: number[] = []; private erased = 0; private shy = 0; private count = new Map<string, number>(); private falls = new Map<string, number>();
   private pokes = 0; private way = new Set<string>();
 
   /** A new visit to a room. */
@@ -98,7 +98,7 @@ export class Teacher {
         break;
       case 'picked': yield 'carry'; break;
       case 'dropped': if (bodyMass(w, s, e.id) > 1) yield 'tooHeavy'; break;
-      case 'landed': if (e.who === 'player') { if (p.grav < 0) yield 'bump'; } else if (bodyGrav(s, e.who) < 0) yield 'roof'; else if (e.speed > 5) yield 'dropped'; break;
+      case 'landed': if (e.who === 'player') { if (p.grav < 0) yield 'bump'; } else if (bodyGrav(s, e.who) < 0) yield 'roof'; else if (e.speed > 5 && w.level.id !== 'r2-endless-fall') yield 'dropped'; break;
       default: break;
     }
 
@@ -127,12 +127,18 @@ export class Teacher {
         break;
       }
       case 'r2-here-is-there': if (ev.some(e => e.t === 'mech' && e.id === 'button' && !e.active)) yield 'buttonLeft'; break;
-      case 'r2-endless-fall':
+      case 'r2-endless-fall': {
+        // How fast something was going towards the planks a tick ago, for when they stop it.
+        const planks = w.level.mechanisms.find(m => m.type === 'barricade')!, near = (z: number, half: number): boolean => z - half < planks.max[2] + 0.1;
+        const hit = near(b.crate!.pos[2], 0.4) ? -b.crate!.vel[2] : near(p.pos[2], 0.25) ? -p.vel[2] : 0, fast = Math.max(-b.crate!.vel[2], -p.vel[2]);
+        if (!s.mechs.planks!.active && this.shot > 5 && hit < 1 && fast < 1) yield 'bent';
+        this.shot = fast;
         for (const e of ev) {
           if (e.t === 'passed' && e.who === 'crate') { const n = (this.falls.get('crate') ?? 0) + 1; this.falls.set('crate', n); if (n === 5) yield 'loops'; }
           if (e.t === 'broke') yield Math.hypot(...p.vel) > 10 ? 'smashYou' : 'smash';
         }
         break;
+      }
       case 'r2-twins': {
         const links = s.signs.some(g => g.kind === 'equals' && g.b);
         if (links && b.twin!.pos[2] < -0.5 && b.twin!.pos[2] > -1.2 && b.mine!.pos[2] < -1.2) yield 'oneShort';

@@ -56,9 +56,17 @@ it('Here Is There: the button closes again when you walk off it', () => {
 });
 
 it('The Endless Fall: one fall is not enough', () => {
-  const p = at('r2-endless-fall').walk(-1.6, -0.4).toward(-1.6, -1.5).pick('crate').write('equals', paper('ceiling'), paper('floor')).walk(-0.36, 0).face(EAST).drop();
+  const p = at('r2-endless-fall').walk(-2.9, -0.5).toward(-2.9, -1.7).pick('crate').write('equals', paper('ceiling'), paper('floor')).walk(-2.15, 0).face(EAST).drop();
   p.until(s => s.bodies.crate!.vel[1] < -11).move(p.sign('equals'), 0, paper('wall', 0, -0.5)).wait(120);
   expect(p.had('broke')).toBe(false);
+});
+
+it('The Endless Fall: a crate that is fast enough breaks the planks, wherever the signs are on their papers', () => {
+  for (const u of [-1, 0, 1]) for (const v of [-1.5, 0, 1.5]) for (const speed of [18.2, 23, 28]) {
+    const p = at('r2-endless-fall').walk(-2.9, -0.5).toward(-2.9, -1.7).pick('crate').write('equals', paper('floor', u / 2, v / 2), paper('ceiling', -u / 2, -v / 2)).walk(-2.15, 0).face(EAST).drop();
+    p.until(s => s.bodies.crate!.vel[1] < -speed).move(p.sign('equals'), 1, paper('wall', u / 2, v)).wait(120);
+    expect(p.had('broke'), `u ${u}, v ${v}, ${speed} m/s`).toBe(true);
+  }
 });
 
 it('Twins: one push is 2 m, and that is not enough', () => {

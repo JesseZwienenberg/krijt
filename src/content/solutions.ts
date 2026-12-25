@@ -28,7 +28,7 @@ export const SOLUTIONS: Solution[] = [
   },
   {
     level: 'r2-endless-fall', name: 'save it up, then aim', play: p => {
-      p.walk(-1.6, -0.4).toward(-1.6, -1.5).pick('crate').write('equals', paper('floor'), paper('ceiling')).walk(-0.36, 0).face(-Math.PI / 2).drop();
+      p.walk(-2.9, -0.5).toward(-2.9, -1.7).pick('crate').write('equals', paper('floor'), paper('ceiling')).walk(-2.15, 0).face(-Math.PI / 2).drop();
       p.until(s => s.bodies.crate!.vel[1] < -19).move(p.sign('equals'), 1, paper('wall', 0, -0.5)).until(s => s.mechs.planks!.active).erase(p.sign('equals'));
       p.walk(0.6, -2.6).walk(0.9, -4.4).walk(2.4, -4.9).leave(2.4, -8.2);
     }, chalk: 0,
@@ -36,7 +36,7 @@ export const SOLUTIONS: Solution[] = [
   {
     // Found by the solver, and kept: the player is something that can be thrown, too.
     level: 'r2-endless-fall', name: 'in person', play: p => {
-      p.write('equals', paper('floor'), paper('ceiling')).go(-Math.PI / 2, s => s.player.pos[0] > 0.3).until(s => s.player.vel[1] < -19).move(p.sign('equals'), 1, paper('wall', 0, -0.5));
+      p.write('equals', paper('floor'), paper('ceiling')).walk(-2.6, 0).go(-Math.PI / 2, s => s.player.pos[0] > -1.4).until(s => s.player.vel[1] < -19).move(p.sign('equals'), 1, paper('wall', 0, -0.5));
       p.until(s => s.mechs.planks!.active).until(s => s.player.grounded).wait(30).walk(2.4, -4.9).leave(2.4, -8.2);
     },
   },

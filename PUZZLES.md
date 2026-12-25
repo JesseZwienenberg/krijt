@@ -86,13 +86,14 @@ Ways out:
 
 | Question | Answer | Situations |
 |---|---|---|
-| Can you get out with all 1 chalk? | Yes | 57,828 |
-| Can you get out with 0 chalk? | No way out found | 7,506 |
-| Can you get out without a doorway in the ceiling? | No way out found | 45,795 |
+| Can you get out with all 1 chalk? | Yes | 352,513 |
+| Can you get out with 0 chalk? | No way out found | 16,905 |
+| Can you get out without a doorway in the ceiling? | No way out found | 134,166 |
 
 Ways out:
 
-- 1 chalk, about 6 s of walking and waiting: = ceiling~floor, then = floor~wall
+- 1 chalk, about 5 s of walking and waiting: = ceiling~floor, then = floor~wall
+- 1 chalk, about 8 s of walking and waiting: = ceiling~floor, then = floor~wall, then − crate
 
 The crate is not needed: you can fall through the floor yourself, move the sign, and break the planks in person. That is the same idea, and a better story, so it stays.
 
