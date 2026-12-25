@@ -39,7 +39,7 @@ export const unevenDoor: LevelData = {
     prop('clock', [-2, UP + 3.4, Z0], 0), prop('satchel', [3.9, STEP, 5.6], WEST, {}, 2), prop('papers', [0, 0, 0.4], 0, { n: 10, w: 3.4, d: 5, seed: 17 }),
   ],
   sun: [-0.3, -0.88, -0.36],
-  board: { at: [W - 0.05, 2, 4.6], normal: '-x', size: [1.7, 1.3], text: ['2 × size, 2 × speed', '2² × height'], hints: ['How high do you come up if you come out twice as fast?', 'Drop into the small mouth, rise from the big one. Up there you are too tall, but signs can be moved.', 'On the ledge, look at the back of the wall. Move the = and the ×2 there, and walk in through the big mouth.'] },
+  board: { at: [W - 0.05, 2, 4.6], normal: '-x', size: [1.7, 1.3], text: ['Get up to the ledge.', 'Then fit through', 'the door.'], hints: ['The way out is on the ledge, much higher than you can climb.', 'Things come out of a ×2 opening twice as big and twice as fast. That throws you up high.', 'Join the two papers on the floor, with ×2 on the large one, and drop into the small one. On the ledge, do the same on the back of the wall.'] },
   cat: { at: [0.5, UP, -4], ry: 0.2 },
   notes: [{ note: 'round', at: [-W + 0.01, UP + 0.6, -7], normal: '+x', size: [0.34, 0.34] }],
 };

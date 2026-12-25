@@ -42,6 +42,6 @@ export const equilibrium: LevelData = {
     prop('clock', [2.8, 6.2, -S], 0), prop('map', [2.7, 2.2, -S], 0),
   ],
   sun: [-0.6, -0.7, -0.2],
-  board: { at: [-S + 0.05, 1.75, 0], normal: '+x', size: [1.4, 1.1], text: ['2 + 3 = 4 + 1'], hints: ['What must change before anything moves?', 'And what must change before it stops?', 'Write − on your trunk. Just before the door, stop time and erase it.'] },
+  board: { at: [-S + 0.05, 1.75, 0], normal: '+x', size: [1.4, 1.1], text: ['Stop the lift', 'at the door.', '2 + 3 = 4 + 1'], hints: ['The way out is the door above you. It only opens when your lift stands still in front of it.', 'Both sides weigh 5, so nothing moves. Make the trunk beside you lighter, and you go up.', 'Write − on your trunk. Just before the door, stop time and tap the − to erase it.'] },
   cat: { at: [0.7, H, -0.7], ry: 0.5, ceiling: true },
 };

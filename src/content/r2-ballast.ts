@@ -38,7 +38,7 @@ export const ballast: LevelData = {
     prop('lamp', [0, H, 1.8], 0, { drop: 3 }), prop('papers', [0, 0, 1.6], 0, { n: 8, w: 1.8, d: 2, seed: 14 }), prop('ladder', [-W, 0, 1.4], EAST, { h: 3.4 }),
   ],
   sun: [0.66, -0.66, -0.34],
-  board: { at: [-2.1, 1.75, E + 0.05], normal: '+z', size: [1.5, 1.2], text: ['1 + 2 = 3'], hints: ['What does the platform weigh, with you on it?', 'In balance, one crate more takes you down, and one crate less takes you up.', 'Link platform and trunk, − on the trunk, ride down with the crate. Then − on the crate, and let it go at the door.'] },
+  board: { at: [-2.1, 1.75, E + 0.05], normal: '+z', size: [1.5, 1.2], text: ['1. Down: the key', '2. Halfway up:', 'the door'], hints: ['The door is halfway down the shaft. It is locked, and the key is at the very bottom.', 'Let the caged trunk lift the platform: = on both, − on the trunk. With you on it, it hovers. A crate in your arms makes it sink.', 'At the bottom, write − on the crate you hold. You rise. Let go of it just before the door.'] },
   cat: { at: [2.3, 0, -0.5], ry: -0.2 },
   notes: [{ note: 'door', at: [-1.5, 0.5, Z1 - 0.01], normal: '-z', size: [0.34, 0.34] }],
 };
