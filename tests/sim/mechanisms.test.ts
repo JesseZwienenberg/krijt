@@ -56,6 +56,12 @@ describe('The Seesaw', () => {
     write(t, 'double', on('c')); run(t, 240); expect(t.state.mechs.s).toEqual({ active: true, value: 0 }); expect(t.state.bodies.c!.pos[1]).toBeCloseTo(3.8, 3);
     t.state.player.pos = [3, 3.9, 0]; run(t, 60); expect(t.state.player.pos[1]).toBeCloseTo(3.85, 3);
   });
+  it('comes into balance whoever stands on the plank', () => {
+    for (const x of [-3, 3]) {
+      const t = game(level), beam = level.mechanisms[0]! as never; run(t, 200); t.state.player.pos = [x, beamTop(beam, -1, x) + 0.86, 0]; run(t, 10);
+      write(t, 'double', on('c')); run(t, 240); expect(t.state.mechs.s).toEqual({ active: true, value: 0 }); expect(t.state.player.pos[1]).toBeCloseTo(3.85, 2);
+    }
+  });
   it('tips over for too much', () => { const t = game(level); run(t, 100); t.state.bodies.c!.scale = 1; t.world.body.c!.mass = 2; write(t, 'double', on('c')); run(t, 300); expect(t.state.mechs.s).toEqual({ active: false, value: 1 }); t.world.body.c!.mass = 1; });
 });
 

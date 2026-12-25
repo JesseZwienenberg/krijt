@@ -43,10 +43,11 @@ export function seesaw(w: World, s: WorldState, m: Beam): void {
     }
     turn += bodyMass(w, s, id) * d; loaded = true;
   }
-  const me = playerBox(s);
+  // In balance the pin falls in, whoever stands on the plank: nobody has to hurry across.
+  const even = loaded && Math.abs(turn) < 1e-6, me = playerBox(s);
   if (s.player.grav > 0 && was.some(t => on(me, t))) { const held = s.player.holding; riders.push({ box: me, pos: s.player.pos }); turn += (PLAYER.mass * s.player.scale ** 3 + (held ? bodyMass(w, s, held) * bodyGrav(s, held) : 0)) * (s.player.pos[ax] - m.pivot[ax]); }
 
-  const to = loaded && Math.abs(turn) < 1e-6 ? 0 : Math.sign(turn), step = 0.7 * TICK;
+  const to = even || (loaded && Math.abs(turn) < 1e-6) ? 0 : Math.sign(turn), step = 0.7 * TICK;
   st.value += Math.sign(to - st.value) * Math.min(step, Math.abs(to - st.value));
   if (to === 0 && Math.abs(st.value) < 1e-9) { st.value = 0; st.active = true; }
   if (st.value === before && !st.active) return;
