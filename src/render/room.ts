@@ -67,18 +67,26 @@ export function drawSolids(d: Drawing, level: LevelData): void {
   drawEdges(d, solids, near, inside);
 }
 
-/** Panes: returns their drawing, for the glass material; the outline goes with the other lines. */
-export function drawGlass(lines: Drawing, level: LevelData): Drawing {
-  const d = new Drawing();
-  lines.weight = 0.8;
+/** Panes in iron frames. Returns the panes themselves, for the glass material: `uv` runs in metres over a pane, `size` is how big it is, and which of two glints it has. */
+export function drawGlass(d: Drawing, level: LevelData): THREE.BufferGeometry {
+  const pos: number[] = [], uv: number[] = [], size: number[] = [];
+  d.weight = 0.8;
   for (const s of level.solids) if (s.look === 'glass') {
-    const [w, h, l] = s.max.map((c, i) => c - s.min[i]!) as V3, m = new THREE.Matrix4().makeTranslation(...(s.min.map((c, i) => (c + s.max[i]!) / 2) as V3)), g = new THREE.BoxGeometry(w, h, l);
-    d.geo(g, m, 'paper', KIND.plain, 0);
-    const e = new THREE.EdgesGeometry(g).applyMatrix4(m).attributes.position!.array;
-    for (let i = 0; i < e.length; i += 6) lines.edge(e[i]!, e[i + 1]!, e[i + 2]!, e[i + 3]!, e[i + 4]!, e[i + 5]!);
+    const ext = s.max.map((c, i) => c - s.min[i]!) as V3, t = ext.indexOf(Math.min(...ext)), u = t === 0 ? 2 : 0, v = t === 1 ? 2 : 1, mid = (s.min[t]! + s.max[t]!) / 2;
+    const n = [Math.max(1, Math.round(ext[u]! / 1.7)), Math.max(1, Math.round(ext[v]! / 2))] as const, a = ext[u]! / n[0], b = ext[v]! / n[1];
+    const P = (x: number, y: number): V3 => { const p: V3 = [0, 0, 0]; p[t] = mid; p[u] = s.min[u]! + x; p[v] = s.min[v]! + y; return p; };
+    // A pane that you walk on has a frame flush with the floor.
+    const bar = (at: V3, along: number, len: number, wide: number): void => { const e: V3 = [wide, wide, wide]; e[along] = len; e[t] = ext[t]! + (t === 1 ? 0.004 : 0.02); d.box(...e, ...at, 'iron'); };
+    for (const [k, along, step, count, len] of [[0, v, a, n[0], ext[v]!], [1, u, b, n[1], ext[u]!]] as const) for (let i = 0; i <= count; i++) {
+      const rim = i === 0 || i === count, w = rim ? 0.07 : 0.035, x = i === 0 ? w / 2 : i === count ? step * i - w / 2 : step * i;
+      bar(k ? P(len / 2, x) : P(x, len / 2), along, len, w);
+    }
+    for (let i = 0; i < n[0]; i++) for (let j = 0; j < n[1]; j++) for (const [x, y] of [[0, 0], [1, 0], [1, 1], [0, 0], [1, 1], [0, 1]] as const) { pos.push(...P((i + x) * a, (j + y) * b)); uv.push(x * a, y * b); size.push(a, b, (i + j) % 2); }
   }
-  lines.weight = 1;
-  return d;
+  d.weight = 1;
+  const g = new THREE.BufferGeometry();
+  for (const [name, list, k] of [['position', pos, 3], ['uv', uv, 2], ['size', size, 3]] as const) g.setAttribute(name, new THREE.Float32BufferAttribute(list, k));
+  return g;
 }
 
 function drawEdges(d: Drawing, solids: Solid[], near: (p: V3) => boolean, inside: (p: V3) => boolean): void {

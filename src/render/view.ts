@@ -128,7 +128,7 @@ void main(){
     drawSolids(d, l); drawSurfaces(d, l);
     for (const p of l.dressing) drawProp(d, p);
     this.boardFrame(d, l.board); if (l.proof) this.boardFrame(d, l.proof); this.exitFrames(d); this.passages(d); this.cables(d); this.rails(d);
-    if (l.solids.some(s => s.look === 'glass')) { const g = drawGlass(d, l).mesh(glassMaterial()); g.children[0]!.layers.set(1); g.children[0]!.name = 'glass'; g.children[0]!.renderOrder = 1; this.add(g); }
+    if (l.solids.some(s => s.look === 'glass')) { const g = new THREE.Mesh(drawGlass(d, l), glassMaterial()); g.layers.set(1); g.name = 'glass'; g.renderOrder = 1; this.add(g); }
     this.add(d.mesh(m));
     const blank = l.dressing.filter(p => p.p === 'blank');
     U.uBlank.value.forEach((v, i) => { const p = blank[i]; if (p) v.set(...p.at, p.s ?? 1); else v.set(0, -999, 0, 0); });
@@ -243,7 +243,8 @@ void main(){
       const o = p.o ?? {}, m = T(...p.at, p.rx ?? 0, p.ry ?? 0, 0, p.s ?? 1), pic = PICTURES[p.p], ink = DECALS[p.p];
       if (pic) this.picture(pic.draw(o), ...pic.size(o), m.multiply(T(0, pic.lift ?? 0, 0.03)), { cut: pic.cut });
       if (ink) { const t = texture(ink.draw(o)), k = new THREE.Mesh(new THREE.PlaneGeometry(...ink.size(o)), stainMaterial(t, ink.strength)); k.applyMatrix4(m.multiply(T(0, p.p === 'kwast' ? ink.size(o)[1] / 2 : 0, 0.004))); k.layers.set(1); k.name = 'stain'; k.renderOrder = 1; this.trash.push(t); this.add(k); }
-      if (p.p === 'classdoor' && typeof o.glyph === 'string') this.picture(glyphPicture(o.glyph), 0.52, 0.39, m.multiply(T(0, 2.6, 0.03)));
+      // On the wall for who stands before the door, and on a board across the corridor for who walks along it.
+      if (p.p === 'classdoor' && o.glyph) for (const at of [T(0, 2.62, 0.045), T(0.026, 2.72, 0.5, 0, PI2), T(-0.026, 2.72, 0.5, 0, -PI2)]) this.picture(glyphPicture(String(o.glyph)), 0.6, 0.45, m.clone().multiply(at));
     }
     this.openWays(l);
     if (l.room) for (const m of l.mechanisms) if (m.type === 'door') {

@@ -22,6 +22,7 @@ export const HALL: Record<string, Draw> = {
     const w = 1.1, h = 2.2;
     for (const s of [-1, 1]) d.box(0.12, h + 0.06, 0.16, s * (w / 2 + 0.06), h / 2 + 0.03, 0.05, 'cream', WD);
     d.box(w + 0.36, 0.14, 0.2, 0, h + 0.1, 0.06, 'cream', WD);
+    if (o.glyph) { d.box(0.66, 0.51, 0.04, 0, 2.62, 0.02, 'wood2', WD).box(0.044, 0.51, 0.66, 0, 2.72, 0.5, 'wood2', WD).box(0.03, 0.03, 0.86, 0, 3.0, 0.43, 'iron'); }
     // There is a way through the wall here, and the door in it is a mechanism.
     if (o.open) return;
     d.box(w, h, 0.05, 0, h / 2, 0.02, 'green', WD);

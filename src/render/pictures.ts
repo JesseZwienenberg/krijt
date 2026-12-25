@@ -211,13 +211,13 @@ export function beyondPicture(h: number, what: 'corridor' | 'class' = 'corridor'
   const [mx, my] = at(0, 1.3, Z), dim = g.createRadialGradient(mx, my, 20, mx, my, S * 1.25); dim.addColorStop(0, 'rgba(46,42,70,.36)'); dim.addColorStop(0.45, 'rgba(46,42,70,.12)'); dim.addColorStop(1, 'rgba(46,42,70,0)'); g.fillStyle = dim; g.fillRect(0, 0, c.width, c.height);
   return { canvas: c, box: [L, 0, R, H], eye: [...E], deep: Z };
 }
-/** What a class door says above itself. */
+/** What a class door says above itself: pale on dark, because from the far end of the corridor thin ink on a pale wall is lost. */
 export function glyphPicture(t: string): HTMLCanvasElement {
-  const [c, g] = canvas(256, 192); g.fillStyle = '#fbf4e2'; g.fillRect(0, 0, 256, 192); g.strokeStyle = g.fillStyle = '#1b1823'; g.lineWidth = 5; g.strokeRect(10, 10, 236, 172);
-  g.lineWidth = 12; g.lineCap = g.lineJoin = 'round';
+  const [c, g] = canvas(256, 192); g.fillStyle = '#23453f'; g.fillRect(0, 0, 256, 192); g.strokeStyle = g.fillStyle = '#f8f2e3';
+  g.lineWidth = 20; g.lineCap = g.lineJoin = 'round';
   const s = (...p: number[]): void => { g.beginPath(); for (let i = 0; i < p.length; i += 2) g.lineTo(p[i]!, p[i + 1]!); g.stroke(); };
   if (t === '→') { s(56, 98, 128, 94, 200, 97); s(166, 64, 202, 97, 168, 130); } else if (t === '≠') { s(66, 78, 190, 75); s(64, 118, 192, 116); s(152, 42, 106, 152); } else if (t === '−') s(60, 98, 196, 95); else if (t === '=') { s(62, 78, 194, 75); s(62, 118, 194, 116); }
-  else { g.font = FONT(118); g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(t, 128, 100); }
+  else { g.font = FONT(150); g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(t, 128, 100); }
   return c;
 }
 

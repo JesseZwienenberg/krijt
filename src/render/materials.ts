@@ -136,6 +136,9 @@ void main(){
   }else if(vK<2.5){
     grain=1.;
     vec2 g=aN.y>.6?vO.zx:(aN.x>.6?vO.yz:vO.yx);base*=.84+.3*vn(g*vec2(26.,3.));
+    // Grain in pen: long lines that bend around a knot. Without paint this is what tells wood from paper.
+    float v=g.x*13.+(fb(g*vec2(.5,.16)+5.)-.5)*9.,f=abs(fract(v)-.5),fw=fwidth(v),id=floor(v);
+    crack=smoothstep(.5-.05-fw,.5-fw*.2,f)*step(.35,vn(vec2(g.y*1.1+id*3.7,id*5.1)))*smoothstep(.5,.16,fw)*.62;
   }else if(vK<3.5){
     // A flat top has one height, right on a joint, where rounding would pick a row per pixel. So it has tiles of its own.
     float y=vO.y;vec2 on=aN.y>.6?vO.xz:vec2(aN.x>.6?vO.z:vO.x,y);
@@ -188,6 +191,8 @@ void main(){
   float edge=uFront-flow,painted=smoothstep(0.,.10,edge)*(1.-uDrain);
   if(uPour.w>0.){float e=uPour.w-length((vW-uPour.xyz)*vec3(1.,.8,.7))+(fb(q*.9+3.)-.5)*2.2+(vn(q*6.)-.5)*.35;painted=max(painted,smoothstep(0.,.10,e));}
   vec3 dry=mix(paper*(.985+.03*n1),paper*vec3(.93,.925,.93),(1.-lit)*.35+(1.-ao)*.25);
+  // Bare wood is a little darker than paper: chalk only holds on white.
+  dry*=mix(vec3(1.),vec3(.935,.905,.835),grain);
 #ifdef USE_PICTURE
   // Before the paint comes, a picture is thinned black ink.
   dry*=mix(vec3(.50,.49,.52),vec3(1.),smoothstep(.10,.62,lum));
@@ -253,19 +258,18 @@ void main(){
   fragmentShader: `uniform vec3 uLine;uniform vec4 uCut;varying float vA,vD;varying vec3 vW;${NOISE}${BLANK}void main(){if(dot(uCut.xyz,vW)+uCut.w<0.)discard;gl_FragColor=vec4(uLine,vA*(1.-smoothstep(5.,26.,vD)*.45)*(1.-blank(vW)));}`,
 }));
 
-/** Window glass: almost nothing, with a few slanted strokes to say that it is there. */
+/** Window glass: a breath of blue, and on every pane the slanted glints that say glass in any drawing. */
 let glass: THREE.ShaderMaterial | null = null;
 export const glassMaterial = (): THREE.ShaderMaterial => (glass ??= keep(new THREE.ShaderMaterial({
   uniforms: U, transparent: true, depthWrite: false, side: THREE.DoubleSide,
-  vertexShader: 'varying vec3 vW,vN2;void main(){vec4 w=modelMatrix*vec4(position,1.);vW=w.xyz;vN2=normal;gl_Position=projectionMatrix*viewMatrix*w;}',
-  fragmentShader: `varying vec3 vW,vN2;uniform vec3 uLine;uniform float uFront,uDrain;${NOISE}
-void main(){vec3 a=abs(vN2);vec2 q=a.y>.6?vW.xz:(a.x>.6?vW.zy:vW.xy);
-  float s=q.x*.8+q.y*.62,id=floor(s*.9),f=fract(s*.9),on=step(.45,h2(vec2(id,7.)));
-  float along=q.y*.8-q.x*.62,len=smoothstep(.45,.62,vn(vec2(along*.8,id*5.3)));
-  float px=fwidth(s*.9),w=.010+px*.5,st=0.;for(int i=0;i<3;i++){float o=.3+.09*float(i);st=max(st,1.-smoothstep(w,w+px,abs(f-o)));}
-  float ink=st*on*len*.34*smoothstep(.12,.03,px),shine=smoothstep(.2,.5,f)*smoothstep(.75,.5,f)*on*len*.22;
-  vec3 tint=mix(vec3(.93,.94,.93),vec3(.70,.86,.88),step(0.,uFront)*(1.-uDrain));
-  gl_FragColor=vec4(mix(mix(tint,vec3(1.),shine*2.),uLine,ink),clamp(.13+shine+ink,0.,1.));}`,
+  vertexShader: 'attribute vec3 size;varying vec2 vU;varying vec3 vS;void main(){vU=uv;vS=size;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+  fragmentShader: `varying vec2 vU;varying vec3 vS;uniform vec3 uLine;${NOISE}
+// One glint: x is how white, y is its outline in pen.
+vec2 glint(vec2 at,float wide,float len){vec2 p=vU-at;float a=p.x*.8-p.y*.6+(vn(vU*4.)-.5)*.02,b=p.x*.6+p.y*.8,d=max(abs(a)-wide,abs(b)-len),px=fwidth(d);return vec2(smoothstep(px,-px,d),smoothstep(.005+px*1.2,.005,abs(d))*smoothstep(.06,.015,px));}
+void main(){float k=min(1.,min(vS.x,vS.y)/1.4);
+  vec2 hi=vS.xy*vec2(.30,.70),lo=vS.xy*vec2(.70,.28);
+  vec2 g=vS.z>.5?glint(lo,.03*k,.2*k):max(glint(hi,.05*k,.34*k),glint(hi+vec2(.17,-.07)*k,.018*k,.24*k));
+  gl_FragColor=vec4(mix(mix(vec3(.62,.80,.86),vec3(1.),g.x),uLine,g.y*.7),max(max(.20,g.x*.62),g.y*.6));}`,
 })));
 
 /** A thin wash of ink on whatever is behind it: blots, and somebody's shadow. */
