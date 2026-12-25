@@ -19,6 +19,7 @@ export const GUIDE = {
   drop: 'Press again to put it down.',
   edit: 'Time stands still until you press play or walk. Changed your mind? Tap your sign to wipe it off.',
   weak: 'It pulls up, but alone it is not strong enough.',
+  opened: 'The door is open. Now get there.',
   out: 'Well done. The door is open: walk out.',
   rewind: 'Went wrong? Hold this button to turn back time.',
   half: 'Now write the other = on a second paper or thing.',
