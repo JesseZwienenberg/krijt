@@ -36,6 +36,6 @@ export const twins: LevelData = {
     prop('papers', [-1.4, 0, 0], 0, { n: 6, w: 1.2, d: 1, seed: 4 }),
   ],
   sun: [-0.5, -0.75, -0.4],
-  board: { at: [X0 + 0.05, 1.8, -0.55], normal: '+x', size: [1.4, 1.1], text: ['Δa = Δb', '2 m < 4 m'], hints: ['What exactly is equal: where they are, or what they do?', 'Nothing says that the = has to stay while you walk back.', 'Push, erase, pull your crate back, write the = again, push.'] },
+  board: { at: [X0 + 0.05, 1.8, -0.55], normal: '+x', size: [1.4, 1.1], text: ['Move the crate', 'behind the glass', 'onto the button.'], hints: ['The crate behind the glass has to get onto the button, but you can only push your own.', 'With = on both crates, they make the same moves. Your side is too short to do it in one push.', 'Push, and erase the =. Pull your crate back, write the = again, and push once more.'] },
   cat: { at: [-0.1, 0.12, -3.2], ry: 0.3 },
 };

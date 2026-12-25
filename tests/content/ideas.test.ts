@@ -23,7 +23,7 @@ describe('Joint Effort', () => {
 describe('The Umbrella', () => {
   it.each([[false], [true]])('you fall short without a sign (with the crate: %s)', carry => {
     const p = at('r1-umbrella');
-    if (carry) p.walk(-1.2, 2.9).toward(-1.2, 1.9).pick('crate').walk(0, 2.4); else p.walk(0, 3);
+    if (carry) p.walk(-1.1, 1.8).toward(-1.1, 0.5).pick('crate').walk(0, 2.4); else p.walk(0, 3);
     press(p, NORTH, 240);
     expect(feet(p.s)).toBeCloseTo(-4.6, 2);
     expect(p.had('solved')).toBe(false);
@@ -39,6 +39,14 @@ describe('Equilibrium', () => {
   it('riding past the door does not open it', () => {
     const p = at('r1-equilibrium').walk(-0.2, -1.1).write('minus', thing('trunk')); press(p, NORTH, 700);
     expect(p.s.exited).toBeNull();
+  });
+  it('riding past the door does not let you out, from wherever and whenever you push, up or down', () => {
+    for (const x of [-0.45, -0.2, 0.2]) for (const start of [0, 60, 120, 150, 180, 210, 240]) {
+      const p = at('r1-equilibrium').walk(x, 0.6).write('minus', thing('trunk')).wait(start); press(p, NORTH, 400);
+      expect(p.s.exited, `up, x ${x}, after ${start}`).toBeNull();
+      p.write('minus', thing('four')).erase(1); press(p, NORTH, 500);
+      expect(p.s.exited, `down, x ${x}, after ${start}`).toBeNull();
+    }
   });
   it('from the top there is a way back down', () => {
     const p = at('r1-equilibrium').write('minus', thing('trunk')).wait(600).erase(1).wait(60);

@@ -152,6 +152,7 @@ export function search(level: LevelData, o: Options): Report {
     const next = (): void => { if (part.length) { at = put(s, at, { do: 'play', intents: part }, part.length); part = []; } };
     play: for (const i of record) {
       for (const c of i.commands) {
+        if ((c.t === 'write' || c.t === 'move') && c.target.on === 'body' && !s.bodies[c.target.id]) break play; // Taken away for this question.
         const g = c.t === 'move' ? s.signs.find(x => x.id === c.sign) : undefined;
         if (c.t === 'write' && (forbid?.(c.kind, c.target, w, s) || whyNot(w, s, c.kind, c.target))) break play;
         if (c.t === 'move' && (!g || forbid?.(g.kind, c.target, w, s))) break play;

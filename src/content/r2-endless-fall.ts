@@ -44,7 +44,7 @@ export const endlessFall: LevelData = {
     prop('papers', [0.4, 0, 0], 0, { n: 16, w: 2.6, d: 6, seed: 21 }),
   ],
   sun: [-0.62, -0.68, -0.38],
-  board: { at: [-2.4, 2.3, Z0 + 0.05], normal: '+z', size: [1.6, 1.3], text: ['floor = ceiling', 'how far to the bottom?'], hints: ['What happens to something that never lands?', 'It only gets faster. Time can stop, and a sign can be moved.', 'Let the crate fall from ceiling to floor a few times, stop time, and drag the ceiling = to the wall opposite the planks.'] },
+  board: { at: [-2.4, 2.3, Z0 + 0.05], normal: '+z', size: [1.6, 1.3], text: ['Break the planks.', 'You need speed.'], hints: ['The way out is behind the planks. Only something very fast can break them.', 'Things get faster as long as they fall. With = on the floor and the ceiling, a crate never stops falling.', 'Let the crate fall through a few times and stop time. Then drag the = from the ceiling to the wall opposite the planks.'] },
   cat: { at: [2.7, 0, -3.2], ry: -0.4 },
   notes: [{ note: 'shelf', at: [X0 + 0.01, 0.6, 0], normal: '+x', size: [0.34, 0.34] }],
 };
