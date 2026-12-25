@@ -192,10 +192,11 @@ export function command(w: World, s: WorldState, c: Command, ev: SimEvent[]): vo
 }
 
 export const signAt = (s: WorldState, t: Target, reach: number): { sign: number; which: 0 | 1 } | null => {
+  let near = reach, hit: { sign: number; which: 0 | 1 } | null = null;
   for (const g of [...s.signs].reverse()) for (const which of [0, 1] as const) {
     const q = which ? g.b : g.a;
     if (!q || !isOn(q, t.on, t.id) || (q.on === 'body' && t.on === 'body' && q.face !== t.face)) continue;
-    if (Math.hypot(q.u - t.u, q.v - t.v) < reach) return { sign: g.id, which };
+    const d = Math.hypot(q.u - t.u, q.v - t.v); if (d < near) { near = d; hit = { sign: g.id, which }; }
   }
-  return null;
+  return hit;
 };

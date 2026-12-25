@@ -76,6 +76,6 @@ export function pick(w: World, s: WorldState, o: V3, d: V3, reach = 60, through 
     }
   }
   if (!target) return { kind: 'blocked', at, dist: near };
-  const fr = targetFrame(w, s, target), g = signAt(s, target, 0.42);
+  const fr = targetFrame(w, s, target), g = signAt(s, target, Math.max(0.42, 0.055 * near)); // Far away a finger is wider than a sign.
   return { kind: 'target', target, at, normal: fr.normal, up: fr.up, dist: near, sign: g?.sign ?? null, which: g?.which ?? 0, through };
 }
