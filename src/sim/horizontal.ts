@@ -35,6 +35,17 @@ function moveTrain(w: World, s: WorldState, ids: Set<string>, axis: 0 | 2, d: nu
   return got;
 }
 
+/** Walking straight at the edge of an opening slides you into it, when it is no more than a shoulder's width aside. */
+function round(w: World, s: WorldState, axis: 0 | 2, dir: number, wish: readonly [number, number], sp: Space, dt: number): void {
+  const p = s.player, o = axis === 0 ? 2 : 0, along = Math.abs(wish[axis / 2]!), aside = wish[o / 2]!, me = playerBox(s), far = 0.35 * p.scale, top = PLAYER.walk * p.scale;
+  if (along < 0.3 * top || Math.abs(aside) > along * 0.6) return;
+  const free = (b: Box, a: 0 | 2, d: number): boolean => sp.move('player', b, a, d) === d && w.bodyIds.every(id => s.bodies[id]!.broken || id === p.holding || sweep(b, a, d, [bodyBox(w, s, id)]) === d);
+  for (const side of [1, -1]) {
+    if (aside * side < -0.1 * top || !free(me, o, side * far) || !free(shift(me, o, side * far), axis, dir * 0.4 * p.scale)) continue;
+    p.pos[o] += side * 0.5 * top * dt; return;
+  }
+}
+
 export function walk(w: World, s: WorldState, move: [number, number], sp: Space, dt: number, ev: SimEvent[]): void {
   const p = s.player, len = Math.hypot(move[0], move[1]), k = len > 1 ? 1 / len : 1;
   const r = move[0] * k, f = move[1] * k, sin = Math.sin(p.yaw), cos = Math.cos(p.yaw), top = PLAYER.walk * p.scale;
@@ -68,6 +79,7 @@ export function walk(w: World, s: WorldState, move: [number, number], sp: Space,
       continue;
     }
     if (wall && climb(w, s, axis, d, sp)) continue;
+    if (wall && p.grounded) round(w, s, axis, Math.sign(d), wish, sp, dt);
     p.pos[axis] += got;
     if (wall && !sp.smash(playerBox(s), axis, p.vel[axis], ev)) p.vel[axis] = 0;
   }
