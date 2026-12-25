@@ -13,6 +13,8 @@ One line per choice that the brief left open.
 - Phase 0: blackboards are thinned black ink in unsolved rooms. Pure hatching made the text on them unreadable on a phone.
 - Phase 0: noise comes from one small tiling texture and not from calculations per pixel as in the reference, because that is much cheaper on a phone.
 - Phase 0: the paint flows along a distance field through the open space of the room, so it goes around corners and furniture instead of growing as a ball.
+- Phase 1: the last door of the corridor is on a wall that moves (`shy` in the contracts). Players and wall jump back together by a whole number of bays, so the corridor can grow forever in a small world.
+- Phase 1: Mr. Kwast's assumption is a mechanism (`proof`). Erasing it ends every law, his signs included, so the finale needs no special code in the signs.
 - Phase 1: something passes a doorway when its middle passes the paper. For the player falling into a floor mouth this counts from the middle of the body (0.85 m), so with ×2 the feet reach 4h + 1.7 m after a step from a height h.
 - Phase 1: the player stays upright when a doorway turns the world, so passing also needs room to stand on the other side. Without it the mouth refuses.
 - Phase 1: the edge of a mouth steers gently towards its middle, so that nobody has to aim a fall.
