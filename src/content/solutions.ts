@@ -65,7 +65,7 @@ export const SOLUTIONS: Solution[] = [
   },
   {
     level: 'r3-seesaw', name: 'eight at four', play: p => {
-      p.walk(3.1, 6.2).toward(3.1, 5.2).pick('crate').walk(2.75, 4).face(Math.PI / 2).drop().wait(30).write('double', thing('crate')).until(s => s.mechs.beam!.active).wait(5);
+      p.walk(2.9, 5.6).walk(2.9, 1).face(Math.PI / 2).pick('crate').walk(2.75, 4).face(Math.PI / 2).drop().wait(30).write('double', thing('crate')).until(s => s.mechs.beam!.active).wait(5);
       p.walk(2.75, 5.8).walk(0, 5.8).leave(0, -10.6);
     },
   },

@@ -1,5 +1,5 @@
 import { PLAYER, TICK, type Mechanism, type MechState, type V3, type WorldState } from '../contracts';
-import { overlapsOn, type Box } from './geom';
+import { overlaps, overlapsOn, type Box } from './geom';
 import { bodyBox, bodyGrav, bodyMass, playerBox } from './laws';
 import type { World } from './world';
 
@@ -49,9 +49,13 @@ export function seesaw(w: World, s: WorldState, m: Beam): void {
   const to = loaded && Math.abs(turn) < 1e-6 ? 0 : Math.sign(turn), step = 0.7 * TICK;
   st.value += Math.sign(to - st.value) * Math.min(step, Math.abs(to - st.value));
   if (to === 0 && Math.abs(st.value) < 1e-9) { st.value = 0; st.active = true; }
-  if (st.value === before) return;
+  if (st.value === before && !st.active) return;
   const now = beamBoxes(m, st), top = (list: Box[], b: Box): number => Math.max(...list.filter(t => overlapsOn(b, t, 0) && overlapsOn(b, t, 2)).map(t => t.max[1]));
-  for (const r of riders) { const t = top(now, r.box); if (Number.isFinite(t)) r.pos[1] = t + (r.pos[1] - r.box.min[1]); }
+  const lift = riders.map(r => { const t = top(now, r.box); return Number.isFinite(t) ? t - r.box.min[1] : 0; });
+  // What stands partly on the floor cannot sink into it, so the beam stops there.
+  const blocked = riders.some((r, i) => lift[i]! < 0 && w.solids.some(b => { const to = { min: [r.box.min[0], r.box.min[1] + lift[i]!, r.box.min[2]] as V3, max: r.box.max }; return overlaps(to, b, 1e-4) && !overlaps(r.box, b, 1e-4); }));
+  if (blocked) { st.value = before; st.active = false; return; }
+  riders.forEach((r, i) => { r.pos[1] += lift[i]!; });
 }
 
 /** At the start the beam lies down on the side of its load. */

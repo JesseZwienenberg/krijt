@@ -84,3 +84,4 @@ One line per choice that the brief left open.
 - Hand: the second half of an = has to be one to four roughly level strokes above each other. A blind player who did not see the open page swiped to look around, and that counted as the second =.
 - A doorway snaps to the ceiling from 0.8 m, just as to the floor. Whoever walks on the ceiling writes at eye level too.
 - School: the gate in Ballast is much higher than a door, and the room is done in the gate and not at the key. The puzzle is what weighs how much, and stopping at exactly the right moment is not part of it.
+- A seesaw stops when something it carries comes to rest on the floor. Before, a doubled crate sank into the floor. The slot beside the plank in The Seesaw has room for a doubled crate on every tray.
