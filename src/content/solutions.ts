@@ -13,7 +13,7 @@ export const SOLUTIONS: Solution[] = [
   },
   {
     level: 'r1-umbrella', name: 'drift', play: p => {
-      p.walk(-1.2, 2.9).toward(-1.2, 1.9).pick('crate').write('minus', thing('crate')).walk(0, 1.8).go(0, s => s.mechs.over!.active).leave(0, -11);
+      p.walk(-1.1, 1.8).toward(-1.1, 0.5).pick('crate').write('minus', thing('crate')).walk(0, 1.8).go(0, s => s.mechs.over!.active).leave(0, -11);
     },
   },
   {

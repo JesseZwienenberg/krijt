@@ -27,7 +27,8 @@ test('starts offline and resumes where it was', async ({ page, context }) => {
   const p = await Player.open(page);
   await page.evaluate(() => navigator.serviceWorker.ready);
   await p.start(); await p.walk(0, -55, async () => (await p.where())[2]! < 1.2);
-  await page.waitForTimeout(600); const was = await p.where();
+  // A slow machine needs longer than you would think to come to a stop.
+  let was = await p.where(); await expect.poll(async () => { const old = was; was = await p.where(); return Math.hypot(...was.map((n, i) => n - old[i]!)); }, { intervals: [400] }).toBeLessThan(0.001);
   await context.setOffline(true); await page.reload(); await expect(page.locator('#start')).toHaveText('Go on');
   const now = await p.where(); now.forEach((n, i) => expect(n).toBeCloseTo(was[i]!, 1));
   await p.start(); await page.waitForTimeout(500);

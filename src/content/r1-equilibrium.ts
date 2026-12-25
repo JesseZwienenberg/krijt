@@ -12,7 +12,7 @@ const rail = { min: PAN / 2, max: TOP + PAN / 2, maxSpeed: 1.2 };
 
 export const equilibrium: LevelData = {
   id: 'r1-equilibrium', room: 1, title: 'Equilibrium', chalk: 1, record: 1, signs: ['minus'],
-  spawn: { at: [-0.3, PAN, 1.15], yaw: -0.12, pitch: 0.62 },
+  spawn: { at: [-0.75, PAN, 1.2], yaw: -0.25, pitch: -0.1 },
   bounds: { min: [-S, 0, -S], max: [R[1], H, S] },
   solids: [
     box('floor', [-S - T, -T, -S - T], [R[1] + T, 0, S + T]), box('ceiling', [-S - T, H, -S - T], [R[1] + T, H + T, S + T]),
@@ -38,10 +38,10 @@ export const equilibrium: LevelData = {
   ],
   exits: [out.exit], solvedBy: 'door',
   dressing: [
-    ...win.props, prop('marks', [-S, UP, 0.2], EAST, { h: 2.2 }), prop('pulleys', [0, H - 0.9, -S], 0), prop('lamp', [-0.3, H, 0.5], 0, { drop: 0.5 }),
+    ...win.props, prop('marks', [-1.1, UP - 1.2, -S], 0, { h: 1.2 }), prop('marks', [-S, UP - 2.2, -0.9], EAST, { h: 2.2 }), prop('pulleys', [0, H - 0.9, -S], 0), prop('lamp', [-0.3, H, 0.5], 0, { drop: 0.5 }),
     prop('clock', [2.8, 6.2, -S], 0), prop('map', [2.7, 2.2, -S], 0),
   ],
   sun: [-0.6, -0.7, -0.2],
-  board: { at: [-S + 0.05, 1.75, 0], normal: '+x', size: [1.4, 1.1], text: ['Stop the lift', 'at the door.', '2 + 3 = 4 + 1'], hints: ['The way out is the door above you. It only opens when your lift stands still in front of it.', 'Both sides weigh 5, so nothing moves. Make the trunk beside you lighter, and you go up.', 'Write − on your trunk. Just before the door, stop time and tap the − to erase it.'] },
+  board: { at: [-0.7, 1.75, -S + 0.05], normal: '+z', size: [1.4, 1.1], text: ['Stop the lift', 'at the door.', '2 + 3 = 4 + 1'], hints: ['The way out is the door above you. It only opens when your lift stands still in front of it.', 'Both sides weigh 5, so nothing moves. Make the trunk beside you lighter, and you go up.', 'Write − on your trunk. Just before the door, stop time and tap the − to erase it.'] },
   cat: { at: [0.7, H, -0.7], ry: 0.5, ceiling: true },
 };

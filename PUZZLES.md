@@ -39,14 +39,14 @@ Ways out:
 
 | Question | Answer | Situations |
 |---|---|---|
-| Can you get out with all 1 chalk? | Yes | 25,406 |
-| Can you get out with 0 chalk? | No way out found | 9,497 |
-| Can you get out without a − on the crate? | No way out found | 9,571 |
-| Can you get out without the crate? | No way out found | 281 |
+| Can you get out with all 1 chalk? | Yes | 123,919 |
+| Can you get out with 0 chalk? | No way out found | 35,431 |
+| Can you get out without a − on the crate? | No way out found | 35,656 |
+| Can you get out without the crate? | No way out found | 582 |
 
 Ways out:
 
-- 1 chalk, about 6 s of walking and waiting: − crate
+- 1 chalk, about 5 s of walking and waiting: − crate
 
 ## Equilibrium
 
@@ -54,14 +54,15 @@ Ways out:
 
 | Question | Answer | Situations |
 |---|---|---|
-| Can you get out with all 1 chalk? | Yes | 6,832 |
-| Can you get out with 0 chalk? | No way out found | 21 |
-| Can you get out without a − on the trunk? | No way out found | 42 |
+| Can you get out with all 1 chalk? | Yes | 18,632 |
+| Can you get out with 0 chalk? | No way out found | 42 |
+| Can you get out without a − on the trunk? | No way out found | 84 |
 
 Ways out:
 
-- 1 chalk, about 4 s of walking and waiting: − trunk
 - 1 chalk, about 4 s of walking and waiting: − trunk, then − four
+- 1 chalk, about 4 s of walking and waiting: − trunk
+- 1 chalk, about 6 s of walking and waiting: − trunk, then − one
 
 After the − on your own trunk, a − on the other pan also brings you back. That is the same thought about balance.
 
