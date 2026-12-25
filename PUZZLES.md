@@ -191,16 +191,15 @@ Ways out:
 
 | Question | Answer | Situations |
 |---|---|---|
-| Can you get out with all 3 chalk? | Yes | 208,910 |
-| Can you get out with 2 chalk? | No way out found | 204,310 |
-| Can you get out without a − on a doorway? | No way out found | 188,149 |
-| Can you get out without a ×2 on the crate? | No way out found | 210,076 |
-| Can you get out without the crate? | No way out found | 127,466 |
+| Can you get out with all 3 chalk? | Yes | 208,008 |
+| Can you get out with 2 chalk? | No way out found | 206,288 |
+| Can you get out without a − on a doorway? | No way out found | 189,410 |
+| Can you get out without a ×2 on the crate? | No way out found | 209,680 |
+| Can you get out without the crate? | No way out found | 130,060 |
 
 Ways out:
 
-- 3 chalk, about 15 s of walking and waiting: = east~west + − west, then = east~west + ×2 crate + − west, then = back-east~back-west + ×2 crate + − back-west
-- 3 chalk, about 18 s of walking and waiting: = east~west + − west, then = east~west + ×2 crate + − west, then = back-east~back-west + ×2 crate + − back-west, then ×2 crate, then = back-east~back-west + ×2 crate
+- 3 chalk, about 14 s of walking and waiting: = east~west + − west, then = east~west + ×2 crate + − west, then = back-east~back-west + ×2 crate + − back-west
 
 ## The Front Hall
 

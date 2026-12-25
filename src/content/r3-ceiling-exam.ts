@@ -39,6 +39,6 @@ export const ceilingExam: LevelData = {
     prop('papers', [0, 0, 5], 0, { n: 9, w: 2, d: 5, seed: 23 }), prop('dumbbells', [0.6, 0, 9.1], Math.PI),
   ],
   sun: [-0.66, -0.66, -0.36],
-  board: { at: [-1.4, 2.3, Z1 - 0.05], normal: '-z', size: [1.8, 1.3], text: ['Press the button', 'on the ceiling.', '2 + 1 < 4'], hints: ['The button on the ceiling opens the door across the gap. It needs a weight of 4.', 'A doorway passes its sign on. Walk through a doorway with a − and you fall up, with all you hold.', 'Write = on both walls and − on one. Carry the crate through, put it on the button and write ×2 on it.'] },
+  board: { at: [W - 0.05, 2.1, 2.9], normal: '-x', size: [2.5, 1.7], text: ['Button: on the ceiling.', '2 + 1 < 4', 'A doorway passes', 'its sign on.'], hints: ['The button on the ceiling opens the door across the gap. It needs a weight of 4.', 'A doorway passes its sign on. Walk through a doorway with a − and you fall up, with all you hold.', 'Write = on both walls and − on one. Carry the crate through, put it on the button and write ×2 on it.'] },
   cat: { at: [-1, H, -2.6], ry: 0.3, ceiling: true },
 };

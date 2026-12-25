@@ -173,6 +173,7 @@ export class Teacher {
         break;
       case 'r3-ceiling-exam': if (p.grav < 0 && !s.mechs.button!.active && Math.hypot(p.pos[0], p.pos[2] + 5.8) < 0.7 && this.times('three') === S) yield 'threeOfFour';
         if (p.grav < 0 && s.mechs.button!.active && p.pos[2] < -12.2 && this.times('across') === 2 * S) yield 'paperBehind';
+        if (p.grounded && p.grav > 0 && feet < -4 && this.times('pit') === S) yield 'pitExam';
         break;
       case 'corridor': {
         const m = s.mechs.shy;
