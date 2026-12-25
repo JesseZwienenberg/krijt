@@ -27,8 +27,9 @@ test('starts offline and resumes where it was', async ({ page, context }) => {
   const p = await Player.open(page);
   await page.evaluate(() => navigator.serviceWorker.ready);
   await p.start(); await p.walk(0, -55, async () => (await p.where())[2]! < 1.2);
-  // A slow machine needs longer than you would think to come to a stop.
-  let was = await p.where(); await expect.poll(async () => { const old = was; was = await p.where(); return Math.hypot(...was.map((n, i) => n - old[i]!)); }, { intervals: [400] }).toBeLessThan(0.001);
+  // The slow test machine can need more than half a second for one frame. So count ticks of the game, not seconds.
+  const look = (): Promise<[number, number[]]> => page.evaluate(() => [window.krijt!.state.tick, [...window.krijt!.state.player.pos]]);
+  let [tick, was] = await look(); await expect.poll(async () => { const [t, now] = await look(); if (t < tick + 12) return false; const still = now.every((n, i) => Math.abs(n - was[i]!) < 1e-4); [tick, was] = [t, now]; return still; }, { intervals: [200], timeout: 60_000 }).toBe(true);
   await context.setOffline(true); await page.reload(); await expect(page.locator('#start')).toHaveText('Go on');
   const now = await p.where(); now.forEach((n, i) => expect(n).toBeCloseTo(was[i]!, 1));
   await p.start(); await page.waitForTimeout(500);
