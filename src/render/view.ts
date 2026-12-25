@@ -49,6 +49,8 @@ export class View {
   backwards = false;
   /** What you are writing on right now. It is drawn solid, also when you hold it. */
   desk: string | null = null;
+  /** While you write, the cat does not sit in front of the paper. */
+  writes = false;
   /** The next new sign draws itself, because it came from a button. */
   drawIn = false;
   private scene = new THREE.Scene(); private room = new THREE.Group();
@@ -318,7 +320,7 @@ void main(){
     this.syncSigns(b, dt);
     this.syncPaint(b, t, alwaysPainted);
     this.syncOutside(b, dt);
-    this.cat?.sync(a, b, t, dt, time, this.camera.position);
+    this.cat?.sync(a, b, t, dt, time, this.camera.position); if (this.cat) this.cat.mesh.visible = !this.writes;
     this.chalkDust.update(dt); this.plaster.update(dt);
   }
 
