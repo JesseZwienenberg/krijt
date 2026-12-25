@@ -208,12 +208,12 @@ Ways out:
 
 | Question | Answer | Situations |
 |---|---|---|
-| Can you get out with all 2 chalk? | Yes | 211,379 |
-| Can you get out with 1 chalk? | No way out found | 178,855 |
-| Can you get out without walking on the ceiling? | No way out found | 204,728 |
+| Can you get out with all 2 chalk? | Yes | 218,007 |
+| Can you get out with 1 chalk? | No way out found | 192,526 |
+| Can you get out without walking on the ceiling? | No way out found | 213,463 |
 
 Ways out:
 
-- 2 chalk, about 14 s of walking and waiting: = tall-east~tall-south + − tall-south
+- 2 chalk, about 11 s of walking and waiting: = tall-east~tall-south + − tall-south
 
 Taking back the − of the bookcase first, and then falling on top of it, also works. It needs the same insight about what he wrote, so it stays.

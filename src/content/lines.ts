@@ -76,6 +76,7 @@ export const LINES = {
   locked: ['That sign comes next year.'],
   hallEarly: ['The front door is open. It has been for years.'],
   finale: ['You have no more lessons. What are you still doing here?'],
+  stairsShort: ['A staircase should reach its door. Yours stops short.'],
   hollow: ['Down there they are of no use to anyone. Up here they were.'],
 } as const;
 export type LineKey = keyof typeof LINES;

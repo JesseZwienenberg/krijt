@@ -109,8 +109,8 @@ describe('the hall', () => {
     const p = new Pilot(levelById('finale')!);
     for (const id of ['bookcase', 'cabinet', 'bench']) p.erase(p.s.signs.find(g => g.kind === 'minus' && g.a.id === id)!.id);
     p.wait(180);
-    p.walk(-4.9, 1).walk(-4.9, -0.4).walk(2, -0.4, { push: true, limit: 2000 });
-    for (const id of ['bookcase', 'cabinet', 'bench']) expect(p.s.bodies[id]!.pos[0]).toBeLessThan(-2.9);
+    p.walk(0, 2).walk(0, -9, { push: true, limit: 2000 }).walk(-3, -2.4).walk(3, -2.4, { push: true, limit: 2000 });
+    for (const id of ['bookcase', 'cabinet', 'bench']) { expect(p.s.bodies[id]!.pos[2]).toBeGreaterThan(-4.7); expect(Math.abs(p.s.bodies[id]!.pos[0])).toBeLessThan(0.2); }
   });
   it('cannot be ended early', () => {
     const p = new Pilot(levelById('hall')!), n = p.s.signs.length;

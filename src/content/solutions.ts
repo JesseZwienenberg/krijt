@@ -97,13 +97,13 @@ export const SOLUTIONS: Solution[] = [
   {
     level: 'finale', name: 'the stairs you planned', play: p => {
       p.write('equals', paper('tall-east', 0, -2.5), paper('tall-south', 0, -2.5)).write('minus', paper('tall-south', 0, -1.4)).walk(3, 4.6).walk(3, 8).until(s => s.player.grounded);
-      // Each piece goes against the beam, and then towards the door until it touches what is already there.
-      for (const [id, z] of [['bookcase', -4.4], ['cabinet', -2.4], ['bench', -0.4]] as const) {
-        p.walk(1.8, 3).walk(-4.9, 2.6).walk(-4.9, z).walk(0, z, { push: true });
-        p.walk(-1.2, z).walk(-1.2, z + 1.3).walk(0, z + 1.3).walk(0, -9.4, { push: true });
+      // One straight push each, until it touches the wall or what is already there.
+      for (const [id, z] of [['bookcase', -3.4], ['cabinet', -1.4], ['bench', 0.6]] as const) {
+        if (id === 'bookcase') p.walk(1.8, 3); else p.walk(-1.4, p.s.player.pos[2]);
+        p.walk(-1.4, 2.6).walk(-1.4, z).walk(0, z).walk(0, -9.4, { push: true });
         if (Math.abs(p.s.bodies[id]!.pos[0]) > 0.1) p.fail(`${id} is not in line`);
-        p.walk(0, 2.6);
       }
+      p.walk(-1.4, p.s.player.pos[2]).walk(-1.4, 2.6);
       p.erase(1).until(s => s.player.grounded && s.player.grav === 1).wait(120).walk(0, 2).walk(0, -6).leave(0, -13);
     },
   },
@@ -111,7 +111,7 @@ export const SOLUTIONS: Solution[] = [
     // Unintended, and kept: take back the − of one piece first, then let yourself fall on top of it.
     level: 'finale', name: 'only the bookcase', play: p => {
       p.write('equals', paper('tall-east', 0, -2.5), paper('tall-south', 0, -2.5)).write('minus', paper('tall-south', 0, -1.4)).walk(3, 4.6).walk(3, 8).until(s => s.player.grounded);
-      p.walk(1.8, 3).walk(-4.9, 2.6).walk(-4.9, -4.4).walk(0, -4.4, { push: true }).walk(-1.2, -4.4).walk(-1.2, -3.1).walk(0, -3.1).walk(0, -9.4, { push: true });
+      p.walk(1.8, 3).walk(-1.4, 2.6).walk(-1.4, -3.4).walk(0, -3.4).walk(0, -9.4, { push: true });
       p.erase(p.s.signs.find(g => g.a.id === 'bookcase')!.id).wait(90).walk(0, -9.55).erase(1).wait(120).leave(0, -13);
     },
   },
