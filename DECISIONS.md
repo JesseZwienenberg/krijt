@@ -79,3 +79,4 @@ One line per choice that the brief left open.
 - School: The Endless Fall is about saving up speed and not about aiming. So its papers are as large as one doorway, the opening is wider than the paper opposite, and the falling happens beside the line of the shot.
 - Hand: the "= ?" slip lies beside the chalk and only its × takes a touch. In the middle it lay over the ceiling paper that a blind player wanted to write on.
 - Hand: the second half of an = has to be one to four roughly level strokes above each other. A blind player who did not see the open page swiped to look around, and that counted as the second =.
+- A doorway snaps to the ceiling from 0.8 m, just as to the floor. Whoever walks on the ceiling writes at eye level too.

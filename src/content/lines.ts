@@ -43,6 +43,7 @@ export const LINES = {
   dropped: ['Gravity thanks you for your contribution.'],
   roof: ['It is not lost. It is resting up there.'],
   linked: ['Now they agree about everything. Give it time.'],
+  pairHeavy: ['Linked, you would have to lift both. Wipe off the = first.'],
   // Per puzzle, when something telling happens.
   tableGone: ['The table left without you. It felt light.'],
   tableStays: ['It is trying. It is one and a half against two.'],
