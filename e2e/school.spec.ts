@@ -22,7 +22,7 @@ test('from the front hall to the grass outside', async ({ page }) => {
       });
     }
   }
-  expect(await here()).toBe('finale'); await h.tick(400); await h.solve(levelById('finale')!, 'the stairs you planned'); await h.tick(90);
+  expect(await here()).toBe('finale'); await h.tick(400); await h.solve(levelById('finale')!, 'the stairs you planned'); await h.tick(340);
   await expect(page.locator('#ending')).toContainText('Contradiction. ∎'); await expect(page.locator('#credits')).toBeVisible({ timeout: 40_000 });
   expect(p.errors).toEqual([]);
 });

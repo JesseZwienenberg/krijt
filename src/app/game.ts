@@ -24,6 +24,8 @@ import { rooms } from './progress';
 import { fits, fresh, load, store, wipe, type Save } from './save';
 
 const PAGE_TALL = 1.35, WAIT = 0.55, AUTOSAVE = 5;
+/** Seconds to stand still outside before the end is written. */
+const OUTSIDE = 4;
 
 interface Page { target: Target; frame: ReturnType<typeof targetFrame>; half: [number, number]; strokes: InkPoint[][]; raw: InkPoint[][]; now: InkPoint[] | null; since: number; reading: Reading | null; thawAfter: boolean; crumble: number }
 
@@ -392,7 +394,7 @@ export class Game {
     const shown = this.lean > 0 && this.leanEye ? this.blend(eye, this.leanEye, this.lean) : eye;
 
     this.view.still += ((this.frozen && this.rewinding <= 0 ? 1 : this.rewinding > 0 ? 0.55 : 0) - this.view.still) * (1 - Math.exp(-dt * 10));
-    if (this.leaving >= 0) { this.leaving += dt; this.view.page = Math.min(1, this.leaving / 0.9); if (this.leaving > 1 && this.exitTo) { const to = this.exitTo; this.exitTo = ''; this.finish(to); if (this.leaving < 0) return; } }
+    if (this.leaving >= 0) { this.leaving += dt; const left = this.leaving - (this.exitTo === 'credits' ? OUTSIDE : 0); this.view.page = Math.max(0, Math.min(1, left / 0.9)); if (left > 1 && this.exitTo) { const to = this.exitTo; this.exitTo = ''; this.finish(to); if (this.leaving < 0) return; } }
     else this.view.page = Math.max(0, this.view.page - (this.running ? dt * 1.15 : 0));
     if (!this.running) this.view.page = 1;
     this.view.writes = !!this.page; this.view.desk = this.page?.target.on === 'body' ? this.page.target.id : null;
