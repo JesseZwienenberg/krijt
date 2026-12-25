@@ -59,6 +59,12 @@ describe('Mr. Kwast', () => {
     const { said } = watched('r1-joint-effort', p => { p.write('minus', thing('table', '+y')).wait(600); });
     expect(said).toContain(LINES.tableGone[0]); expect(said.length).toBeLessThan(3);
   });
+  it('has a line for the ways that nobody intended', () => {
+    const play = (name: string) => SOLUTIONS.find(s => s.name === name)!.play;
+    expect(watched('r2-endless-fall', play('in person')).said).toContain(LINES.smashYou[0]);
+    const lift = watched('r2-ballast', play('turn the lift around'));
+    expect(lift.said).toContain(LINES.liftOff[0]); expect(lift.t.grade(levelById('r2-ballast')!, 3)).toBe(LINES.own[0]);
+  });
   it('answers every try to join a wall and a crate', () => {
     const { said } = watched('r2-here-is-there', p => { for (let i = 0; i < 2; i++) p.write('equals', thing('crate'), { on: 'surface', id: 'wall', u: 0, v: 0 }); });
     expect(said.filter(l => l === 'Apples and walls.').length).toBeGreaterThan(0);

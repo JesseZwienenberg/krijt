@@ -51,7 +51,7 @@ export const corridor: LevelData = {
   ],
   solvedBy: '',
   dressing: [
-    ...dressing, prop('classdoor', [0, 0, Z1], Math.PI, { glyph: '', light: false }), prop('bell', [-W, 2.8, -1.2], EAST), prop('notices', [-W, 1.6, -2.2], EAST), prop('plant', [1.3, 0, 1.5], 0),
+    ...dressing, prop('classdoor', [0, 0, Z1], Math.PI, { glyph: '', light: false }), prop('bell', [-W, 0, -1.2], EAST), prop('notices', [-W, 0, -2.2], EAST), prop('plant', [1.3, 0, 1.5], 0),
     prop('trophies', [W, 0, -8.6], WEST), prop('radiator', [-W, 0, -6.4], EAST), prop('lamp', [0, H, -3], 0, { drop: 0.6 }), prop('lamp', [0, H, -8], 0, { drop: 0.6 }), prop('papers', [0, 0, -5], 0, { n: 9, w: 1, d: 10, seed: 51 }),
   ],
   sun: [0.2, -0.95, -0.24],
