@@ -10,11 +10,14 @@ import { box, EAST, prop, THICK as T, wall, WEST } from './build';
  * before a door at 1.6 m.
  */
 const W = 6, H = 8, Z0 = -10, Z1 = 6, DOOR = 1.6, D = 0.8, FX = -3.1, BEAM = 0.72;
+/** How far you can look into the way to the corridor. It has to read as a way, so it has boards, lamps and a door at its end. */
+const PASS = 7;
 const pieces = [['bookcase', 1.2, 2, -4.4], ['cabinet', 0.8, 1.6, -2.4], ['bench', 0.4, 1.2, -0.4]] as const;
 const HOLLOW = { x0: FX - 0.85, x1: FX + 0.85, z0: -5, z1: 0.2 };
 
 // His minuses are on the undersides, where everyone who walks through the hall looks up at them.
 const dressing: PropDef[] = [
+  prop('lamp', [-W - 1.6, 2.6, -2.4], 0, { drop: 0.4 }), prop('lamp', [-W - 4.8, 2.6, -2.4], 0, { drop: 0.4 }), prop('classdoor', [-W - PASS, 0, -2.4], EAST, { glyph: '', light: true }), prop('lockers', [-W - 1.45, 0, -3.2], 0, { n: 5 }), prop('papers', [-W - 0.4, 0, -2.3], 0, { n: 7, w: 1.3, d: 1, seed: 63 }),
   prop('chandelier', [2.9, H, -4], 0), prop('column', [-5.4, 0, -9.4], 0, { h: H }), prop('column', [5.4, 0, -9.4], 0, { h: H }), prop('column', [5.4, 0, 5.4], 0, { h: H }),
   prop('missingstairs', [0, 0, Z0 + 1.2], 0, { w: 1.4, d: 2.4, h: 1.2 }), prop('coats', [-1.9, 0, Z1], Math.PI), prop('portrait', [-W, 0, 3.4], EAST),
   { ...prop('blot', [2.6, 0.005, 1.4], 0, { r: 0.7 }), rx: -Math.PI / 2 }, { ...prop('blot', [-1.4, 0.005, 3.2], 0, { r: 0.35 }), rx: -Math.PI / 2 }, prop('curl', [5.7, 0, -7.4], WEST, { w: 1.2 }), prop('curl', [-5.7, 0, 5], EAST, { w: 0.9 }),
@@ -35,8 +38,8 @@ const hallWith = (last: boolean): LevelData => ({
     // The way to the corridor is on the left, under the furniture.
     ...wall('z', [-W - T, -W], Z0 - T, Z1 + T, 0, H, [{ from: -3.2, to: -1.6, y0: 0, y1: 2.6 }]), ...wall('z', [W, W + T], Z0 - T, Z1 + T, 0, H),
     ...wall('x', [Z1, Z1 + T], -W, W, 0, H), ...wall('x', [Z0 - T, Z0], -W, W, 0, H, [{ from: -0.65, to: 0.65, y0: DOOR, y1: DOOR + 2.2 }]),
-    box('floor', [-W - 2, -0.3, -3.5], [-W - T, 0, -1.3]), box('plaster', [-W - 2, 0, -3.5], [-W - T, 2.6, -3.2]), box('plaster', [-W - 2, 0, -1.6], [-W - T, 2.6, -1.3]),
-    box('plaster', [-W - 2.3, 0, -3.5], [-W - 2, 2.6, -1.3]), box('ceiling', [-W - 2.3, 2.6, -3.5], [-W - T, 2.9, -1.3]),
+    box('floor', [-W - PASS, -0.3, -3.5], [-W - T, 0, -1.3]), box('wall', [-W - PASS, 0, -3.5], [-W - T, 2.6, -3.2]), box('wall', [-W - PASS, 0, -1.6], [-W - T, 2.6, -1.3]),
+    box('wall', [-W - PASS - T, 0, -3.5], [-W - PASS, 2.6, -1.3]), box('ceiling', [-W - PASS - T, 2.6, -3.5], [-W - T, 2.9, -1.3]),
     // Outside. The only place that was painted from the start.
     box('stone', [-3, DOOR - 0.3, Z0 - 4], [3, DOOR, Z0 - T]), box('none', [-3, DOOR, Z0 - 4], [-2.9, 6, Z0 - T]), box('none', [2.9, DOOR, Z0 - 4], [3, 6, Z0 - T]),
   ],
@@ -57,13 +60,13 @@ const hallWith = (last: boolean): LevelData => ({
     ...pieces.map(([id]) => ({ kind: 'minus' as const, a: { on: 'body' as const, id, face: '-y' as const, u: 0, v: 0 }, ...(last ? {} : { fixed: true }) })),
   ],
   exits: [
-    { id: 'corridor', min: [-W - 2, 0, -3.2], max: [-W - 1.1, 2.4, -1.6], to: 'corridor' },
+    { id: 'corridor', min: [-W - 3.4, 0, -3.2], max: [-W - 2.2, 2.4, -1.6], to: 'corridor' },
     { id: 'outside', min: [-2.9, DOOR, Z0 - 4], max: [2.9, 6, Z0 - 2], to: 'credits' },
   ],
   solvedBy: 'front',
   dressing,
   sun: [-0.42, -0.8, 0.42],
-  board: { at: [-3.4, 1.9, Z0 + 0.05], normal: '+z', size: [1.3, 1.1], text: last ? ['Exam:', 'leave.'] : ['Out of order', '(see door)'], hints: last ? ['If he takes back what he wrote, what is left of all the rest?', 'The stairs are gone, but not everything in this hall has come down yet.', 'Go up through a −. Push the bookcase, the cabinet and the bench in a row above the lost stairs. Then erase his =.'] : ['Where does the front door go?', 'He wrote something on it. It became true.', 'Not yet. The corridor is on the left.'] },
+  board: { at: [-3.4, 1.9, Z0 + 0.05], normal: '+z', size: [1.7, 1.3], text: last ? ['Last exam:', 'get out.'] : ['Front door:', 'out of order.', 'Lessons: left.'], hints: last ? ['The front door is too high and its stairs are gone. You have to make new ones.', 'Everything his chalk holds up comes down when you erase his = on the door. The furniture on the ceiling could be your stairs.', 'Go up through a − doorway. Push the bookcase, then the cabinet, then the bench in a row to the door. Then erase his =.'] : ['The front door only leads back into the school. First do the lessons in the classrooms.', 'The classrooms are in the corridor. The way there is the opening on the left.', 'Walk through the opening on the left, past the lockers.'] },
   cat: { at: last ? [2.2, 0, -8.4] : [-1.2, H, -6.4], ry: last ? -0.3 : 0.4, ceiling: !last },
   proof: { at: [3.1, 2.5, Z0 + 0.05], normal: '+z', size: [3.2, 2] },
   notes: [{ note: 'key', at: [W - 0.01, 0.5, 5.2], normal: '-x', size: [0.34, 0.34] }],

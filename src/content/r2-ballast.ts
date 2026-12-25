@@ -33,12 +33,12 @@ export const ballast: LevelData = {
   mechanisms: [{ type: 'button', id: 'key', at: [0, DOWN, (E + BACK) / 2], normal: '+y', size: [0.9, 0.9], mass: 4 }, out.door],
   exits: [out.exit], solvedBy: 'key',
   dressing: [
-    ...win.props, prop('marks', [-S - 0.02, MID, -2], EAST, { h: 2.2 }), prop('labbench', [1.9, 0, Z1 - 0.05], Math.PI, { w: 2.1 }), prop('flasks', [1.6, 0.9, 3.3], Math.PI),
+    ...win.props, prop('marks', [-S - 0.02, MID - 2.2, -2], EAST, { h: 2.2 }), prop('labbench', [1.9, 0, Z1 - 0.05], Math.PI, { w: 2.1 }), prop('flasks', [1.6, 0.9, 3.3], Math.PI),
     prop('pulleys', [-2.1, 5.4, E], 0), prop('clock', [-2.1, 3.6, E], 0), prop('scales', [W - 0.5, 0, 0.6], -1.2),
     prop('lamp', [0, H, 1.8], 0, { drop: 3 }), prop('papers', [0, 0, 1.6], 0, { n: 8, w: 1.8, d: 2, seed: 14 }), prop('ladder', [-W, 0, 1.4], EAST, { h: 3.4 }),
   ],
   sun: [0.66, -0.66, -0.34],
-  board: { at: [-2.1, 1.75, E + 0.05], normal: '+z', size: [1.5, 1.2], text: ['1 + 2 = 3'], hints: ['What does the platform weigh, with you on it?', 'In balance, one crate more takes you down, and one crate less takes you up.', 'Link platform and trunk, − on the trunk, ride down with the crate. Then − on the crate, and let it go at the door.'] },
+  board: { at: [-2.1, 1.75, E + 0.05], normal: '+z', size: [1.5, 1.2], text: ['1. Down: press', 'the button.', '2. Halfway up:', 'the door.'], hints: ['The door is halfway down the shaft. The button that opens it is at the very bottom, and needs a lot of weight.', 'Let the caged trunk lift the platform: = on both, − on the trunk. With you on it, it hovers. A crate in your arms makes it sink.', 'At the bottom, write − on the crate you hold. You rise. Let go of it just before the door.'] },
   cat: { at: [2.3, 0, -0.5], ry: -0.2 },
   notes: [{ note: 'door', at: [-1.5, 0.5, Z1 - 0.01], normal: '-z', size: [0.34, 0.34] }],
 };

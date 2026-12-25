@@ -68,6 +68,24 @@ export function recognize(strokes: readonly (readonly Point[])[]): Reading {
 }
 
 /**
+ * Whether this can be the second half of an =: one to four roughly level strokes, and several have to lie above each other.
+ * Stricter than `recognize`, because someone who does not see that a page is open swipes to look around.
+ */
+export function secondHalf(strokes: readonly (readonly Point[])[]): boolean {
+  const all = strokes.filter(s => s.length > 0).map(shape), big = Math.max(0, ...all.map(s => s.size)), s = all.filter(x => x.size > big * 0.22 && x.size > 1e-6);
+  if (!s.length || s.length > 4) return false;
+  if (s.length === 1) {
+    // A shaky hand is long but stays near its line; an arc bows away from it.
+    const { a, b, pts, straight, angle } = s[0]!, l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, bow = Math.max(...pts.map(p => Math.abs((b[0] - a[0]) * (p[1] - a[1]) - (b[1] - a[1]) * (p[0] - a[0])) / l)) / l;
+    return straight > 0.82 && bow < 0.17 && Math.abs(angle) < 0.48;
+  }
+  const ends = (x: Shape): [number, number] => [Math.min(x.a[0], x.b[0]), Math.max(x.a[0], x.b[0])];
+  return s.every(x => x.straight > 0.84 && Math.abs(x.angle) < 0.7 && x.size > 0.28 * big) && s.every((x, i) => s.slice(i + 1).every(y => {
+    const [a, b] = ends(x), [c, d] = ends(y); return !crosses(x, y) && between(x.angle, y.angle) < 0.5 && Math.min(b, d) - Math.max(a, c) > 0.35 * Math.min(b - a, d - c);
+  }));
+}
+
+/**
  * Makes a pair out of one stroke, in the same hand: while an = waits for its other half and there is no chalk
  * for anything else, a single stroke can only have been meant as the second =.
  */

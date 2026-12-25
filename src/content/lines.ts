@@ -51,6 +51,7 @@ export const LINES = {
   balance: ['No reason to change. The highest praise there is.'],
   buttonLeft: ['The button misses you already.'],
   loops: ['It has fallen further than the school is high. Nobody has told it.'],
+  bent: ['They bent. Faster.', 'Too slow again. Let it fall longer first.'],
   smash: ['I never liked those planks.'],
   smashYou: ['You are also something that can be thrown. Noted.'],
   liftOff: ['You changed the lift and not the load. I had not thought of that.'],

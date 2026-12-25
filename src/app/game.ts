@@ -6,7 +6,7 @@ import { ENDING, NOTES, PROOF, type NoteKey } from '../content/story';
 import { Teacher } from '../content/teacher';
 import { Back } from '../input/back';
 import { Awake, fillScreen, Install, storedOffline } from '../input/device';
-import { pairUp, recognize, type Reading } from '../input/recognize';
+import { pairUp, recognize, secondHalf, type Reading } from '../input/recognize';
 import { Touch } from '../input/touch';
 import { neat, tidy, type InkPoint } from '../render/handwriting';
 import { View, type Eye } from '../render/view';
@@ -409,7 +409,8 @@ export class Game {
     if (p.now || !p.reading) return;
     p.since += dt; if (p.since < (p.reading.open ? WAIT : 0.12)) return;
     let k = p.reading.kind; p.reading = null; this.hud.guess(null, false);
-    if (k === 'minus' && this.half && whyNot(this.world, this.state, 'minus', p.target) === 'no-chalk') { k = 'equals'; p.raw = this.turned(pairUp(this.turned([p.raw.reduce((a, b) => (b.length > a.length ? b : a))])[0]!), true); }
+    if (k === 'minus' && this.half && whyNot(this.world, this.state, 'minus', p.target) === 'no-chalk' && secondHalf(this.turned(p.raw))) { k = 'equals'; p.raw = this.turned(pairUp(this.turned([p.raw.reduce((a, b) => (b.length > a.length ? b : a))])[0]!), true); }
+    if (k === 'equals' && this.half && !secondHalf(this.turned(p.raw))) k = null;
     if (k && this.world.level.signs.includes(k)) this.commit(k); else { this.sound.erase(); p.crumble = 0; }
   }
 
