@@ -351,6 +351,7 @@ export class Game {
     if (this.leaving >= 0) { this.leaving += dt; this.view.page = Math.min(1, this.leaving / 0.9); if (this.leaving > 1 && this.exitTo) { const to = this.exitTo; this.exitTo = ''; this.finish(to); if (this.leaving < 0) return; } }
     else this.view.page = Math.max(0, this.view.page - (this.running ? dt * 1.15 : 0));
     if (!this.running) this.view.page = 1;
+    this.view.desk = this.page?.target.on === 'body' ? this.page.target.id : null;
     this.view.sync(this.prev, S, t, dt, this.clock, this.painted); this.foresee(); if (draw) this.view.render(shown); else this.view.aim(shown);
     if (this.running) {
       this.showChalk(); this.hud.frozen(this.frozen); this.hud.waiting(!!this.half && this.rewinding <= 0);

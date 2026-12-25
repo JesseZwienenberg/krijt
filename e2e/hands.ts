@@ -148,6 +148,7 @@ export class Hands {
     this.room(level); const sol = SOLUTIONS.find(x => x.level === level.id && (!name || x.name === name))!, d = new Dictation(level, new Timeline(compile(level), start(compile(level), this.solved))); sol.play(d);
     for (const [i, q] of d.steps.entries()) {
       try { await this.do(q); } catch (e) { const s = await this.tick(0); await this.page.evaluate(() => { window.krijt!.advance(1); window.krijt!.view.page = 0; window.krijt!.advance(1); }); throw new Error(`${level.id}, step ${i} ${JSON.stringify(q)}: ${(e as Error).message}\nplayer ${JSON.stringify(s.player)}\nbodies ${JSON.stringify(Object.fromEntries(Object.entries(s.bodies).map(([k, b]) => [k, b.pos.map(n => +n.toFixed(2))])))}\nsigns ${s.signs.map(g => [g.a, g.b].map(t => t && `${t.id} ${t.u.toFixed(2)} ${t.v.toFixed(2)}`).join(' ') + ' ' + g.kind).join('; ')}`); }
+      if (process.env.SHOTS) { await this.page.evaluate(() => { const g = window.krijt!; g.view.page = 0; g.advance(16, true); }); await this.page.screenshot({ path: `${process.env.SHOTS}/${level.id}-${String(i).padStart(2, '0')}-${q.do}.jpg`, type: 'jpeg', quality: 80 }); }
     }
     if (!(await this.tick(1)).exited) throw new Error(`${level.id}: did not get out`);
     this.solved.push(level.id);

@@ -5,7 +5,7 @@ import { Drawing, KIND } from './draw';
 import type { Paint } from './palette';
 
 const LOOK: Record<Exclude<SolidLook, 'none' | 'glass'>, [Paint, (typeof KIND)[keyof typeof KIND]]> = {
-  floor: ['floor', KIND.floor], wall: ['wall', KIND.tiled], plaster: ['plaster', KIND.plaster], ceiling: ['ceiling', KIND.plaster], wood: ['wood2', KIND.wood], tiles: ['tile', KIND.tiles], stone: ['stone', KIND.plaster],
+  floor: ['floor', KIND.floor], wall: ['wall', KIND.tiled], plaster: ['plaster', KIND.plaster], ceiling: ['ceiling', KIND.plaster], wood: ['wood2', KIND.planks], tiles: ['tile', KIND.tiles], stone: ['stone', KIND.plaster],
 };
 const inBox = (p: V3, b: { min: V3; max: V3 }, e = 0): boolean => p[0] > b.min[0] - e && p[0] < b.max[0] + e && p[1] > b.min[1] - e && p[1] < b.max[1] + e && p[2] > b.min[2] - e && p[2] < b.max[2] + e;
 

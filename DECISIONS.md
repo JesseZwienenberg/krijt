@@ -63,3 +63,9 @@ One line per choice that the brief left open.
 - Phase 2: the finale watches the state of the world, so rewinding also undoes the noise, the silence and the lost colour.
 - Phase 2: a page on a floor or ceiling can lie a quarter turn from how it looks. The strokes are read as you see them, not as the paper lies.
 - Phase 2: while you drag an =, its own doorway stays shut under your finger, or you would drop the sign on the other side.
+- Ink: what you hold is drawn as outlines with a light wash, lighter the more of the view it takes. While you write on it, it is solid. Two players could not see past a table.
+- Ink: the brief asks for salmon-pink curtains. Players took them for red, and red belongs to the player, so they are straw yellow.
+- Ink: each classroom has tiles of its own colour (sea-green, blue, moss green), so that you know where you are.
+- Ink: the world outside is only paint, without pen lines, and it runs over the edge of the page. Inside is the drawing, outside is not.
+- Ink: Lemma walks backwards in the last corridor and keeps her distance. In the finale she waits on top of the stairs under the door, and runs ahead when it opens.
+- Ink: at the end of an open passage hangs a picture of the place it leads to, darker in the distance, because a bare end looked like a niche.
