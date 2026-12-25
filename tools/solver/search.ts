@@ -7,6 +7,8 @@ import { bodyBox, bodyScale, chalkUsed, clone, compile, doorways, exitBox, gate,
  * It can prove that something is possible. That something is impossible it can only make likely, by how much it has seen.
  */
 export type Move =
+  /** Part of a recorded solution, from which the search looks around. */
+  | { do: 'play'; intents: Intent[] }
   | { do: 'walk'; dir: number; ticks: number }
   | { do: 'go'; to: V3; ticks: number }
   | { do: 'wait'; ticks: number }
@@ -35,6 +37,9 @@ export function sees(w: World, s: WorldState, t: Target): boolean {
   return aims.some(at => { const p = pick(w, s, eye, unit(sub(at, eye))); return p?.kind === 'target' && p.target.on === t.on && p.target.id === t.id; });
 }
 
+/** The door back to the corridor is no way out. */
+const out = (w: World, s: WorldState): boolean => w.level.exits.find(x => x.id === s.exited)!.to !== 'corridor';
+
 /** Runs one move. Returns the ticks it took, or 0 when it does nothing. */
 export function perform(w: World, s: WorldState, m: Move, each?: (i: Intent) => void): number {
   let n = 0;
@@ -43,6 +48,7 @@ export function perform(w: World, s: WorldState, m: Move, each?: (i: Intent) => 
   const does = (c: Command): number => { tick({ commands: [c] }); return n; };
   const holder = (kind: SignKind, on: string) => s.signs.find(g => g.kind === kind && (g.a.id === on || g.b?.id === on));
   switch (m.do) {
+    case 'play': for (const i of m.intents) { if (s.exited) break; tick(i); } return n;
     case 'wait': for (let i = 0; i < m.ticks && !s.exited; i++) tick({}); return n;
     case 'walk': case 'back': for (let i = 0; i < m.ticks && !s.exited; i++) tick({ move: [0, m.do === 'walk' ? 1 : -1], look: i ? [0, 0] : turn(m.dir) }); return n;
     case 'go': {
@@ -72,7 +78,7 @@ const signKey = (s: WorldState): string => s.signs.map(g => `${g.kind[0]}${g.a.i
 
 interface Cell { s: WorldState; from: Cell | null; move: Move | null; ticks: number; steps: number; peak: number; picked: number; keys: [string, string, string, string] }
 
-export interface Options { seed: number; ticks: number; limits?: Limits; /** Stops at the first way out. */ first?: boolean; log?: (line: string) => void }
+export interface Options { seed: number; ticks: number; limits?: Limits; /** Stops at the first way out. */ first?: boolean; /** Recorded solutions to look around, as far as the limits allow them. */ along?: Intent[][]; log?: (line: string) => void }
 
 /** What stays of a level when some of it is taken away. */
 export function lessen(level: LevelData, l: Limits): LevelData {
@@ -116,11 +122,11 @@ export function search(level: LevelData, o: Options): Report {
   const points = (s: WorldState): V3[] => {
     const out: V3[] = w.level.exits.map(x => { const b = exitBox(w, s, x.id); return b.min.map((n, i) => (n + b.max[i]!) / 2) as V3; });
     for (const m of w.level.mechanisms) if (m.type === 'button') out.push(m.at); else if (m.type === 'door' || m.type === 'zone') out.push(m.min.map((n, i) => (n + m.max[i]!) / 2) as V3); else if (m.type === 'seesaw') for (const n of [...m.notches, 0, -m.preload.at]) for (const side of [0, m.side]) out.push(m.axis === 'x' ? [m.pivot[0] + n, m.pivot[1], m.pivot[2] + side] : [m.pivot[0] + side, m.pivot[1], m.pivot[2] + n]);
-    for (const id of w.bodyIds) { const b = bodyBox(w, s, id), at = s.bodies[id]!.pos, r = 0.35 * s.player.scale; out.push(at, [b.min[0] - r, at[1], at[2]], [b.max[0] + r, at[1], at[2]], [at[0], at[1], b.min[2] - r], [at[0], at[1], b.max[2] + r]); }
+    for (const id of w.bodyIds) { const b = bodyBox(w, s, id), at: V3 = [...s.bodies[id]!.pos], r = 0.35 * s.player.scale; out.push(at, [b.min[0] - r, at[1], at[2]], [b.max[0] + r, at[1], at[2]], [at[0], at[1], b.min[2] - r], [at[0], at[1], b.max[2] + r]); }
     for (const [a, b] of doorways(w, s)) for (const m of [a, b]) out.push(m.at.map((n, i) => n - m.out[i]!) as V3, m.at.map((n, i) => n + m.out[i]! * 0.8) as V3);
     return out;
   };
-  const near = (s: WorldState): V3 | null => { let best: V3 | null = null, d = Infinity; for (const id of w.bodyIds) { const x = Math.hypot(...sub(s.bodies[id]!.pos, s.player.pos)); if (x < d) { d = x; best = s.bodies[id]!.pos; } } return best; };
+  const near = (s: WorldState): V3 | null => { let best: V3 | null = null, d = Infinity; for (const id of w.bodyIds) { const x = Math.hypot(...sub(s.bodies[id]!.pos, s.player.pos)); if (x < d) { d = x; best = [...s.bodies[id]!.pos]; } } return best; };
   const sign = (s: WorldState): Move | null => {
     const r = rnd(), have = s.signs;
     if (have.length && r < 0.25) { const g = any(have); return { do: 'erase', kind: g.kind, on: g.b && rnd() < 0.5 ? g.b.id : g.a.id }; }
@@ -140,13 +146,29 @@ export function search(level: LevelData, o: Options): Report {
     return { do: 'walk', dir: (Math.floor(rnd() * 8) * Math.PI) / 4, ticks: any([8, 20, 45, 90]) };
   };
 
-  put(start(w), null, null, 0);
+  const root = put(start(w), null, null, 0);
+  for (const record of o.along ?? []) {
+    const s = start(w); let at = root, part: Intent[] = [];
+    const next = (): void => { if (part.length) { at = put(s, at, { do: 'play', intents: part }, part.length); part = []; } };
+    play: for (const i of record) {
+      for (const c of i.commands) {
+        const g = c.t === 'move' ? s.signs.find(x => x.id === c.sign) : undefined;
+        if (c.t === 'write' && (forbid?.(c.kind, c.target, w, s) || whyNot(w, s, c.kind, c.target))) break play;
+        if (c.t === 'move' && (!g || forbid?.(g.kind, c.target, w, s))) break play;
+      }
+      const had = s.signs, held = s.player.holding; step(w, s, i); part.push(i);
+      if (s.exited) break; // This one we know.
+      if (part.length >= 20 || s.signs !== had || s.player.holding !== held) next();
+    }
+    next();
+  }
   while (spent < o.ticks) {
     let at = choose(); const s = clone(at.s);
     for (let i = 0; i < 9; i++) {
       const m = move(s); if (!m) continue;
       const n = perform(w, s, m); spent += n || 1; if (!n) continue;
       at = put(s, at, m, n);
+      if (s.exited && !out(w, s)) break;
       if (s.exited) {
         const moves: Move[] = []; for (let c: Cell | null = at; c?.move; c = c.from) moves.unshift(c.move);
         const rough = replay(level, o.limits ?? {}, moves); if (!rough) throw new Error('a solution that does not replay');
@@ -167,6 +189,7 @@ export function replay(level: LevelData, l: Limits, moves: Move[], each?: (i: In
   for (const m of moves) {
     ticks += perform(w, s, m, each); peak = Math.max(peak, chalkUsed(s));
     const is = own(); if (is !== now || s.exited) { if (now && ticks - since > 20 && !key.includes(now)) key.push(now); if (is !== now) { now = is; since = ticks; } }
+    if (s.exited && !out(w, s)) return null;
     if (s.exited) return { moves, ticks, peak, key: key.join(', then ') || 'nothing' };
   }
   return null;
