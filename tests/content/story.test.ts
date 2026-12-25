@@ -117,6 +117,14 @@ describe('the hall', () => {
     p.erase(1);
     expect(p.s.signs.length).toBe(n); expect(p.had('refused')).toBe(true);
   });
+  it('says why two pieces that touch do not move, and only then', () => {
+    const line = LINES.together[0], up = (p: Pilot): Pilot => p.write('equals', paper('tall-east', 0, -2.5), paper('tall-south', 0, -2.5)).write('minus', paper('tall-south', 0, -1.4)).walk(3, 4.6).walk(3, 8).until(s => s.player.grounded).walk(1.8, 3).walk(-1.4, 2.6);
+    for (const [first, from] of [['cabinet', -1.4], ['bench', 0.6]] as const) {
+      const { said } = watched('finale', p => { up(p).walk(-1.4, from).walk(0, from).wait(600); for (let i = 0; i < 300; i++) p.face(0).tick({ move: [0, 1] }); });
+      expect(said, first).toContain(line); expect(said).not.toContain(LINES.heavy[0]);
+    }
+    expect(watched('finale', p => SOLUTIONS.find(q => q.name === 'the stairs you planned')!.play(p)).said).not.toContain(line);
+  });
   it('without stairs the open door stays out of reach', () => {
     const p = new Pilot(levelById('finale')!).erase(1).wait(200);
     expect(p.s.signs).toEqual([]);

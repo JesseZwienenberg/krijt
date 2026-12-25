@@ -40,7 +40,7 @@ export const unevenDoor: LevelData = {
     prop('wallbars', [-W, 0, 1.4], EAST, { w: 2.4, h: 3 }), prop('wallbars', [W, 0, 0.6], WEST, { w: 2.4, h: 3 }), prop('hoop', [2.9, 3.1, EDGE], 0),
     prop('ropes', [3.8, H - 0.05, 2.4], 0, { drop: 7, n: 2 }), prop('mats', [-3.6, 0, -2.9], 0.1, { n: 5 }), prop('vault', [-3.4, STEP, 5], EAST),
     prop('chair', [-3.4, UP, -9.3], 0.4, {}, 0.5), prop('desk', [-2.2, UP, -9.6], 0.1, { items: 3, seed: 3 }, 0.5), prop('chair', [3.8, UP, -8.8], -0.7, {}, 2),
-    prop('clock', [-2.4, UP + 3.4, Z0], 0), prop('satchel', [3.9, STEP, 5.6], WEST, {}, 2), prop('papers', [0, 0, 0.4], 0, { n: 10, w: 3.4, d: 5, seed: 17 }),
+    prop('clock', [-2.4, UP + 3.4, Z0], 0), prop('dumbbells', [3.9, STEP, 5.5], WEST), prop('papers', [0, 0, 0.4], 0, { n: 10, w: 3.4, d: 5, seed: 17 }),
   ],
   sun: [-0.3, -0.88, -0.36],
   board: { at: [-1.3, 2.2, EDGE + 0.05], normal: '+z', size: [1.7, 1.3], text: ['Get up to the ledge.', 'Then fit through', 'the door.'], hints: ['The way out is on the ledge, much higher than you can climb.', 'Things come out of a ×2 opening twice as big and twice as fast. That throws you up high.', 'Join the two papers on the floor, with ×2 on the large one, and drop into the small one. On the ledge, do the same on the back of the wall.'] },

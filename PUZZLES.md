@@ -24,10 +24,10 @@ Ways out:
 
 | Question | Answer | Situations |
 |---|---|---|
-| Can you get out with all 2 chalk? | Yes | 149,434 |
-| Can you get out with 1 chalk? | No way out found | 140,164 |
-| Can you get out without a − on the crate? | No way out found | 78,253 |
-| Can you get out without a − on the table? | No way out found | 65,042 |
+| Can you get out with all 2 chalk? | Yes | 135,209 |
+| Can you get out with 1 chalk? | No way out found | 125,653 |
+| Can you get out without a − on the crate? | No way out found | 71,357 |
+| Can you get out without a − on the table? | No way out found | 55,450 |
 
 Ways out:
 
@@ -39,10 +39,10 @@ Ways out:
 
 | Question | Answer | Situations |
 |---|---|---|
-| Can you get out with all 1 chalk? | Yes | 123,919 |
-| Can you get out with 0 chalk? | No way out found | 35,431 |
-| Can you get out without a − on the crate? | No way out found | 35,656 |
-| Can you get out without the crate? | No way out found | 582 |
+| Can you get out with all 1 chalk? | Yes | 132,690 |
+| Can you get out with 0 chalk? | No way out found | 39,257 |
+| Can you get out without a − on the crate? | No way out found | 39,473 |
+| Can you get out without the crate? | No way out found | 650 |
 
 Ways out:
 

@@ -3,9 +3,9 @@ import { box, doorHole, EAST, prop, stairs, THICK as T, wall, wayOut, WEST, wind
 
 /**
  * 3. The Umbrella. Idea: what you carry counts too. 2 down and 1 up on a mass of 3 is a third of gravity.
- * Walking off the edge brings you 2.2 m, with the crate 3.8 m. The stairs in the trench lead back out of the pit.
+ * The gap is 4.1 m. You alone get 2.9 m across, a crate that you let go of in the air 3.8 m, and with − on it 4.7 m. The stairs in the trench lead back out of the pit.
  */
-const W = 3.2, H = 4.2, Z0 = -9, Z1 = 5.4, FAR = -2.4, PIT = -4.6, GAP = -3;
+const W = 3.2, H = 4.2, Z0 = -9, Z1 = 5.4, FAR = -2.9, PIT = -4.6, GAP = -4.1;
 const out = wayOut(0, FAR, Z0, 'r1-equilibrium', ['over']), win = windows(-1, -W, 1.9, [1.2, 3.8], { radiator: true }), low = windows(1, W, 0.4, [-5, -7.4]);
 
 export const umbrella: LevelData = {
@@ -35,7 +35,7 @@ export const umbrella: LevelData = {
     prop('lamp', [0, H, -6.6], 0, { drop: 2.4 }), prop('lamp', [1.4, H, 3.6], 0, { drop: 0.9 }),
     prop('bookshelf', [-2.3, FAR, Z0], 0, { w: 1.7, h: 2.1, seed: 12 }), prop('globe', [2.4, FAR, -8.2], 0, { stand: true }),
     prop('coats', [W, 0, 4.4], WEST), prop('map', [1.75, 0.3, Z0], 0), prop('clock', [-1.6, 1.6, Z0], 0), prop('marks', [-W, PIT, -0.8], EAST, { h: 4.6 }),
-    prop('papers', [0, FAR, -5.4], 0, { n: 10, w: 2.2, d: 3, seed: 6 }), prop('papers', [-0.4, PIT, -1.5], 0, { n: 7, w: 2, d: 1, seed: 2 }), prop('satchel', [-2.7, 0, 4.7], EAST),
+    prop('papers', [0, FAR, -5.4], 0, { n: 10, w: 2.2, d: 3, seed: 6 }), prop('papers', [-0.4, PIT, -1.5], 0, { n: 7, w: 2, d: 1, seed: 2 }), prop('plant', [-2.7, 0, 4.8], 0),
   ],
   sun: [0.66, -0.64, -0.38],
   board: { at: [W - 0.05, 1.15, -3], normal: '-x', size: [1.5, 1.2], text: ['Get across.', 'Too far to fall?', 'Fall slower.'], hints: ['The way out is across the gap. If you just walk off the edge, you fall too fast to reach it.', 'Whatever you hold falls with you. A crate that falls up would slow you down.', 'Pick up the crate, write − on it, and walk off the edge while you hold it.'] },
