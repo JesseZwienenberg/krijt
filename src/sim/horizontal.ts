@@ -2,6 +2,7 @@ import { PLAYER, type SimEvent, type WorldState } from '../contracts';
 import { overlaps, sweep, type Box } from './geom';
 import { bodyBox, bodyMass, links, playerBox, strength } from './laws';
 import type { World } from './world';
+import type { Space } from './doors';
 
 const toward = (v: number, to: number, d: number): number => (v < to ? Math.min(to, v + d) : Math.max(to, v - d));
 const shift = (b: Box, axis: 0 | 1 | 2, d: number): Box => { const r: Box = { min: [...b.min], max: [...b.max] }; r.min[axis] += d; r.max[axis] += d; return r; };
@@ -18,9 +19,10 @@ function train(w: World, s: WorldState, id: string, axis: 0 | 2, d: number, out:
   return true;
 }
 
-function moveTrain(w: World, s: WorldState, ids: Set<string>, axis: 0 | 2, d: number, solid: Box[]): number {
+function moveTrain(w: World, s: WorldState, ids: Set<string>, axis: 0 | 2, d: number, sp: Space): number {
   let got = d;
-  for (const id of ids) got = sweep(bodyBox(w, s, id), axis, got, solid);
+  const free = w.bodyIds.filter(o => !ids.has(o) && !s.bodies[o]!.broken && o !== s.player.holding).map(o => ({ id: o, box: bodyBox(w, s, o) }));
+  for (const id of ids) got = sp.move(id, bodyBox(w, s, id), axis, got, sp.gates.length ? free : []);
   // What stands on top rides along as far as it can.
   const riders = new Set<string>();
   for (const id of ids) for (const o of w.bodyIds) {
@@ -29,11 +31,11 @@ function moveTrain(w: World, s: WorldState, ids: Set<string>, axis: 0 | 2, d: nu
     if (Math.abs(b.min[1] - a.max[1]) < 1e-3 && overlaps(shift(b, 1, -0.01), a)) riders.add(o);
   }
   for (const id of ids) s.bodies[id]!.pos[axis] += got;
-  for (const id of riders) s.bodies[id]!.pos[axis] += sweep(bodyBox(w, s, id), axis, got, solid);
+  for (const id of riders) s.bodies[id]!.pos[axis] += sp.move(id, bodyBox(w, s, id), axis, got);
   return got;
 }
 
-export function walk(w: World, s: WorldState, move: [number, number], solid: Box[], dt: number, ev: SimEvent[]): void {
+export function walk(w: World, s: WorldState, move: [number, number], sp: Space, dt: number, ev: SimEvent[]): void {
   const p = s.player, len = Math.hypot(move[0], move[1]), k = len > 1 ? 1 / len : 1;
   const r = move[0] * k, f = move[1] * k, sin = Math.sin(p.yaw), cos = Math.cos(p.yaw), top = PLAYER.walk * p.scale;
   // Right is forward × up, so it swaps sides when gravity is reversed.
@@ -48,7 +50,7 @@ export function walk(w: World, s: WorldState, move: [number, number], solid: Box
     const d = p.vel[axis] * dt;
     if (Math.abs(d) < 1e-9) continue;
     const me = playerBox(s), others = w.bodyIds.filter(id => !s.bodies[id]!.broken && id !== p.holding);
-    let got = sweep(me, axis, d, solid);
+    let got = sp.move('player', me, axis, d);
     const wall = got !== d;
     const hit = others.filter(id => sweep(me, axis, got, [bodyBox(w, s, id)]) !== got);
     if (hit.length) {
@@ -57,25 +59,25 @@ export function walk(w: World, s: WorldState, move: [number, number], solid: Box
       const free = hit.every(id => train(w, s, id, axis, got - first, ids));
       const mass = [...ids].reduce((n, id) => n + bodyMass(w, s, id), 0);
       const can = free && p.grounded && mass <= PLAYER.push * strength(p.scale) + 1e-9;
-      const moved = can ? moveTrain(w, s, ids, axis, got - first, solid) : 0;
-      if (Math.abs(moved) < 1e-9 && climb(w, s, axis, d, solid)) continue;
+      const moved = can ? moveTrain(w, s, ids, axis, got - first, sp) : 0;
+      if (Math.abs(moved) < 1e-9 && climb(w, s, axis, d, sp)) continue;
       if (Math.hypot(...wish) > 0.3 * top) ev.push({ t: 'pushing', id: hit[0]!, moved: Math.abs(moved) > 1e-9 });
       got = first + moved;
       p.pos[axis] += got;
       if (Math.abs(moved) < 1e-9) p.vel[axis] = 0;
       continue;
     }
-    if (wall && climb(w, s, axis, d, solid)) continue;
+    if (wall && climb(w, s, axis, d, sp)) continue;
     p.pos[axis] += got;
-    if (wall) p.vel[axis] = 0;
+    if (wall && !sp.smash(playerBox(s), axis, p.vel[axis], ev)) p.vel[axis] = 0;
   }
 }
 
 /** Steps onto a ledge that is low enough. */
-function climb(w: World, s: WorldState, axis: 0 | 2, d: number, solid: Box[]): boolean {
+function climb(w: World, s: WorldState, axis: 0 | 2, d: number, sp: Space): boolean {
   const p = s.player;
   if (!p.grounded) return false;
-  const me = playerBox(s), all = [...solid, ...w.bodyIds.filter(id => !s.bodies[id]!.broken && id !== p.holding).map(id => bodyBox(w, s, id))];
+  const me = playerBox(s), all = [...sp.walls('player', me, 0.3), ...w.bodyIds.filter(id => !s.bodies[id]!.broken && id !== p.holding).map(id => bodyBox(w, s, id))];
   const ahead = shift(me, axis, d);
   let rise = 0;
   for (const b of all) if (overlaps(ahead, b)) rise = Math.max(rise, p.grav > 0 ? b.max[1] - me.min[1] : me.max[1] - b.min[1]);
@@ -88,12 +90,11 @@ function climb(w: World, s: WorldState, axis: 0 | 2, d: number, solid: Box[]): b
 }
 
 /** Thrown and falling bodies keep their sideways speed; lying ones stop quickly. */
-export function slide(w: World, s: WorldState, solid: Box[], dt: number, ev: SimEvent[]): void {
+export function slide(w: World, s: WorldState, sp: Space, dt: number, ev: SimEvent[]): void {
   for (const id of w.bodyIds) {
     const b = s.bodies[id]!;
     if (b.broken || id === s.player.holding || (b.vel[0] === 0 && b.vel[2] === 0)) continue;
-    const others = [...solid, playerBox(s), ...w.bodyIds.filter(o => o !== id && !s.bodies[o]!.broken && o !== s.player.holding).map(o => bodyBox(w, s, o))];
-    const me = bodyBox(w, s, id);
+    const me = bodyBox(w, s, id), others = [...sp.walls(id, me, 0.3), playerBox(s), ...w.bodyIds.filter(o => o !== id && !s.bodies[o]!.broken && o !== s.player.holding).map(o => bodyBox(w, s, o))];
     const resting = others.some(o => sweep(me, 1, 0.002, [o]) !== 0.002 || sweep(me, 1, -0.002, [o]) !== -0.002);
     for (const axis of [0, 2] as const) {
       const v = resting ? toward(b.vel[axis], 0, 14 * dt) : b.vel[axis], d = v * dt, ids = new Set<string>();
@@ -101,9 +102,9 @@ export function slide(w: World, s: WorldState, solid: Box[], dt: number, ev: Sim
       if (d === 0) continue;
       if (!train(w, s, id, axis, 0, ids)) { b.vel[axis] = 0; continue; }
       let got = d;
-      for (const i of ids) got = sweep(bodyBox(w, s, i), axis, got, others.filter(o => !overlaps(o, bodyBox(w, s, i))));
+      for (const i of ids) got = sp.move(i, bodyBox(w, s, i), axis, got, [{ id: 'player', box: playerBox(s) }]);
       for (const i of ids) s.bodies[i]!.pos[axis] += got;
-      if (got !== d) { if (Math.abs(v) > 1) ev.push({ t: 'landed', who: id, speed: Math.abs(v), at: [...b.pos] }); b.vel[axis] = 0; }
+      if (got !== d) { if (sp.smash(bodyBox(w, s, id), axis, v, ev)) continue; if (Math.abs(v) > 1) ev.push({ t: 'landed', who: id, speed: Math.abs(v), at: [...b.pos] }); b.vel[axis] = 0; }
     }
   }
 }

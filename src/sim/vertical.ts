@@ -1,5 +1,6 @@
 import { G, MAX_SPEED, PLAYER, type SimEvent, type V3, type WorldState } from '../contracts';
-import { overlapsOn, sweep, type Box } from './geom';
+import { overlapsOn, type Box } from './geom';
+import type { Space } from './doors';
 import { bodyBox, bodyGrav, bodyMass, links, playerBox } from './laws';
 import type { World } from './world';
 
@@ -13,7 +14,7 @@ interface Group { f: number; m: number; p: number; v: number; a: number; tied: b
 
 const TOUCH = 1e-4;
 
-export function vertical(w: World, s: WorldState, solid: Box[], dt: number, ev: SimEvent[]): void {
+export function vertical(w: World, s: WorldState, sp: Space, dt: number, ev: SimEvent[]): void {
   const p = s.player, nodes: Node[] = [], index = new Map<string, number>();
   const carried = p.holding;
   {
@@ -51,10 +52,8 @@ export function vertical(w: World, s: WorldState, solid: Box[], dt: number, ev: 
   const below = new Uint8Array(nodes.length), above = new Uint8Array(nodes.length), pairs: [number, number][] = [];
   const over = (a: Box, b: Box): boolean => overlapsOn(a, b, 0) && overlapsOn(a, b, 2);
   nodes.forEach((n, i) => {
-    for (const b of solid) if (over(n.box, b)) {
-      if (Math.abs(n.box.min[1] - b.max[1]) < TOUCH) below[i] = 1;
-      if (Math.abs(n.box.max[1] - b.min[1]) < TOUCH) above[i] = 1;
-    }
+    if (sp.move(n.id, n.box, 1, -2 * TOUCH) > -1.5 * TOUCH) below[i] = 1;
+    if (sp.move(n.id, n.box, 1, 2 * TOUCH) < 1.5 * TOUCH) above[i] = 1;
     const rail = n.id === 'player' ? undefined : w.body[n.id]!.rail;
     if (rail) { if (n.pos[1] <= rail.min + TOUCH) below[i] = 1; if (n.pos[1] >= rail.max - TOUCH) above[i] = 1; }
     for (let j = 0; j < nodes.length; j++) if (j !== i && over(n.box, nodes[j]!.box) && Math.abs(n.box.max[1] - nodes[j]!.box.min[1]) < TOUCH) pairs.push([i, j]);
@@ -96,21 +95,22 @@ export function vertical(w: World, s: WorldState, solid: Box[], dt: number, ev: 
     let q = v * dt, hit = false;
     for (const i of c.members) {
       const n = nodes[i]!, d = q * n.r;
-      const others: Box[] = [];
-      nodes.forEach((o, j) => { if (of[j] !== of[i]) others.push(o.box); });
-      let got = sweep(n.box, 1, d, solid);
+      const others: { id: string; box: Box }[] = [];
+      nodes.forEach((o, j) => { if (of[j] !== of[i]) others.push(o); });
+      let got = sp.move(n.id, n.box, 1, d);
       if (got !== d) hit = true;
-      const got2 = sweep(n.box, 1, got, others);
+      const got2 = sp.move(n.id, n.box, 1, got, others);
       got = got2;
       const rail = n.id === 'player' ? undefined : w.body[n.id]!.rail;
-      if (rail) { const t = Math.max(rail.min, Math.min(rail.max, n.pos[1] + got)) - n.pos[1]; if (t !== got) { got = t; hit = true; } }
+      if (rail) { const y = n.pos[1] + got; if (y < rail.min && got < 0) { got = rail.min - n.pos[1]; hit = true; } else if (y > rail.max && got > 0) { got = rail.max - n.pos[1]; hit = true; } }
       if (got !== d) q = got * n.r;
     }
+    if (hit && c.members.some(i => sp.smash(nodes[i]!.box, 1, v * nodes[i]!.r, ev))) hit = false;
     if (hit && Math.abs(v) > 0.6) {
       for (const i of c.members) {
         const n = nodes[i]!, d = v * n.r;
         const lead: V3 = [n.pos[0], d < 0 ? n.box.min[1] : n.box.max[1], n.pos[2]];
-        if (c.members.length === 1 || sweep(n.box, 1, v * dt * n.r, solid) !== v * dt * n.r) ev.push({ t: 'landed', who: n.id, speed: Math.abs(v), at: lead });
+        if (c.members.length === 1 || sp.move(n.id, n.box, 1, v * dt * n.r) !== v * dt * n.r) ev.push({ t: 'landed', who: n.id, speed: Math.abs(v), at: lead });
       }
     }
     if (hit) v = 0;
@@ -122,6 +122,6 @@ export function vertical(w: World, s: WorldState, solid: Box[], dt: number, ev: 
 
   // Standing: touching something on the side gravity (or the net pull) pushes you to.
   const me = nodes[0]!;
-  p.grounded = [...solid, ...nodes.slice(1).map(n => n.box)].some(b => over(me.box, b) && Math.abs(p.grav > 0 ? me.box.min[1] - b.max[1] : me.box.max[1] - b.min[1]) < TOUCH);
+  p.grounded = [...sp.walls('player', me.box, 0.01), ...nodes.slice(1).map(n => n.box)].some(b => over(me.box, b) && Math.abs(p.grav > 0 ? me.box.min[1] - b.max[1] : me.box.max[1] - b.min[1]) < TOUCH);
   if (carried) s.bodies[carried]!.vel = [...p.vel];
 }
