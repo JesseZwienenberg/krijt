@@ -62,6 +62,8 @@ export const LINES = {
   hover: ['Three up, three down. You may breathe.'],
   sink: ['One crate too many. Or exactly enough.'],
   beamBack: ['Mass is only half of the argument. Where is the other half?'],
+  beamPlank: ['Not on the plank. The trays beside it stand at 1, 2, 3 and 4 metres.'],
+  beamFloor: ['It is too wide for the plank, so the floor helps to carry it. Use a tray.'],
   beamDone: ['Sixteen times two is eight times four. I could look at it all day.'],
   tooTall: ['The door was not made for this answer. Reduce.'],
   threeOfFour: ['Three out of four. In my lessons that is a pass. Not on this button.'],

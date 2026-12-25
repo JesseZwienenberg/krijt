@@ -163,8 +163,9 @@ export class Teacher {
         break;
       }
       case 'r3-seesaw':
+        if (!s.mechs.beam!.active && p.holding !== 'crate' && Math.abs(b.crate!.pos[0]) < 1.05 && b.crate!.pos[2] > 0.3 && b.crate!.pos[2] < 4.9 && this.times('plank') >= S) yield bodyMass(w, s, 'crate') > 1 ? 'beamFloor' : 'beamPlank';
         if (s.mechs.beam!.active) yield 'beamDone';
-        else if (p.holding !== 'crate' && b.crate!.pos[2] > 0.5 && b.crate!.pos[2] < 4.4 && Math.abs(b.crate!.pos[0] - 1.55) < 0.1 && this.times('tray') === 2 * S) yield 'beamBack';
+        else if (p.holding !== 'crate' && b.crate!.pos[2] > 1.5 && b.crate!.pos[2] < 4.4 && Math.abs(b.crate!.pos[0] - 1.55) < 0.1 && this.times('tray') === 2 * S) yield 'beamBack';
         break;
       case 'r3-uneven-door': if (p.scale > 1 && feet > 4 && p.pos[2] < -9 && Math.abs(p.pos[0] - 1.7) < 1.2) yield 'tooTall'; break;
       case 'r3-ceiling-exam': if (p.grav < 0 && !s.mechs.button!.active && Math.hypot(p.pos[0], p.pos[2] + 5.8) < 0.7 && this.times('three') === S) yield 'threeOfFour'; break;

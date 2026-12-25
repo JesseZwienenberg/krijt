@@ -140,14 +140,14 @@ A − on the platform instead of on the crate also takes you up, but then you ri
 
 | Question | Answer | Situations |
 |---|---|---|
-| Can you get out with all 1 chalk? | Yes | 30,312 |
-| Can you get out with 0 chalk? | No way out found | 14,685 |
-| Can you get out without a ×2 on the crate? | No way out found | 26,770 |
-| Can you get out without the crate? | No way out found | 366 |
+| Can you get out with all 1 chalk? | Yes | 157,731 |
+| Can you get out with 0 chalk? | No way out found | 62,293 |
+| Can you get out without a ×2 on the crate? | No way out found | 138,434 |
+| Can you get out without the crate? | No way out found | 778 |
 
 Ways out:
 
-- 1 chalk, about 10 s of walking and waiting: ×2 crate
+- 1 chalk, about 12 s of walking and waiting: ×2 crate
 
 ## Small Change
 

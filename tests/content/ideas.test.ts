@@ -108,7 +108,13 @@ describe('The Seesaw', () => {
     expect(p.s.player.pos[2]).toBeGreaterThan(-5);
     expect(p.s.exited).toBeNull();
   });
-  it('a doubled crate is too heavy to lift', () => { const p = at('r3-seesaw').walk(3.1, 6.3).write('double', thing('crate')).toward(3.1, 5.2); expect(() => p.pick('crate')).toThrow(); });
+  it('a doubled crate never sinks into the floor: beside every tray there is room, and on the plank the floor holds it', () => {
+    const free = (p: Pilot): void => { const c = p.s.bodies.crate!, h = 0.8; for (const b of p.world.solids) expect([0, 1, 2].every(i => c.pos[i]! - h < b.max[i]! - 0.002 && c.pos[i]! + h > b.min[i]! + 0.002), `at ${c.pos.join(', ')}`).toBe(false); };
+    const take = (): Pilot => at('r3-seesaw').walk(2.9, 5.6).walk(2.9, 1).face(Math.PI / 2).pick('crate');
+    for (const z of [1, 2, 3, 4]) { const p = take().walk(2.75, z).face(Math.PI / 2).drop().wait(40).write('double', thing('crate')).wait(300); expect(p.s.mechs.beam!.active).toBe(z === 4); free(p); }
+    for (const z of [3, 3.8, 4, 4.3]) { const p = take().walk(2.9, 5.6).walk(-1.3, 5.6).walk(-1.3, z).face(EAST).drop().wait(60); p.write('double', p.side('crate')).wait(300); expect(p.s.mechs.beam!.active).toBe(false); free(p); }
+  });
+  it('a doubled crate is too heavy to lift', () => { const p = at('r3-seesaw').walk(2.9, 5.6).walk(2.9, 1).face(Math.PI / 2); p.write('double', p.side('crate')); expect(() => p.pick('crate')).toThrow(); });
 });
 
 it('Small Change: you do not fit through the hole at your own size', () => {
