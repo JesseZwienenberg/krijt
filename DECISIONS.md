@@ -102,3 +102,5 @@ One line per choice that the brief left open.
 - In Equilibrium the lift counts as standing at the door only when it stands still (`still` on a zone), and then up to 0.42 m from the sill, just under a step. Before, the room was solved while the lift still glided past.
 - No furniture may look like a crate. The school bag stood on the floor like one and cost a blind player eight tries, so plants and dumbbells stand there now.
 - The gap in The Umbrella is 4.1 m and the far side lies 2.9 m lower. At 3 m, a crate let go of in the air landed on the far edge and became a stepping stone, without any chalk.
+- Turning back time halts for 0.7 s just before a sign would change, because a blind player who wanted to undo one step lost a whole doorway.
+- The blackboard gives its next hint only when you ask again after 15 seconds; sooner, it repeats itself.

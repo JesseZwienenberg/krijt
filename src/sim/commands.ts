@@ -79,11 +79,12 @@ function eject(w: World, s: WorldState, old: SignState[]): boolean {
 function change(w: World, s: WorldState, ev: SimEvent[], id: string, signs: SignState[]): boolean {
   const old = s.signs, before = sizeOf(w, s), pos = w.bodyIds.map(i => [...s.bodies[i]!.pos] as V3), me = [...s.player.pos] as V3;
   s.signs = signs;
-  if (mouthsFit(w, s) && resize(w, s, before) && eject(w, s, old)) return true;
+  const fit = mouthsFit(w, s);
+  if (fit && resize(w, s, before) && eject(w, s, old)) return true;
   s.signs = old;
   w.bodyIds.forEach((i, n) => { s.bodies[i]!.pos = pos[n]!; });
   s.player.pos = me;
-  ev.push({ t: 'refused', why: 'no-room', id });
+  ev.push({ t: 'refused', why: fit ? 'no-room' : 'too-big', id });
   return false;
 }
 

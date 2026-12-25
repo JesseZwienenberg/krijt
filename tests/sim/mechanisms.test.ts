@@ -87,7 +87,7 @@ it('closing a doorway puts back what stood in it', () => {
 it('refuses a mouth that does not fit on its paper', () => {
   const t = game(hall({ surfaces: [{ id: 'a', at: [0, 2, -3], normal: '+z', up: '+y', size: [2, 3] }, { id: 'b', at: [0, 2, 6], normal: '-z', up: '+y', size: [4, 5] }] }));
   for (const id of ['a', 'b']) write(t, 'equals', { on: 'surface', id, u: 0, v: 0 });
-  expect(write(t, 'double', { on: 'surface', id: 'a', u: 0, v: 0 })).toContainEqual({ t: 'refused', why: 'no-room', id: 'a' });
+  expect(write(t, 'double', { on: 'surface', id: 'a', u: 0, v: 0 })).toContainEqual({ t: 'refused', why: 'too-big', id: 'a' });
   expect(write(t, 'double', { on: 'surface', id: 'b', u: 0, v: 0 })[0]).toMatchObject({ t: 'wrote' });
 });
 it('a joined pair is one body: too heavy to lift, and writing = or ×2 on what you carry makes you drop it', () => {

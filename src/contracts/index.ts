@@ -206,7 +206,7 @@ export interface Intent {
 
 // ---------------------------------------------------------------- simulation events
 
-export type Refusal = 'no-chalk' | 'same-sign' | 'mixed-pair' | 'same-target' | 'no-room' | 'not-yours' | 'too-heavy' | 'pair-limit';
+export type Refusal = 'no-chalk' | 'same-sign' | 'mixed-pair' | 'same-target' | 'no-room' | 'too-big' | 'not-yours' | 'too-heavy' | 'pair-limit';
 
 export type SimEvent =
   | { t: 'wrote'; sign: number; kind: SignKind; complete: boolean }

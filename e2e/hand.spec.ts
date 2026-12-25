@@ -91,3 +91,20 @@ test('one tap wipes your own sign, also while time runs', async ({ page }) => {
   await p.tap(495, 345); await expect.poll(() => p.signs()).toBe(0);
   expect(await page.evaluate(() => window.krijt!.state.frozen)).toBe(false); expect(p.errors).toEqual([]);
 });
+
+test('turning back time halts before a sign is lost', async ({ page }) => {
+  const p = await Player.open(page, '&level=r1-wardrobe'); await p.start(); await page.waitForTimeout(1500);
+  await page.evaluate(() => { const g = window.krijt!; g.held = true; for (let i = 0; i < 20; i++) g.advance(1000 / 60); });
+  // A sign, and then a second and a half in which something happens.
+  const at = await page.evaluate(() => {
+    const g = window.krijt! as unknown as { queue: unknown[]; advance(ms: number): void; state: { signs: unknown[]; tick: number } };
+    g.queue.push({ t: 'write', kind: 'minus', ink: 0, target: { on: 'body', id: 'wardrobe', face: '+z', u: 0, v: 0 } }); for (let i = 0; i < 90; i++) g.advance(1000 / 60);
+    return g.state.signs.length;
+  });
+  expect(at).toBe(1);
+  await page.locator('#rewind').dispatchEvent('pointerdown');
+  const seen = await page.evaluate(() => { const g = window.krijt!, out: [number, number][] = []; for (let i = 0; i < 400; i++) { g.advance(1000 / 60); out.push([g.state.tick, g.state.signs.length]); } return out; });
+  await page.locator('#rewind').dispatchEvent('pointerup');
+  const gone = seen.findIndex(s => s[1] === 0), halt = seen[gone - 1]![0]; expect(gone).toBeGreaterThan(40);
+  expect(seen.filter(s => s[0] === halt).length).toBeGreaterThan(35);
+});

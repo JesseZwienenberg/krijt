@@ -39,18 +39,24 @@ export class Timeline {
     return i;
   }
 
-  /** Goes back one remembered tick. False at the beginning. */
-  back(): boolean {
-    if (!this.log.length) return false;
+  /** The state one remembered tick ago. */
+  get before(): WorldState | null {
+    if (!this.log.length) return null;
     const n = this.log.length - 1, k = Math.floor(n / EVERY);
     if (!this.tail || this.tail.from !== k) {
       const s = clone(this.keys[k]!), states = [clone(s)];
       for (let i = k * EVERY; i < n; i++) { step(this.world, s, this.log[i]!); states.push(clone(s)); }
       this.tail = { from: k, states };
     }
-    this.state = clone(this.tail.states[n - k * EVERY]!);
+    return this.tail.states[n - k * EVERY]!;
+  }
+
+  /** Goes back one remembered tick. False at the beginning. */
+  back(): boolean {
+    const was = this.before; if (!was) return false;
+    const n = this.log.length - 1; this.state = clone(was);
     this.log.length = this.most.length = n;
-    this.keys.length = Math.min(this.keys.length, k + 1);
+    this.keys.length = Math.min(this.keys.length, Math.floor(n / EVERY) + 1);
     return true;
   }
 
