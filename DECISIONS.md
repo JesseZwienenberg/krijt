@@ -65,3 +65,4 @@ One line per choice that the brief left open.
 - Phase 2: while you drag an =, its own doorway stays shut under your finger, or you would drop the sign on the other side.
 - Hand: Mr. Kwast's lines appear at the top and not at the bottom, because the lower half belongs to what you carry and to your thumbs. They leave as soon as they can be read.
 - Hand: in portrait the sign buttons lie in a row at the bottom, so that they do not cover the page you write on.
+- Hand: picking up is drawn as a hand under a box and putting down as a box above the floor. A blind player read an arrow up as climbing.
