@@ -103,7 +103,7 @@ export class Teacher {
     }
 
     this.pushed = ev.some(e => e.t === 'pushing' && !e.moved) ? this.pushed + 1 : ev.some(e => e.t === 'pushing') ? 0 : Math.max(0, this.pushed - 2);
-    if (this.pushed > 1.6 * S) { this.pushed = -6 * S; yield 'heavy'; }
+    if (this.pushed > 1.6 * S) { this.pushed = -6 * S; if (w.level.id !== 'finale') yield 'heavy'; }
     this.air = p.grounded ? 0 : this.air + 1;
     if (this.air > 4 * S && speed > 12) yield 'longFall';
     if (speed > 29.5) yield 'topSpeed';
@@ -186,6 +186,11 @@ export class Teacher {
         if (ev.some(e => e.t === 'landed' && e.who !== 'player') && Object.values(b).some(q => q.pos[1] < 0.1)) yield 'hollow';
         // On the ceiling there is still something to do about a gap. After the fall there is not.
         if (p.grav < 0 && p.grounded && b.bookcase!.pos[2] < -4.8 && b.bookcase!.pos[2] > -9.2 && Math.hypot(...b.bookcase!.vel) < 0.05) { if (this.times('gap') === 6 * S) yield 'stairsShort'; }
+        // Two pieces that touch are too heavy to push, or you step on top of the lower one. Not when the row is finished.
+        if (p.grav < 0 && b.bookcase!.pos[2] > -9.4) {
+          const row = [b.bookcase!, b.cabinet!, b.bench!].map(q => q.pos[2]), touch = row.some((z, i) => row.some((o, j) => j > i && Math.abs(z - o) < 0.86));
+          if (touch && (p.grounded && p.pos[1] + 0.85 < 7.7 || ev.some(e => e.t === 'pushing' && !e.moved)) && this.times('together') === S / 2) yield 'together';
+        }
         break;
       default: break;
     }
