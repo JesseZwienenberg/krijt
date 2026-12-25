@@ -189,7 +189,7 @@ export class Game {
   private tap(x: number, y: number): void {
     if (!this.running || this.page || this.rewinding || this.leaving >= 0) return;
    
-    const p = this.pickAt(x, y);
+    this.guide.tapped(); const p = this.pickAt(x, y);
     if (!p) return;
     if (p.kind === 'board') { this.ask(); return; }
     if (p.kind === 'cat') { this.sound.purr(); this.show(this.teacher.say('cat')); return; }
@@ -200,7 +200,7 @@ export class Game {
       this.sound.pick(false); { const line = this.teacher.tapped(this.world, p.at); if (line || !this.world.level.chalk || this.tip || this.guide.pokes++ > 2) this.show(line); else { this.quiet = 4; this.hud.say(GUIDE.paper, 4); } } return;
     }
     if (p.sign !== null) {
-      if (!this.frozen) { this.freeze(true); return; }
+      if (!this.frozen) { this.freeze(true); if (!this.guide.knows('wipe 2')) { this.guide.learn(this.guide.knows('wipe') ? 'wipe 2' : 'wipe'); this.quiet = 4; this.hud.say(GUIDE.wipe, 4); } return; }
       this.queue.push({ t: 'erase', sign: p.sign }); return;
     }
     const pending = this.state.signs.some(g => g.kind === 'equals' && !g.b);
@@ -217,7 +217,7 @@ export class Game {
     this.leanEye = pageEye(frame, this.eye.quat, PAGE_TALL * frame.scale, this.fov, wall && wall.kind !== 'cat' ? wall.dist : Infinity);
     this.freeze(true); this.touch.reset(); this.hud.mode('write'); this.hud.hush(); this.view.future.set([]); this.future = '';
   }
-  private closePage(): void { const p = this.page; if (!p) return; this.page = null; this.sound.chalkUp(); this.view.writing(null); this.hud.mode('play'); if (p.thawAfter) this.freeze(false); }
+  private closePage(): void { const p = this.page; if (!p) return; this.page = null; this.bent = true; this.sound.chalkUp(); this.view.writing(null); this.hud.mode('play'); if (p.thawAfter) this.freeze(false); }
 
   /** The page of a floor or a ceiling can lie a quarter or half turn from how it looks to you. This turns strokes upright, or back. */
   private turned(raw: InkPoint[][], back = false): InkPoint[][] {
@@ -307,7 +307,10 @@ export class Game {
     const c: Coaching = { id: tip.id, text: tip.text, ...(tip.title ? { title: tip.title } : {}), ...(tip.low ? { low: true } : {}), ...(tip.hand ? { hand: tip.hand } : {}) }, box = tip.el ? document.querySelector(tip.el)?.getBoundingClientRect() : null;
     if (box?.width && !tip.at) c.mark = { x: box.left + box.width / 2, y: box.top + box.height / 2, kind: 'ring', turn: 0 };
     else if (tip.at && !(this.frozen && tip.id.startsWith('goal'))) {
-      const q = this.view.project(tip.at), w = innerWidth, h = innerHeight, m = 70, inside = q.ahead && q.x > m && q.x < w - m && q.y > (tip.low ? 60 : m) && q.y < h - 40, x = Math.max(m, Math.min(w - m, q.x)), y = Math.max(tip.low ? m : m + 40, Math.min(h - m, q.y));
+      const q = this.view.project(tip.at), w = innerWidth, h = innerHeight, m = 70, pause = document.querySelector('#freeze')?.getBoundingClientRect(), rewind = document.querySelector('#rewind')?.getBoundingClientRect();
+      // Never under the round buttons.
+      const covered = !!pause && !!rewind && q.y > pause.top - 50 && q.x > Math.min(pause.left, rewind.left) - 40 && q.x < Math.max(pause.right, rewind.right) + 40, floor = covered ? pause!.top - 60 : h - m;
+      const inside = !covered && q.ahead && q.x > m && q.x < w - m && q.y > (tip.low ? 60 : m) && q.y < h - 40, x = Math.max(m, Math.min(w - m, q.x)), y = Math.max(tip.low ? m : m + 40, Math.min(floor, q.y));
       // Out of view: an arrow at the edge, that says which way to turn.
       c.mark = inside ? { x: q.x, y: q.y, kind: tip.tap ? 'tap' : 'arrow', turn: 0 } : { x, y, kind: 'arrow', turn: (Math.atan2(-(q.x - x) || (x > w / 2 ? -1 : 1) * 0.01, q.y - y) * 180) / Math.PI };
     }
@@ -354,7 +357,7 @@ export class Game {
     if (!document.hidden && !this.held) this.advance(raw);
   }
   /** Seconds left in which the head goes back to the horizon after a doorway. */
-  private upright = 0;
+  private upright = 0; private bent = false;
   /** Tests hold the clock and advance it themselves. */
   held = false;
   advance(raw: number, draw = true): void {
@@ -363,6 +366,8 @@ export class Game {
     const look = this.touch.takeLook(dt), s = this.save.settings, k = (s.sensitivity * 2.6) / Math.max(innerWidth, 420);
     const intent: Intent = { move: this.running && !this.paused ? this.touch.walk() : [0, 0], look: [look[0] * k, look[1] * k * (s.invert ? 1 : -1)], commands: [] };
     if (look[0] || look[1] || this.page) this.upright = 0;
+    // Whoever bent over a page and walks on looks ahead again.
+    if (look[1]) this.bent = false; else if (this.bent && !this.page && Math.hypot(...intent.move) > 0.5) { this.bent = false; if (Math.abs(this.state.player.pitch) > 0.35) this.upright = 1.4; }
     if (this.upright > 0 && !this.rewinding && !this.paused && !this.frozen && this.leaving < 0) { this.upright -= dt; intent.look[1] -= this.state.player.pitch * (1 - Math.exp(-dt * 3.2)); }
 
     if (this.rewinding > 0) {

@@ -37,6 +37,10 @@ describe('the guide', () => {
     const g = play('finale', ['walk', 'look']), his = g.time.state.signs.find(x => assumption(g.time.world, x))!;
     g.run(1, [0, 0], [{ t: 'erase', sign: his.id }]); expect(g.run(600)).toBeUndefined(); expect(g.run(420)).toBe('over');
   });
+  it('says how to get furniture out of the hollow', () => {
+    const g = play('finale', ['walk', 'look']), his = g.time.state.signs.find(x => x.a.on === 'body')!; g.time.state.player.pos = [3, 0.85, 4];
+    g.run(1, [0, 0], [{ t: 'erase', sign: his.id }]); expect(g.run(240)).toBe('sunk');
+  });
   it('tells a giant at the last door where the paper is', () => {
     const g = play('r3-uneven-door', ['walk', 'look']); Object.assign(g.time.state.player, { scale: 2, pos: [1.7, 6, -8] }); expect(g.run(90)).toBe('big');
   });
