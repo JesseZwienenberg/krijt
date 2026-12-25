@@ -17,14 +17,14 @@ const dressing: PropDef[] = [
   prop('chandelier', [2.9, H, -4], 0), prop('column', [-5.4, 0, -9.4], 0, { h: H }), prop('column', [5.4, 0, -9.4], 0, { h: H }), prop('column', [5.4, 0, 5.4], 0, { h: H }),
   prop('missingstairs', [0, 0, Z0 + 1.2], 0, { w: 1.4, d: 2.4, h: 1.2 }), prop('coats', [-1.9, 0, Z1], Math.PI), prop('portrait', [-W, 2.6, 3.4], EAST),
   prop('blot', [2.6, 0.005, 1.4], 0, { r: 0.7 }), prop('blot', [-1.4, 0.005, 3.2], 0, { r: 0.35 }), prop('curl', [5.7, 0, -7.4], WEST, { w: 1.2 }), prop('curl', [-5.7, 0, 5], EAST, { w: 0.9 }),
-  prop('sketch', [4.4, 0, -8], 0.2, { w: 1.4, h: 2, d: 0.7 }), prop('rubble', [1.5, 0, -9.3], 0.2), prop('blank', [4.6, 5.6, Z0], 0, {}, 1.3), prop('blank', [-W, 6.4, -7.4], 0, {}, 1.1),
-  prop('papers', [1, 0, 0], 0, { n: 18, w: 4, d: 9, seed: 41 }), prop('clock', [2.4, 5, Z0], 0), prop('kwast', [-W, 0, 1.6], EAST, { h: 1.9 }),
+  prop('sketch', [5.1, 0, -4.6], -0.3, { w: 1.4, h: 2, d: 0.7 }), prop('rubble', [1.5, 0, -9.3], 0.2), prop('blank', [4.6, 5.6, Z0], 0, {}, 1.3), prop('blank', [-W, 6.4, -7.4], 0, {}, 1.1),
+  prop('papers', [1, 0, 0], 0, { n: 18, w: 4, d: 9, seed: 41 }), prop('clock', [0, 5, Z0], 0), prop('kwast', [-W, 0, 1.6], EAST, { h: 1.9 }),
   prop('outside', [0, DOOR + 1.1, Z0 - 3.6], 0, { w: 9, h: 7 }),
 ];
 
 const hallWith = (last: boolean): LevelData => ({
   id: last ? 'finale' : 'hall', room: 0, title: 'The Front Hall', chalk: last ? 2 : 0, record: last ? 2 : 0, signs: last ? ['minus', 'equals', 'double'] : [],
-  spawn: { at: [1.6, 0, 4.2], yaw: 0.18, pitch: 0.06 },
+  spawn: { at: [1.6, 0, 4.2], yaw: 0.18, pitch: 0.14 },
   bounds: { min: [-W, 0, Z0], max: [W, H, Z1] },
   solids: [
     box('floor', [-W - T, -0.8, Z0 - T], [HOLLOW.x0, 0, Z1 + T]), box('floor', [HOLLOW.x1, -0.8, Z0 - T], [W + T, 0, Z1 + T]),
@@ -64,7 +64,7 @@ const hallWith = (last: boolean): LevelData => ({
   sun: [-0.42, -0.8, 0.42],
   board: { at: [-3.4, 1.9, Z0 + 0.05], normal: '+z', size: [1.3, 1.1], text: last ? ['Exam:', 'leave.'] : ['Out of order', '(see door)'], hints: last ? ['If he takes back what he wrote, what is left of all the rest?', 'The stairs are gone, but not everything in this hall has come down yet.', 'Go up through a −. Push the bookcase, the cabinet and the bench in a row above the lost stairs. Then erase his =.'] : ['Where does the front door go?', 'He wrote something on it. It became true.', 'Not yet. The corridor is on the left.'] },
   cat: { at: last ? [2.2, 0, -8.4] : [-1.2, H, -6.4], ry: last ? -0.3 : 0.4, ceiling: !last },
-  proof: { at: [3.6, 2.6, Z0 + 0.05], normal: '+z', size: [3.4, 2] },
+  proof: { at: [3.1, 2.5, Z0 + 0.05], normal: '+z', size: [3.2, 2] },
   notes: [{ note: 'key', at: [W - 0.01, 0.5, 5.2], normal: '-x', size: [0.34, 0.34] }],
 });
 

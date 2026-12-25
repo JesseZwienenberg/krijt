@@ -8,7 +8,7 @@ export const SOLUTIONS: Solution[] = [
   { level: 'r1-wardrobe', name: 'one stroke', play: p => { p.wait(10).write('minus', thing('wardrobe', '+z', 0, 0.2)).wait(110).leave(0, -6.6); } },
   {
     level: 'r1-joint-effort', name: 'both pull', play: p => {
-      p.walk(0, -1.8).write('minus', thing('table', '+y')).wait(60).write('minus', thing('crate')).until(s => s.player.pos[1] > 3.95).walk(0, -4).leave(0, -9);
+      p.walk(0, 0.9).write('minus', thing('crate')).walk(0, -1.8).write('minus', thing('table', '+y')).until(s => s.player.pos[1] > 3.95).walk(0, -4).leave(0, -9);
     },
   },
   {
@@ -43,8 +43,8 @@ export const SOLUTIONS: Solution[] = [
   },
   {
     level: 'r2-ballast', name: 'you are the control system', play: p => {
-      p.write('equals', thing('platform', '+y'), thing('trunk')).write('minus', thing('trunk')).until(y('platform', -0.09));
-      p.walk(-1.6, 1.4).toward(-1.7, 0.4).pick('crate').walk(0, 0.2).walk(0, -1.4).face(0).until(s => s.mechs.key!.active).wait(20);
+      p.walk(0, -0.75).write('equals', thing('platform', '+y', 0, 0.55)).walk(0.8, 1.2).write('equals', thing('trunk')).write('minus', thing('trunk')).until(y('platform', -0.09));
+      p.walk(0, 1.4).walk(-1.6, 1.4).toward(-1.7, 0.4).pick('crate').walk(0, 0.2).walk(0, -1.4).face(0).until(s => s.mechs.key!.active).wait(20);
       p.write('minus', thing('crate')).until(y('platform', -3.2 - 0.08 - 0.85)).drop().wait(150).leave(0, -5.2);
     },
   },
@@ -70,7 +70,7 @@ export const SOLUTIONS: Solution[] = [
   {
     level: 'r3-ceiling-exam', name: 'the rule holds here too', play: p => {
       p.walk(-1.6, 5.5).toward(-1.6, 4.4).pick('crate').write('equals', paper('west', 0, -2.5), paper('east', 0, -2.5)).write('minus', paper('west', 0, -1.5)).walk(-1, 7).walk(-5, 7).until(s => s.player.grounded);
-      p.walk(0, 6).walk(0, -4.9).drop().wait(20).write('double', thing('crate', '+x')).until(s => s.mechs.button!.active).walk(-1.8, -4.9).walk(-1.8, -9).walk(0, -10.5).walk(0, -13.6);
+      p.walk(0, 6).walk(0, -4.9).drop().wait(20).write('double', p.side('crate')).until(s => s.mechs.button!.active).walk(-1.8, -4.9).walk(-1.8, -9).walk(0, -10.5).walk(0, -13.6);
       p.move(p.sign('equals'), 0, paper('back-west', 0, 2.8)).move(p.sign('equals'), 1, paper('back-east', 0, 2.8)).move(p.sign('minus'), 0, paper('back-west', 0, 1.6));
       p.walk(-2.6, -14).walk(-2.6, -10).until(s => s.player.grounded).walk(0, -15).leave(0, -21.2);
     },
@@ -86,6 +86,14 @@ export const SOLUTIONS: Solution[] = [
         p.walk(0, 2.6);
       }
       p.erase(1).until(s => s.player.grounded && s.player.grav === 1).wait(120).walk(0, 2).walk(0, -6).leave(0, -13);
+    },
+  },
+  {
+    // Unintended, and kept: take back the − of one piece first, then let yourself fall on top of it.
+    level: 'finale', name: 'only the bookcase', play: p => {
+      p.write('equals', paper('tall-east', 0, -2.5), paper('tall-south', 0, -2.5)).write('minus', paper('tall-south', 0, -1.4)).walk(3, 4.6).walk(3, 8).until(s => s.player.grounded);
+      p.walk(1.8, 3).walk(-4.9, 2.6).walk(-4.9, -4.4).walk(0, -4.4, { push: true }).walk(-1.2, -4.4).walk(-1.2, -3.1).walk(0, -3.1).walk(0, -9.4, { push: true });
+      p.erase(p.s.signs.find(g => g.a.id === 'bookcase')!.id).wait(90).walk(0, -9.55).erase(1).wait(120).leave(0, -13);
     },
   },
 ];

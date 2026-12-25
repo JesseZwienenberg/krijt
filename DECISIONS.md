@@ -32,3 +32,9 @@ One line per choice that the brief left open.
 - School: until all rooms are done Mr. Kwast's signs in the hall cannot be erased. The two mouths of his doorway hang opposite each other at 1.6 m: looking out of the front door shows the hall itself.
 - School: the last door of the corridor leads to room 3. After each room you come back through the hall, where the next line of the proof is written.
 - School: a solution counts as "your own way" when you never did something that the reference solution does.
+- Phase 1: the last door of the corridor is on a wall that moves (`shy` in the contracts). Players and wall jump back together by a whole number of bays, so the corridor can grow forever in a small world.
+- Phase 1: Mr. Kwast's assumption is a mechanism (`proof`). Erasing it ends every law, his signs included, so the finale needs no special code in the signs.
+- Phase 1: when a doorway turns the player, the simulation is upright at once and only the eyes swing after it, so that a turn never changes what a law does.
+- Phase 1: the corridor stops growing at a length that fits its small world: the first distance to the door plus `far` minus one bay.
+- Phase 1: the solver explores situations instead of planning towards a goal, and it is not told the idea. It proves what is possible; what it does not find is only very unlikely, and PUZZLES.md says how far it looked.
+- School: in the finale you can also bring down only the bookcase and then fall on top of it. It needs the same insight, so it stays, as "your own way".

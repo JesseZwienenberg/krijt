@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import type { LevelData } from '../../src/contracts';
-import { LEVELS, PLACES } from '../../src/content';
+import type { LevelData, Target } from '../../src/contracts';
+import { finale, LEVELS, PLACES } from '../../src/content';
 import { Pilot } from '../../src/content/pilot';
 import { SOLUTIONS } from '../../src/content/solutions';
+import { sees } from '../../tools/solver/search';
 import { compile, IDLE, start, step, Timeline } from '../../src/sim';
 
 const atRest = (level: LevelData): void => {
@@ -12,7 +13,7 @@ const atRest = (level: LevelData): void => {
   before.player.pos.forEach((n, i) => expect(s.player.pos[i]).toBeCloseTo(n, 2));
 };
 
-describe.each(LEVELS)('$id', level => {
+describe.each([...LEVELS, finale])('$id', level => {
   const sols = SOLUTIONS.filter(s => s.level === level.id);
   it('has a reference solution', () => expect(sols.length).toBeGreaterThan(0));
   it.each(sols)('can be solved: $name', sol => {
@@ -20,6 +21,10 @@ describe.each(LEVELS)('$id', level => {
     let most = 0;
     const tick = p.tick.bind(p);
     p.tick = i => { tick(i); most = Math.max(most, p.chalk); };
+    // Nobody can write on what they cannot see from where they stand.
+    const write = p.write.bind(p), move = p.move.bind(p), look = (t: Target): void => expect(sees(p.world, p.s, t), `${t.id} is not in sight at tick ${p.s.tick}`).toBe(true);
+    p.write = (kind, ...on) => { for (const t of on) { look(t); write(kind, t); } return p; };
+    p.move = (id, which, t) => { look(t); return move(id, which, t); };
     sol.play(p);
     expect(p.events.filter(e => e.t === 'refused')).toEqual([]);
     expect(p.had('solved')).toBe(true);

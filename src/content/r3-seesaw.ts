@@ -30,7 +30,7 @@ export const seesaw: LevelData = {
   exits: [out.exit], solvedBy: 'beam',
   dressing: [
     ...win.props, prop('wallbars', [W, 0, 3], WEST, { w: 2.4, h: 2.8 }), prop('wallbars', [W, 0, 0.9], WEST, { w: 1.4, h: 2.8 }), prop('vault', [3.2, FAR, -7], 0.1),
-    prop('mats', [-3, 0, 6.2], 0.1, { n: 4 }), prop('ropes', [-2.4, H, -6.6], 0, { drop: 4.2, n: 3 }), prop('hoop', [2.4, 3.6, Z0], 0),
+    prop('mats', [-3, 0, 6.2], 0.1, { n: 4 }), prop('ropes', [-3.4, H, -6.2], 0, { drop: 4.2, n: 3 }), prop('hoop', [2.4, 3.6, Z0], 0),
     prop('dumbbells', [-3.3, 0, 3.6], EAST), prop('beam', [0, H, 2.6], 0, { w: 2 * W }), prop('beam', [0, H, -2.6], 0, { w: 2 * W }),
     prop('lamp', [-1.6, H, 4], 0, { drop: 1.1 }), prop('lamp', [1.6, H, -6], 0, { drop: 1.1 }), prop('clock', [-2.1, 4.4, Z0], 0), prop('chair', [-3.4, 0, 0.7], EAST, {}, 1.7),
   ],

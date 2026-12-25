@@ -40,6 +40,12 @@ export function pick(w: World, s: WorldState, o: V3, d: V3, reach = 60, through 
     const t = dot(add(bd.at, o, -1), n) / k, q = add(add(o, d, t), bd.at, -1);
     if (t > 0 && t < near + 0.15 && Math.abs(dot(q, br)) < bd.size[0] / 2 && Math.abs(q[1]) < bd.size[1] / 2) return { kind: 'board', at: add(o, d, t), dist: t };
   }
+  for (const leaf of w.level.notes ?? []) {
+    const m = DIRS[leaf.normal], z = dot(m, d); if (z > -1e-6) continue;
+    const t = dot(add(leaf.at, o, -1), m) / z, q = add(add(o, d, t), leaf.at, -1), up = DIRS[faceUp(leaf.normal)];
+    // A little more than the drawing itself: it is small, and a finger is not.
+    if (t > 0 && t < near + 0.05 && Math.abs(dot(q, cross(up, m))) < leaf.size[0] / 2 + 0.1 && Math.abs(dot(q, up)) < leaf.size[1] / 2 + 0.1) return { kind: 'note', note: leaf.note, at: add(o, d, t), dist: t };
+  }
   const cat = w.level.cat;
   if (cat) { const r = rayBox(o, d, boxAt(add(cat.at, [0, cat.ceiling ? -0.3 : 0.3, 0]), [0.3, 0.3, 0.3])); if (r && r.t < near) return { kind: 'cat', at: add(o, d, r.t), dist: r.t }; }
   if (!hit) return null;

@@ -27,3 +27,4 @@ export const LAST_OF_ROOM = { 1: 'r1-equilibrium', 2: 'r2-ballast', 3: 'r3-ceili
 export const roomsDone = (solved: (id: string) => boolean): number => ([1, 2, 3] as const).filter(r => solved(LAST_OF_ROOM[r])).length;
 /** Where an exit really leads. The hall is the finale once all three rooms are done. 'credits' is not a level. */
 export const route = (to: string, solved: (id: string) => boolean): string => (to === 'hall' && roomsDone(solved) === 3 ? 'finale' : to);
+export { finale };

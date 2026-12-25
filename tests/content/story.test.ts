@@ -6,6 +6,7 @@ import { Pilot, thing } from '../../src/content/pilot';
 import { SOLUTIONS } from '../../src/content/solutions';
 import { NOTES } from '../../src/content/story';
 import { Teacher } from '../../src/content/teacher';
+import { compile, start, Timeline } from '../../src/sim';
 
 const ALL = [...LEVELS, ...PLACES];
 const watched = (id: string, play: (p: Pilot, said: string[]) => void): { said: string[]; t: Teacher } => {
@@ -71,5 +72,38 @@ describe('the hall', () => {
     p.wait(180);
     p.walk(-4.9, 1).walk(-4.9, -0.4).walk(2, -0.4, { push: true, limit: 2000 });
     for (const id of ['bookcase', 'cabinet', 'bench']) expect(p.s.bodies[id]!.pos[0]).toBeLessThan(-2.9);
+  });
+  it('cannot be ended early', () => {
+    const p = new Pilot(levelById('hall')!), n = p.s.signs.length;
+    p.erase(1);
+    expect(p.s.signs.length).toBe(n); expect(p.had('refused')).toBe(true);
+  });
+  it('without stairs the open door stays out of reach', () => {
+    const p = new Pilot(levelById('finale')!).erase(1).wait(200);
+    expect(p.s.signs).toEqual([]);
+    p.walk(0, 0).walk(0, -9.7, { push: true }).wait(60);
+    expect(p.s.mechs.front!.active).toBe(false);
+  });
+});
+
+describe('the corridor', () => {
+  const there = (): Pilot => new Pilot(levelById('corridor')!, new Timeline(compile(levelById('corridor')!), start(compile(levelById('corridor')!), ['r1-equilibrium', 'r2-ballast'])));
+  it('never lets you reach the last door while you look at it', () => {
+    const p = there().face(0);
+    for (let i = 0; i < 60 * 60; i++) p.tick({ move: [0, 1] });
+    expect(p.s.exited).toBeNull();
+  });
+  it('gives in when you walk backwards', () => {
+    const p = there().walk(0, -14).face(Math.PI);
+    for (let i = 0; i < 60 * 30 && !p.s.exited; i++) p.tick({ move: [0, -1] });
+    expect(p.s.exited).toBe('last');
+  });
+  it('opens the rooms one after another', () => {
+    const fresh = new Pilot(levelById('corridor')!);
+    fresh.walk(0, -8).walk(-3, -8, { push: true });
+    expect(fresh.s.exited).toBeNull();
+    fresh.walk(0, -2.6).leave(4, -2.6);
+    const p = there().wait(90).walk(0, -8).leave(-4, -8);
+    expect(p.s.exited).toBe('room-2');
   });
 });

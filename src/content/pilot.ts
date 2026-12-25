@@ -1,5 +1,5 @@
 import type { Command, Intent, LevelData, SignKind, SimEvent, Target, WorldState } from '../contracts';
-import { chalkUsed, compile, contextAction, IDLE, Timeline, type World } from '../sim';
+import { chalkUsed, compile, contextAction, IDLE, targetFrame, Timeline, type World } from '../sim';
 
 /**
  * Plays a level the way a person does: walk there, look there, write, wait until something happens.
@@ -61,6 +61,11 @@ export class Pilot {
     return this;
   }
   drop(): this { this.tick({ commands: [{ t: 'context' }] }); if (this.s.player.holding) this.fail('cannot put it down'); return this; }
+  /** The side of a thing that is turned towards the player. */
+  side(id: string): Target {
+    const p = this.s.player.pos, to = (face: Target): number => { const f = targetFrame(this.world, this.s, face); return f.normal.reduce((n, c, i) => n + c * (p[i]! - f.at[i]!), 0) * (f.normal[1] ? 0 : 1); };
+    return (['+x', '-x', '+z', '-z'] as const).map(f => thing(id, f)).reduce((a, b) => (to(b) > to(a) ? b : a));
+  }
   get chalk(): number { return chalkUsed(this.s); }
 }
 
