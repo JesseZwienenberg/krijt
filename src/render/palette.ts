@@ -9,6 +9,8 @@ export const WORLD = {
   wall: '#ecd9b6', plaster: '#eadfc8', ceiling: '#e8dcc6', floor: '#c08048', stone: '#c9c2b2', tile: '#4c9a8e', radiator: '#d9d2c4',
   curtain: '#ecd48c', board: '#23453f', leaf: '#5f9e5e', sea: '#5fa9c4', land: '#8dbb62', sand: '#e2c46c',
   ochre: '#d99b35', blue: '#3c6f8e', green: '#59814b', plum: '#6f5a86', oat: '#e6d7b4', slate: '#2e4a57', copper: '#b9824f', leather: '#96683f',
+  /** The band around everything that takes chalk. Nothing else has it. */
+  tape: '#f6b51e',
   lamp: '#fff1c9', cat: '#26202f',
 } as const;
 /** The tiles below and the plaster above, for the hall and corridor and for each of the three rooms: arithmetic, library and lab, gym and workshop. */

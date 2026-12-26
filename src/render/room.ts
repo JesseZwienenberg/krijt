@@ -131,7 +131,10 @@ export function drawPaper(d: Drawing, at: V3, normal: V3, up: V3, w: number, h: 
   const r = cross(up, normal), P = (x: number, y: number, z: number): V3 => at.map((c, i) => c + r[i]! * x + up[i]! * y + normal[i]! * z) as V3;
   const a = P(-w / 2, -h / 2, 0.006), b = P(w / 2, -h / 2, 0.006), c = P(w / 2, h / 2, 0.006), e = P(-w / 2, h / 2, 0.006);
   d.quad([a, b, c, e].flat(), normal as [number, number, number], 'paper', KIND.chalk);
-  for (const [i, wt] of [[0, 1.25], [0.055, 0.6]] as const) {
+  // A yellow band all around, so that you can find it from across the room.
+  const t = Math.max(0.03, Math.min(0.1, Math.min(w, h) * 0.075)), bar = (x0: number, y0: number, x1: number, y1: number): void => { d.quad([P(x0, y0, 0.007), P(x1, y0, 0.007), P(x1, y1, 0.007), P(x0, y1, 0.007)].flat(), normal as [number, number, number], 'tape', KIND.plain); };
+  bar(-w / 2, -h / 2, w / 2, -h / 2 + t); bar(-w / 2, h / 2 - t, w / 2, h / 2); bar(-w / 2, -h / 2 + t, -w / 2 + t, h / 2 - t); bar(w / 2 - t, -h / 2 + t, w / 2, h / 2 - t);
+  for (const [i, wt] of [[0, 1.25], [t, 0.8]] as const) {
     const q = [P(-w / 2 + i, -h / 2 + i, 0.008), P(w / 2 - i, -h / 2 + i, 0.008), P(w / 2 - i, h / 2 - i, 0.008), P(-w / 2 + i, h / 2 - i, 0.008)];
     d.weight = wt;
     q.forEach((p, k) => d.edge(...p, ...q[(k + 1) % 4]!));

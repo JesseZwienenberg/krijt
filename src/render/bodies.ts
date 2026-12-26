@@ -44,6 +44,7 @@ export function drawBody(def: BodyDef): Drawing {
       d.box(w, top, l, 0, h / 2 - top / 2, 0, 'wood', WD).box(w - 0.02, h / 2 - top - low, l - 0.02, 0, (h / 2 - top + low) / 2, 0, 'cream', KIND.chalk);
       const H = h / 2 - top - low, y = (h / 2 - top + low) / 2;
       for (const f of faces) if (f[1] !== 'y') drawPaper(d, DIRS[f].map((c, i) => (i === 1 ? y : c * (def.size[i]! / 2 - 0.01))) as V3, DIRS[f], [0, 1, 0], (f[1] === 'x' ? l : w) - 0.1, H - 0.08);
+      paper(0.08, 0.002, [], flat);
       break;
     }
     case 'trunk': {
@@ -99,7 +100,7 @@ export function drawBody(def: BodyDef): Drawing {
       const n = Math.max(3, Math.round(w / 0.24));
       for (let i = 0; i < n; i++) d.box(w / n - 0.012, h * 0.5, l - 0.06, -w / 2 + ((i + 0.5) * w) / n, h * 0.25 - 0.001, 0, i % 2 ? 'wood' : 'wood2', WD);
       for (const s of [-1, 1]) d.box(w, h, 0.05, 0, 0, s * (l / 2 - 0.025), 'iron').box(0.05, h, l - 0.1, s * (w / 2 - 0.025), 0, 0, 'iron');
-      if (h > 0.25) paper(0.04, 0.003);
+      if (h > 0.25) paper(0.04, 0.003); else paper(0.22, 0.003, [], flat);
       break;
     }
     case 'stack': {

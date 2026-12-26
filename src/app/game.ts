@@ -48,7 +48,7 @@ export class Game {
     this.guide = new Guide(this.save.learned, () => { if (!this.wiped) store(this.save); }); this.coach = new Coach(ui);
     this.hud = new Hud(ui, {
       rewind: on => this.rewind(on), freeze: () => this.toggleFreeze(), context: () => this.queue.push({ t: 'context' }), sign: k => this.button(k), back: () => this.closePage(),
-      pause: open => { this.paused = open; if (open) this.menu(); else { this.persist(); this.back.arm(); } }, cancelHalf: () => { const g = this.half; if (g) this.queue.push({ t: 'erase', sign: g.id }); },
+      hint: () => this.ask(), pause: open => { this.paused = open; if (open) this.menu(); else { this.persist(); this.back.arm(); } }, cancelHalf: () => { const g = this.half; if (g) this.queue.push({ t: 'erase', sign: g.id }); },
       change: () => this.applySettings(), reset: () => { this.wiped = true; wipe(); this.save = fresh(START); this.running = false; location.reload(); },
     });
     this.touch = new Touch(canvas, { tap: (x, y) => this.tap(x, y), grab: (x, y) => this.grab(x, y), drag: (x, y, p) => this.drag(x, y, p), release: (x, y) => this.release(x, y), stick: s => this.hud.stick(s), wake: () => this.wake() });
@@ -187,7 +187,7 @@ export class Game {
   private pickAt(x: number, y: number, without = 0): ReturnType<typeof pick> { const r = this.view.ray(x, y), s = this.state; return pick(this.world, without ? { ...s, signs: s.signs.filter(g => g.id !== without) } : s, r.o, r.d); }
   /** The blackboard says a little more every time. */
   private ask(): void {
-    const now = performance.now(); if (!this.hint || now - this.asked > 15_000) { this.hint = Math.min(3, this.hint + 1); this.asked = now; }
+    const now = performance.now(); if (!this.hint || now - this.asked > 3000) { this.hint = Math.min(3, this.hint + 1); this.asked = now; }
     this.guide.asked(); this.quiet = 9; this.hud.say(`${this.hint} of 3. ${this.world.level.board.hints[this.hint - 1]!}`, 8); this.sound.chalkDown(); this.sound.chalkUp();
   }
   private asked = 0;
@@ -425,7 +425,7 @@ export class Game {
     this.view.writes = !!this.page; this.view.desk = this.page?.target.on === 'body' ? this.page.target.id : null;
     this.view.sync(this.prev, S, t, dt, this.clock, this.painted); this.foresee(); /* Behind a sheet one picture in four is enough: it saves the battery, and keeps the buttons quick on a slow phone. */ if (draw && !(this.paused && this.view.page === 0 && ++this.idle % 4)) this.view.render(shown); else this.view.aim(shown);
     if (this.running) {
-      this.showChalk(); this.hud.frozen(this.frozen); this.hud.waiting(!!this.half && this.rewinding <= 0); this.hud.rewound(this.rewinding > 0 ? this.rewound : null, this.time.length);
+      this.showChalk(); this.hud.hints(S.solvedAt === null && S.exited === null && this.world.level.id !== 'corridor'); this.hud.frozen(this.frozen); this.hud.waiting(!!this.half && this.rewinding <= 0); this.hud.rewound(this.rewinding > 0 ? this.rewound : null, this.time.length);
       if (!this.paused && this.leaving < 0 && !this.frozen && (this.unsaved += dt) > AUTOSAVE) { this.unsaved = 0; this.persist(); }
       const context = !this.page && !this.frozen && this.leaving < 0 && this.rewinding <= 0 ? contextAction(this.world, S) : null; this.hud.context(context?.do ?? null); this.lead(dt, context);
       this.sound.tick(this.frozen);

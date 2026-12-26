@@ -13,7 +13,7 @@ const feet = (s: WorldState): number => s.player.pos[1] - 0.85 * s.player.scale;
 
 describe('Joint Effort', () => {
   it('a table alone does not lift you, and flies up without you', () => {
-    const p = at('r1-joint-effort').walk(0, -1.8).write('minus', thing('table', '+y')).wait(120);
+    const p = at('r1-joint-effort').walk(1.4, 2.4).walk(1.4, -1.8).walk(0, -1.8).write('minus', thing('table', '+y')).wait(120);
     expect(feet(p.s)).toBeCloseTo(0.03, 2);
     p.walk(0, 1.6).wait(120);
     expect(p.s.bodies.table!.pos[1]).toBeGreaterThan(5);

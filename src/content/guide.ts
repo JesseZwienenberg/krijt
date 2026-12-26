@@ -20,7 +20,14 @@ export const GUIDE = {
   drop: 'Press again to put it down.',
   noPlace: 'There is no room to put it down here. Turn around.',
   edit: 'Time stands still until you press play or walk. Changed your mind? Tap your sign to wipe it off, or drag it.',
-  weak: 'It pulls up, but alone it is not strong enough.',
+  // The second room, step by step.
+  crate: 'The table can carry you up, if something pushes it. Tap the paper on the crate below it, and write a −.',
+  mount: 'The crate pushes up now, but not hard enough. Go and stand on the table.',
+  table: 'Now look down at the table under your feet. Tap it, and write a − there too.',
+  under: 'The table pulls up with 1.5, but you weigh 2. The crate below can help: write a − on it too.',
+  gone: 'The table left without you. Tap your − on it to wipe it off, and it comes back down.',
+  lift: 'Together they are stronger than you. Press play.',
+  ride: 'Up you go. Walk forward to the ledge when you are high enough.',
   opened: 'The door is open. Now get there.',
   over: 'The = held up every sign, so your chalk is gone too. No stairs to the door yet? Hold this button to turn back time.',
   wipe: 'Time stands still. Tap the sign again to wipe it off, or drag it somewhere else.',
@@ -35,12 +42,12 @@ export const GUIDE = {
   wood: 'Chalk only holds on the white paper of this thing. To pick something up, walk closer.',
   dormant: 'The × 2 counts as soon as this paper gets an = too: then its doorway is twice as big.',
   paper: 'Chalk only holds on blank white paper, not here.',
-  stuck: 'Stuck? Tap the blackboard for a hint. Tap again for more.',
+  stuck: 'Stuck? Press this button for a hint. Press it again for more.',
 } as const;
 
 /** Said once, on entering a room: where you want to go, and what is new. */
 export const GOALS: Record<string, string> = {
-  'r1-joint-effort': 'The way out is up on the ledge. You have two pieces of chalk. What could lift you?',
+  'r1-joint-effort': 'The way out is up on the ledge. This room is about pushing together.',
   'r1-umbrella': 'The way out is across the gap. If you just walk off, you fall too soon. What could hold you up in the air a little longer?',
   'r1-equilibrium': 'You stand in a lift. The door is higher up, and only opens when the lift hangs still in front of it.',
   'r2-here-is-there': 'New sign: = (equals). Write it on two sheets of paper, and they become one doorway. Look around first, and up.',

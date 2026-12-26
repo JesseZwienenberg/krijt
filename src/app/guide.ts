@@ -85,10 +85,10 @@ export class Guide {
     const goal = GOALS[l.id], g = `goal ${l.id}`;
     if (mine.length) this.learn(g);
     if (goal && !this.knows(g)) { this.goal += dt * (p.holding ? 3 : Math.hypot(p.vel[0], p.vel[2]) > 1 ? 1.6 : 1); if (this.goal > 3 + goal.length * 0.06) this.learn(g); return { id: g, title: l.title, text: goal, ...(l.id === 'r1-joint-effort' ? {} : { low: true }), ...(l.id === 'finale' ? { at: [0, 2.7, -10] as V3 } : out ? { at: out } : {}) }; }
+    if (l.id === 'r1-joint-effort' && !n.solved(l.id)) return this.joint(n, mine);
     const lone = mine.find(q => q.kind === 'double' && q.a.on === 'surface' && !mine.some(e => e.kind === 'equals' && [e.a, e.b].some(t => t?.on === 'surface' && t.id === q.a.id)));
     if (lone && !this.knows('dormant') && this.spend('dormant', dt, 9)) return { id: 'dormant', text: GUIDE.dormant };
     if (s.frozen && mine.length && !this.knows('edit') && this.spend('edit', dt, 8)) { return { id: 'edit', text: GUIDE.edit, el: '#freeze' }; }
-    if (l.id === 'r1-joint-effort' && mine.length === 1 && !s.frozen && this.calm > 2.5 && !this.knows('weak') && this.spend('weak', dt, 8)) return { id: 'weak', text: GUIDE.weak, at: targetFrame(w, s, mine[0]!.a).at };
     if (n.context?.do === 'pick' && l.id !== 'r1-joint-effort' && !this.knows('pick')) return { id: 'pick', text: GUIDE.pick, el: '#context', at: s.bodies[n.context.id]!.pos };
     const tied = l.id === 'r2-twins' && !s.frozen && !p.holding && !n.context && mine.find(q => q.kind === 'equals' && q.b && q.a.on === 'body'), near = tied ? [tied.a.id, tied.b!.id].map(id => s.bodies[id]!.pos).find(b => Math.hypot(b[0] - p.pos[0], b[2] - p.pos[2]) < 1.5) : null;
     if (near && !this.knows('tied') && this.spend('tied', dt, 7)) return { id: 'tied', text: GUIDE.tied, at: near };
@@ -96,7 +96,7 @@ export class Guide {
     if (!s.frozen && l.chalk > 0 && chalkUsed(s) >= l.chalk) { this.wrote += dt; if (this.wrote > 14 && l.id !== 'finale' && !this.knows('rewind') && this.spend('rewind', dt, 9)) return { id: 'rewind', text: GUIDE.rewind, el: '#rewind' }; }
     // Nothing written for a while: say again where to go.
     this.empty = mine.length || s.frozen ? 0 : this.empty + dt; if (goal && this.empty > 35) { if (this.empty > 45) this.empty = -30; return { id: `${g} again`, text: goal, low: true, ...(out ? { at: out } : {}) }; }
-    if (l.room && !this.hinted && this.time(dt) > 75) { if (this.stuck > 88) this.stuck = -60; return { id: 'stuck', text: GUIDE.stuck, at: l.board.at, tap: true }; }
+    if (l.room && !this.hinted && this.time(dt) > 45) { if (this.stuck > 60) this.stuck = -30; return { id: 'stuck', text: GUIDE.stuck, el: '#hint-now' }; }
     return null;
   }
 
@@ -107,6 +107,16 @@ export class Guide {
     if (mine.length) return { id: 'wall', text: GUIDE.wall, at: targetFrame(w, s, mine[0]!.a).at, tap: true };
     if (!s.frozen && !this.knows('look') && !this.knows('walk')) return null;
     return { id: 'wardrobe', text: GUIDE.wardrobe, at: targetFrame(w, s, { on: 'body', id: 'wardrobe', face: '+z', u: 0, v: 0 }).at, tap: true };
+  }
+  /** The second room, also step by step: two things push together, and you ride along. */
+  private joint(n: Now, mine: WorldState['signs']): Tip | null {
+    const { world: w, state: s } = n, p = s.player.pos, t = bodyBox(w, s, 'table'), has = (id: string): boolean => mine.some(g => g.a.id === id);
+    const at = (id: 'crate' | 'table'): V3 => targetFrame(w, s, { on: 'body', id, face: id === 'crate' ? '+z' : '+y', u: 0, v: 0 }).at;
+    const on = Math.abs(p[0]) < 0.9 && p[2] > t.min[2] - 0.2 && p[2] < t.max[2] + 0.2 && p[1] > t.max[1] && p[1] < t.max[1] + 1.3;
+    if (has('table') && !on && t.max[1] > 1) return { id: 'gone', text: GUIDE.gone, at: at('table'), tap: true };
+    if (has('crate') && has('table')) return !on ? { id: 'mount', text: GUIDE.mount, at: at('table') } : s.frozen ? { id: 'lift', text: GUIDE.lift, el: '#freeze', tap: true } : { id: 'ride', text: GUIDE.ride, low: true };
+    if (has('crate')) return on ? { id: 'table', text: GUIDE.table, at: at('table'), tap: true } : { id: 'mount', text: GUIDE.mount, at: at('table') };
+    return { id: has('table') ? 'under' : 'crate', text: has('table') ? GUIDE.under : GUIDE.crate, at: at('crate'), tap: true };
   }
   private time(dt: number): number { return (this.stuck += dt); }
   /** Shows something for a while, and then never again. */
