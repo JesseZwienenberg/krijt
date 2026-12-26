@@ -1,5 +1,8 @@
 import { expect, type CDPSession, type Page } from '@playwright/test';
 
+/** The middles of the two sticks on the screen of the tests, 915 by 412. */
+export const WALK = [84, 336] as const, LOOK = [831, 336] as const;
+
 /** Plays with real touches only. `?debug&r=` lowers the resolution, because the test machine has no graphics card. */
 export class Player {
   errors: string[] = [];
@@ -19,11 +22,16 @@ export class Player {
     for (let i = 1; i <= steps; i++) await this.send('touchMove', [{ x: from[0] + ((to[0] - from[0]) * i) / steps, y: from[1] + ((to[1] - from[1]) * i) / steps + Math.sin(i) * 1.5, id: 1 }]);
     await this.send('touchEnd', []);
   }
-  /** Holds the left thumb forward until `until` is true. */
+  /** Holds the walk stick until `until` is true. */
   async walk(dx: number, dy: number, until: () => Promise<boolean>): Promise<void> {
-    await this.send('touchStart', [{ x: 150, y: 280, id: 2 }]); await this.send('touchMove', [{ x: 150 + dx / 2, y: 280 + dy / 2, id: 2 }]); await this.send('touchMove', [{ x: 150 + dx, y: 280 + dy, id: 2 }]);
+    await this.send('touchStart', [{ x: WALK[0], y: WALK[1], id: 2 }]); await this.send('touchMove', [{ x: WALK[0] + dx / 2, y: WALK[1] + dy / 2, id: 2 }]); await this.send('touchMove', [{ x: WALK[0] + dx, y: WALK[1] + dy, id: 2 }]);
     await expect.poll(until, { timeout: 90_000, intervals: [100] }).toBe(true);
     await this.send('touchEnd', []);
+  }
+  /** Holds the look stick aside until `until` is true. */
+  async turn(dx: number, dy: number, until: () => Promise<boolean>): Promise<void> {
+    await this.send('touchStart', [{ x: LOOK[0], y: LOOK[1], id: 3 }]); await this.send('touchMove', [{ x: LOOK[0] + dx, y: LOOK[1] + dy, id: 3 }]);
+    await expect.poll(until, { timeout: 60_000, intervals: [50] }).toBe(true); await this.send('touchEnd', []);
   }
   start(): Promise<void> { return this.page.locator('#start').tap(); }
   signs(): Promise<number> { return this.page.evaluate(() => window.krijt!.state.signs.length); }

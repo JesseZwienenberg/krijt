@@ -105,7 +105,7 @@ Objects that are halfway through a doorway exist on both sides, collide on both 
 
 Design for landscape, held in two hands, and make sure it doesn't break in portrait.
 
-- **Left thumb:** a stick that appears where you touch. **Right thumb:** drag to look, with adjustable sensitivity and a little smoothing.
+- **Left stick**, bottom left: walks. **Right stick**, bottom right: looks around, and keeps turning while held aside, with adjustable sensitivity. A drag beside the sticks looks around too. (Changed after Jesse played; it was a floating stick and drag to look.)
 - **Tap a surface or object to write.** Time freezes at once, the world goes quiet and slightly desaturated, and the target tilts towards you like a page.
 - **Draw the sign with your finger.** One straight stroke is −. Two parallel strokes are =. A cross, a 2, or a cross followed by a 2 is ×2. Wait about half a second for a possible second stroke, and show what you recognised while waiting. Be very forgiving. Three small buttons at the edge do the same for anyone who prefers tapping.
 - **The player's own strokes become the sign.** Their real handwriting stays on the wall in red chalk, with grain, dust and scratch. This is the emotional centre of the interface, so make it feel wonderful.

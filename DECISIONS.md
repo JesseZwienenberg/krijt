@@ -106,3 +106,6 @@ One line per choice that the brief left open.
 - A round button for a hint is always on the screen, against the brief: Jesse got stuck in the second room and did not find the hints. The next hint comes when you ask again after 3 seconds.
 - What you can write on, carry, press or go to has colour from the start, and everything that takes chalk has a yellow band. The brief paints a room only when it is solved, but Jesse could not see what to use. The rest of the room still waits for the paint.
 - Joint Effort is a second lesson and not a riddle: the guide leads through it step by step. The crate stands in an open trench with steps instead of under glass.
+- Hand: Jesse asked for two joysticks, because looking around took too many swipes. Both are always in sight in the bottom corners: the left one walks, the right one keeps turning for as long as you hold it aside. This wins from the brief's floating stick and drag to look.
+- Hand: beside the sticks a swipe still looks around, for small corrections and because it was there already. Look speed in the settings counts for both.
+- Hand: the buttons moved up to make room: rewind above the walk stick, pause and pick up above the look stick.

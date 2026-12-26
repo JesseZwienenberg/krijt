@@ -51,7 +51,7 @@ export class Game {
       hint: () => this.ask(), pause: open => { this.paused = open; if (open) this.menu(); else { this.persist(); this.back.arm(); } }, cancelHalf: () => { const g = this.half; if (g) this.queue.push({ t: 'erase', sign: g.id }); },
       change: () => this.applySettings(), reset: () => { this.wiped = true; wipe(); this.save = fresh(START); this.running = false; location.reload(); },
     });
-    this.touch = new Touch(canvas, { tap: (x, y) => this.tap(x, y), grab: (x, y) => this.grab(x, y), drag: (x, y, p) => this.drag(x, y, p), release: (x, y) => this.release(x, y), stick: s => this.hud.stick(s), wake: () => this.wake() });
+    this.touch = new Touch(canvas, { tap: (x, y) => this.tap(x, y), grab: (x, y) => this.grab(x, y), drag: (x, y, p) => this.drag(x, y, p), release: (x, y) => this.release(x, y), sticks: () => !this.running || this.page || this.rewinding || this.leaving >= 0 ? null : this.hud.sticks(), stick: (w, dx, dy) => this.hud.stick(w, dx, dy), wake: () => this.wake() });
     if (this.debug && this.q.get('r')) this.ratio = this.maxRatio = +this.q.get('r')!;
     const want = this.debug ? levelById(this.q.get('level') ?? '') : undefined;
     if (want && want.id !== this.save.level) { this.save.level = want.id; this.save.state = null; }
@@ -147,7 +147,7 @@ export class Game {
 
   // ------------------------------------------------------------ settings and size
   private applySettings(): void {
-    const s = this.save.settings; this.touch.leftHanded = s.leftHanded; document.body.classList.toggle('left', s.leftHanded); document.documentElement.style.setProperty('--size', `${s.text}`);
+    const s = this.save.settings; document.body.classList.toggle('left', s.leftHanded); document.documentElement.style.setProperty('--size', `${s.text}`);
     this.view.boil = s.boil; this.head.comfort = s.comfort; this.sound.volume = s.sound; this.sound.musicVolume = s.music; this.sound.haptics = s.vibration; this.sound.levels();
   }
   private resize(): void { this.view.resize(innerWidth, innerHeight, this.ratio); }
@@ -319,7 +319,7 @@ export class Game {
     const tip = this.guide.see({ world: this.world, state: this.state, dt, page: !!this.page, busy, context, solved: this.solved }); if (tip && !this.tip) this.hud.hush(); this.tip = tip;
     if (this.called !== (tip?.el ?? '')) { if (this.called) document.querySelector(this.called)?.classList.remove('call'); this.called = tip?.el ?? ''; if (this.called) document.querySelector(this.called)?.classList.add('call'); }
     if (!tip) { this.coach.show(null); return; }
-    const c: Coaching = { id: tip.id, text: tip.text, ...(tip.title ? { title: tip.title } : {}), ...(tip.low || (tip.id === 'edit' && this.highSign()) ? { low: true } : {}), ...(tip.hand ? { hand: tip.hand } : {}) }, box = tip.el ? document.querySelector(tip.el)?.getBoundingClientRect() : null;
+    const c: Coaching = { id: tip.id, text: this.save.settings.leftHanded && (tip.hand === 'walk' || tip.hand === 'look') ? tip.text.replace(/left|right/, w => (w === 'left' ? 'right' : 'left')) : tip.text, ...(tip.title ? { title: tip.title } : {}), ...(tip.low || (tip.id === 'edit' && this.highSign()) ? { low: true } : {}), ...(tip.hand ? { hand: tip.hand } : {}) }, box = tip.el ? document.querySelector(tip.el)?.getBoundingClientRect() : null;
     if (box?.width && !tip.at) c.mark = { x: box.left + box.width / 2, y: box.top + box.height / 2, kind: 'ring', turn: 0 };
     else if (tip.at && !(this.frozen && tip.id.startsWith('goal'))) {
       const q = this.view.project(tip.at), w = innerWidth, h = innerHeight, m = 70, pause = document.querySelector('#freeze')?.getBoundingClientRect(), rewind = document.querySelector('#rewind')?.getBoundingClientRect();
