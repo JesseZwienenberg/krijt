@@ -2,6 +2,7 @@ import { expect, type CDPSession, type Page } from '@playwright/test';
 import type { LevelData, SignKind, SignState, Target, V3, WorldState } from '../src/contracts';
 import { Pilot } from '../src/content/pilot';
 import { SOLUTIONS } from '../src/content/solutions';
+import { WALK } from './kit';
 import { compile, pageSize, pick, start, targetFrame, Timeline, type World } from '../src/sim';
 
 interface Mark { kind: SignKind; on: string }
@@ -48,7 +49,7 @@ export class Hands {
     const rays = await this.page.evaluate(q => q.map(([x, y]) => window.krijt!.view.ray(x, y)), spots);
     return spots.find((_, i) => { const p = pick(this.world, s, rays[i]!.o, rays[i]!.d); return p?.kind !== 'target' || p.sign === null; }) ?? spots[0]!;
   }
-  /** Turns with the right thumb until the view points there. */
+  /** Swipes beside the sticks until the view points there. */
   async aim(yaw: number, pitch = 0): Promise<WorldState> {
     let s = await this.tick(1); const k = 2.6 * (await this.page.evaluate(() => window.krijt!.save.settings.sensitivity)) / 915, lim = (n: number, m: number): number => Math.max(-m, Math.min(m, n));
     for (let i = 0; i < 30; i++) {
@@ -93,7 +94,7 @@ export class Hands {
   }
   /** Drags a sign when both places are in view, and otherwise wipes it and writes it again. */
   private async move(m: Mark, which: 0 | 1, to: Target): Promise<void> {
-    const s = await this.tick(1), g = this.find(s, m), a = targetFrame(this.world, s, which ? g.b! : g.a).at, b = targetFrame(this.world, s, to).at, ok = (p: [number, number] | null): p is [number, number] => !!p && p[0] > 60 && p[0] < 740 && p[1] > 25 && p[1] < 385;
+    const s = await this.tick(1), g = this.find(s, m), a = targetFrame(this.world, s, which ? g.b! : g.a).at, b = targetFrame(this.world, s, to).at, ok = (p: [number, number] | null): p is [number, number] => !!p && p[0] > 60 && p[0] < 740 && p[1] > 25 && p[1] < (p[0] > 180 ? 385 : 180);
     const eye = await this.eye(), dir = (p: V3): V3 => { const d = p.map((n, i) => n - eye[i]!), l = Math.hypot(...d); return d.map(n => n / l) as V3; }, da = dir(a), db = dir(b);
     await this.lookAt(eye.map((n, i) => n + da[i]! + db[i]!) as V3);
     const p = await this.onScreen(a), q = await this.onScreen(b);
@@ -106,7 +107,7 @@ export class Hands {
 
   private async walk(x: number, z: number, push: boolean, stop?: (s: WorldState) => boolean): Promise<void> {
     let s = await this.tick(1); const from = s.player.pos; if (Math.hypot(x - from[0], z - from[2]) > 0.1) s = await this.aim(Math.atan2(from[0] - x, from[2] - z));
-    const cx = 150, cy = 290; await this.down(1, cx, cy); let still = 0, turned = false;
+    const [cx, cy] = WALK; await this.down(1, cx, cy); let still = 0, turned = false;
     try {
       for (let n = 0; n < 700; n++) {
         if (s.exited || stop?.(s)) return;
@@ -122,14 +123,14 @@ export class Hands {
     } finally { await this.up(1); await this.tick(1); }
   }
   private async go(yaw: number, stop: (s: WorldState) => boolean): Promise<void> {
-    let s = await this.aim(yaw); await this.down(1, 150, 290); await this.to(1, 150, 245);
-    for (let n = 0; !stop(s) && !s.exited; n++) { if (n > 900) throw new Error('walked on too long'); s = await this.tick(1); const off = Math.atan2(Math.sin(yaw - s.player.yaw), Math.cos(yaw - s.player.yaw)) * s.player.grav; await this.to(1, 150 - Math.sin(off) * 45, 290 - Math.cos(off) * 45); }
+    let s = await this.aim(yaw); await this.down(1, ...WALK); await this.to(1, WALK[0], WALK[1] - 45);
+    for (let n = 0; !stop(s) && !s.exited; n++) { if (n > 900) throw new Error('walked on too long'); s = await this.tick(1); const off = Math.atan2(Math.sin(yaw - s.player.yaw), Math.cos(yaw - s.player.yaw)) * s.player.grav; await this.to(1, WALK[0] - Math.sin(off) * 45, WALK[1] - Math.cos(off) * 45); }
     await this.up(1); await this.tick(1);
   }
 
   /** Walks backwards, looking away, until a door is behind you. */
   async backwards(yaw: number): Promise<void> {
-    await this.aim(yaw); await this.down(1, 150, 270); await this.to(1, 150, 320); let s = await this.tick(3);
+    await this.aim(yaw); await this.down(1, ...WALK); await this.to(1, WALK[0], WALK[1] + 50); let s = await this.tick(3);
     for (let n = 0; !s.exited; n++) { if (n > 500) throw new Error('no door behind you'); s = await this.tick(4); }
     await this.up(1);
   }

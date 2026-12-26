@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { Player } from './kit';
+import { LOOK, Player, WALK } from './kit';
 
 test('menu, rooms, settings and the back button of the phone', async ({ page }) => {
   const p = await Player.open(page); await p.start(); await page.waitForTimeout(800);
@@ -54,7 +54,7 @@ test('the credits show what the player wrote and lead back', async ({ page }) =>
 
 test('the guide tells a new player what to do, above the middle of the screen', async ({ page }) => {
   const p = await Player.open(page), card = page.locator('#coach .card'); await p.start();
-  await expect(card).toHaveText('Slide your left thumb and keep holding to walk.'); const at = (await card.boundingBox())!; expect(at.y + at.height).toBeLessThan(206);
+  await expect(card).toHaveText('Push the left stick up and hold it to walk.'); const at = (await card.boundingBox())!; expect(at.y + at.height).toBeLessThan(206);
   await p.walk(0, -50, async () => /wardrobe/.test(await card.innerText())); await p.tap(457, 235); await expect(card).toContainText('Draw one line'); await page.waitForTimeout(1200);
   await p.stroke([370, 206], [560, 204]); await expect(card).toContainText('Press play'); await page.locator('#freeze').tap(); await expect(card).toContainText('fall up'); await expect(card).toContainText('walk out');
   expect(p.errors).toEqual([]);
@@ -107,4 +107,25 @@ test('turning back time halts before a sign is lost', async ({ page }) => {
   await page.locator('#rewind').dispatchEvent('pointerup');
   const gone = seen.findIndex(s => s[1] === 0), halt = seen[gone - 1]![0]; expect(gone).toBeGreaterThan(40);
   expect(seen.filter(s => s[0] === halt).length).toBeGreaterThan(35);
+});
+
+test('two sticks: holding the right one aside keeps turning, while the left one walks', async ({ page }) => {
+  const p = await Player.open(page); await p.start(); await expect(page.locator('#stick-walk')).toBeVisible();
+  // They are where the test thinks they are, and no button lies over them.
+  for (const [id, at] of [['#stick-walk', WALK], ['#stick-look', LOOK]] as const) {
+    const b = (await page.locator(id).boundingBox())!; expect(Math.hypot(b.x + b.width / 2 - at[0], b.y + b.height / 2 - at[1])).toBeLessThan(1);
+    for (const o of ['#rewind', '#freeze', '#context', '#menu', '#hint-now']) { const q = await page.locator(o).boundingBox(); if (q) expect(q.x + q.width <= b.x || q.x >= b.x + b.width || q.y + q.height <= b.y || q.y >= b.y + b.height, `${o} beside ${id}`).toBe(true); }
+  }
+  const eye = (): Promise<{ yaw: number; pitch: number; tick: number }> => page.evaluate(() => { const s = window.krijt!.state; return { yaw: s.player.yaw, pitch: s.player.pitch, tick: s.tick }; }), a = await eye();
+  // More than half a turn in one go, to the right, and level.
+  let sum = 0, last = a.yaw; await p.turn(52, 5, async () => { const y = (await eye()).yaw; sum += Math.atan2(Math.sin(y - last), Math.cos(y - last)); last = y; return sum < -3.5; });
+  expect((await eye()).pitch).toBeCloseTo(a.pitch, 2);
+  await page.waitForTimeout(600); const rest = (await eye()).yaw; await page.waitForTimeout(400); expect((await eye()).yaw).toBe(rest);
+  await p.turn(0, -50, async () => (await eye()).pitch > 0.3);
+  // A tap on a stick is not a tap on the paper behind it, and walking lets time run again.
+  await p.tap(...WALK); await page.waitForTimeout(300); await expect(page.locator('#pageui')).toBeHidden();
+  await page.locator('#freeze').tap(); await expect.poll(() => page.evaluate(() => window.krijt!.state.frozen)).toBe(true); await p.walk(0, 50, () => page.evaluate(() => !window.krijt!.state.frozen));
+  // Beside the sticks a swipe still looks around, on the left side too.
+  const was = await eye(), spot = await p.where(); await p.stroke([330, 200], [230, 200]); await expect.poll(async () => Math.abs((await eye()).yaw - was.yaw)).toBeGreaterThan(0.15); const now = await p.where(); expect(Math.hypot(now[0]! - spot[0]!, now[2]! - spot[2]!)).toBeLessThan(0.3);
+  expect(p.errors).toEqual([]);
 });

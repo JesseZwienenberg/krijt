@@ -31,3 +31,9 @@ export const TICK_MARK = '<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M
 export const EMPTY_MARK = '<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 6C30 6 35 13 34 21C33 30 27 35 19 34C10 33 6 27 6 19C7 11 12 6 22 6" stroke-width="2.4"/></svg>';
 /** The clock that turns back while you rewind, with room for the seconds. */
 export const CLOCK = '<svg viewBox="-34 -34 68 68"><path class="disc" d="M0 -30C18 -31 31 -17 30 1C30 18 17 31 -1 30C-18 30 -31 17 -30 -1C-30 -18 -17 -30 2 -30"/><path d="M0 -25V-21M25 0H21M0 25V21M-25 0H-21"/><g class="hand"><path d="M0 5V-17M-5 -12L0 -18L5 -12"/></g></svg><span></span>';
+const base = '<path class="base" d="M0 -57C34 -58 57 -33 56 1C55 33 32 57 -2 56C-34 55 -57 32 -56 -2C-55 -34 -31 -57 4 -57"/>', disc = '<path class="disc" d="M1 -25C16 -25 26 -13 25 1C24 16 13 26 -1 25C-16 24 -26 13 -25 -1C-24 -16 -13 -26 3 -25"/>';
+/** The two sticks: arrows all round to walk, and an eye to look around. */
+export const STICK = {
+  walk: `<svg viewBox="-62 -62 124 124" aria-hidden="true">${base}<path class="ways" d="M-7 -41L0 -48L7 -41M-7 41L0 48L7 41M-41 -7L-48 0L-41 7M41 -7L48 0L41 7"/><g class="knob">${disc}<path d="M0 12V-12M-8 -4L0 -13L8 -4"/></g></svg>`,
+  look: `<svg viewBox="-62 -62 124 124" aria-hidden="true">${base}<path class="ways" d="M-39 -9C-47 -4 -47 4 -39 9M-46 5L-39 9L-41 1M39 -9C47 -4 47 4 39 9M46 5L39 9L41 1"/><g class="knob">${disc}<path d="M-15 1C-8 -10 8 -10 15 0C8 10 -8 10 -15 1"/><circle r="3.4"/></g></svg>`,
+};

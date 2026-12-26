@@ -8,8 +8,9 @@
  *   look                          a new picture, without doing anything
  *   tap x y                       a short touch
  *   draw x1 y1 x2 y2 [x3 y3 …]    one finger along these points: for writing, and for dragging a sign
- *   turn dx dy                    the right thumb slides: looks around. 300 is about 50 degrees
- *   walk dx dy seconds            the left thumb holds the stick: 0 -50 is forward, 50 0 is to the right
+ *   turn dx dy                    a swipe beside the sticks: looks around. 300 is about 50 degrees
+ *   spin dx dy seconds            the right thumb holds the look stick: 50 0 keeps turning to the right, 0 -50 looks up
+ *   walk dx dy seconds            the left thumb holds the walk stick: 0 -50 is forward, 50 0 is to the right
  *   hold x y seconds              keeps a finger on a place, for example on the rewind button
  *   wait seconds
  * Several commands in one call are separated by a comma: "turn 200 0 , walk 0 -50 1.5".
@@ -46,7 +47,7 @@ async function serve(room, port) {
       case 'tap': await Promise.all([touch('touchStart', a[0], a[1]), touch('touchEnd')]); await run(+(process.env.TAP ?? 0.8)); break;
       case 'draw': { const p = []; for (let i = 0; i + 1 < a.length; i += 2) p.push([a[i], a[i + 1]]); if (p.length < 2) return 'draw needs two points'; await path(p); break; }
       case 'turn': { let [dx, dy = 0] = a; while (Math.abs(dx) > 1 || Math.abs(dy) > 1) { const x = Math.max(-200, Math.min(200, dx)), y = Math.max(-150, Math.min(150, dy)); await path([[620, 200], [620 + Math.sign(x || 1) * 20, 200], [620 + x, 200 + y]], 0.15); dx -= x; dy -= y; } break; }
-      case 'walk': { const [dx, dy, s = 1] = a; await touch('touchStart', 150, 280); await touch('touchMove', 150 + dx / 2, 280 + dy / 2); await run(0.017); await touch('touchMove', 150 + dx, 280 + dy); await run(s, strip); await touch('touchEnd'); await run(0.1); break; }
+      case 'spin': case 'walk': { const [dx, dy, s = 1] = a, x = name === 'walk' ? 84 : 831, y = 336; await touch('touchStart', x, y); await touch('touchMove', x + dx / 2, y + dy / 2); await run(0.017); await touch('touchMove', x + dx, y + dy); await run(s, strip); await touch('touchEnd'); await run(0.1); break; }
       case 'hold': await touch('touchStart', a[0], a[1]); await run(a[2] ?? 1, strip); await touch('touchEnd'); await run(0.1); break;
       case 'wait': await run(a[0] ?? 1, strip); break;
       default: return `unknown command "${name}"`;

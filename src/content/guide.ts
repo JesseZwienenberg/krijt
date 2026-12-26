@@ -1,7 +1,7 @@
 /** What the guide says. Plain words, no riddles: Mr. Kwast has those. */
 export const GUIDE = {
-  walk: 'Slide your left thumb and keep holding to walk.',
-  look: 'Slide your right thumb to look around.',
+  walk: 'Push the left stick up and hold it to walk.',
+  look: 'Hold the right stick to the side to turn around.',
   hall: 'You are locked in, and the stairs to the front door are gone. Take the open doorway.',
   back: 'Back to the corridor. There are more lessons.',
   corridor: 'Start in the first classroom. Its door is open: follow the arrow.',
