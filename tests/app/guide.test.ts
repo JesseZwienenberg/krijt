@@ -48,12 +48,22 @@ describe('the guide', () => {
   });
   it('points at the blackboard after a while, and is silent once it was asked', () => {
     const g = play('r1-umbrella', ['walk', 'look', 'write', 'goal r1-umbrella'], ['r1-wardrobe']); expect(g.see()).toBeNull();
-    expect(g.run(90 * 60)).toBe('stuck'); g.guide.asked(); expect(g.run(10 * 60)).toBeUndefined();
+    expect(g.run(62 * 60)).toBe('stuck'); g.guide.asked(); expect(g.run(10 * 60)).toBeUndefined();
   });
   it('says that a page is open when a sign is new', () => {
     const g = play('r2-here-is-there', ['walk', 'look', 'write'], ['r1-wardrobe']); expect(g.see({ page: true })?.id).toBe('equals');
     g.time.advance({ move: [0, 0], look: [0, 0], commands: [{ t: 'write', kind: 'equals', target: { on: 'surface', id: g.time.world.level.surfaces[0]!.id, u: 0, v: 0 }, ink: 1 }] });
     expect(g.see({ page: true })?.id).toBe('second'); expect(play('r3-seesaw', ['walk', 'look', 'write'], ['r1-wardrobe']).see({ page: true })?.id).toBe('double');
+  });
+  it('leads through the second room, one step at a time', () => {
+    const g = play('r1-joint-effort', ['walk', 'look', 'write', 'edit', 'goal r1-joint-effort'], ['r1-wardrobe']), s = g.time.state, on = (id: string, face: '+z' | '+y'): Command => ({ t: 'write', kind: 'minus', target: { on: 'body', id, face, u: 0, v: 0 }, ink: 1 });
+    expect(g.see()?.id).toBe('crate'); expect(g.run(1, [0, 0], [on('crate', '+z')])).toBe('mount');
+    s.player.pos = [0, 0.9, -1.8]; expect(g.run(30)).toBe('table');
+    expect(g.run(1, [0, 0], [{ t: 'freeze', on: true }, on('table', '+y')])).toBe('lift'); expect(g.run(30, [0, 0], [{ t: 'freeze', on: false }])).toBe('ride');
+  });
+  it('brings back the table that left alone', () => {
+    const g = play('r1-joint-effort', ['walk', 'look', 'write', 'edit', 'goal r1-joint-effort'], ['r1-wardrobe']);
+    expect(g.run(120, [0, 0], [{ t: 'write', kind: 'minus', target: { on: 'body', id: 'table', face: '+y', u: 0, v: 0 }, ink: 1 }])).toBe('gone');
   });
   it('does not call a plan that is still at work wrong', () => {
     const g = play('r1-joint-effort', ['walk', 'look', 'write', 'edit', 'goal r1-joint-effort'], ['r1-wardrobe']), s = g.time.state;

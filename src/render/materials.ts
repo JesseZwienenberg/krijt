@@ -54,13 +54,13 @@ uniform vec4 uBlank[4];
 float blank(vec3 w){float b=0.;for(int i=0;i<4;i++){float r=uBlank[i].w;if(r>0.)b=max(b,smoothstep(-.12,.22,r-length(w-uBlank[i].xyz)+(vn(w.xz*1.7+w.y*1.3)-.5)*r*.55+(vn2(w.xy*5.+w.z*4.)-.5)*.3));}return b;}`;
 
 /** `cut`: only the part of the picture that is painted. `body`: can be sliced by a doorway. `hollow`: leaves only its depth, so that something thin in front of the eye hides its own back. `deep`: the picture is a space that you look into, see `Beyond`. */
-export interface InkOptions { map?: THREE.Texture; cut?: boolean; side?: THREE.Side; calm?: number; body?: boolean; hollow?: boolean; deep?: { box: THREE.Vector4; eye: THREE.Vector4 } }
+export interface InkOptions { map?: THREE.Texture; cut?: boolean; side?: THREE.Side; calm?: number; /** In colour from the start: something you can use. */ live?: boolean; body?: boolean; hollow?: boolean; deep?: { box: THREE.Vector4; eye: THREE.Vector4 } }
 
 /** Pen and watercolour. `kind` per vertex: 0 picture, 1 herringbone, 2 wood, 3 tiled wall, 4 plain, 5 chalk paper, 6 plaster, 7 light, 8 square tiles, 9 planks. */
 export function inkMaterial(o: InkOptions = {}): THREE.ShaderMaterial {
   return keep(new THREE.ShaderMaterial({
     side: o.side ?? THREE.FrontSide,
-    uniforms: { ...U, map: { value: o.map ?? null }, uCalm: { value: o.calm ?? 0 }, uScale: { value: 1 }, uLift: { value: 0 }, uThin: { value: 1 }, uCut: { value: new THREE.Vector4(0, 0, 0, 1) }, uBox: { value: o.deep?.box ?? null }, uFrom: { value: o.deep?.eye ?? null } },
+    uniforms: { ...U, map: { value: o.map ?? null }, uCalm: { value: o.calm ?? 0 }, uLive: { value: o.live ? 1 : 0 }, uScale: { value: 1 }, uLift: { value: 0 }, uThin: { value: 1 }, uCut: { value: new THREE.Vector4(0, 0, 0, 1) }, uBox: { value: o.deep?.box ?? null }, uFrom: { value: o.deep?.eye ?? null } },
     defines: { ...(o.deep ? { DEEP: 1 } : {}), ...(o.map ? { USE_PICTURE: 1 } : {}), ...(o.cut ? { CUT: 1 } : {}), ...(o.body ? { BODY: 1 } : {}), ...(o.hollow ? { HOLLOW: 1 } : {}) },
     vertexShader: `
 attribute float kind;attribute vec3 color;varying float vK;varying vec3 vW,vN2,vO,vL,vC;varying vec2 vU;varying vec4 vS;uniform mat4 uSunMat;uniform float uScale,uLift;varying vec3 vEye;
@@ -72,7 +72,7 @@ vK=kind;vC=color;vU=uv;vO=position*uScale;vO.y+=uLift;vL=normal;vec4 w=modelMatr
     fragmentShader: `
 precision highp float;precision highp sampler3D;
 varying float vK;varying vec3 vW,vN2,vO,vL,vC;varying vec2 vU;varying vec4 vS;
-uniform sampler3D uVol;uniform vec3 uVolMin,uVolSize,uSun,uLine,uSign;uniform sampler2D uShadow;uniform float uFront,uWet,uCalm,uBoil,uDetail,uT,uView,uDrain;uniform vec4 uG[4],uPour;uniform vec3 uTile[3];uniform float uRef;
+uniform sampler3D uVol;uniform vec3 uVolMin,uVolSize,uSun,uLine,uSign;uniform sampler2D uShadow;uniform float uFront,uWet,uCalm,uBoil,uDetail,uT,uView,uDrain,uLive;uniform vec4 uG[4],uPour;uniform vec3 uTile[3];uniform float uRef;
 #ifdef USE_PICTURE
 uniform sampler2D map;
 #endif
@@ -190,9 +190,10 @@ void main(){
   float flow=texture(uVol,uvw+N*.2/uVolSize).g*40.+(fb(q*.9+3.)-.5)*3.4+(vn(q*6.)-.5)*.35-(1.-ao)*.7;
   float edge=uFront-flow,painted=smoothstep(0.,.10,edge)*(1.-uDrain);
   if(uPour.w>0.){float e=uPour.w-length((vW-uPour.xyz)*vec3(1.,.8,.7))+(fb(q*.9+3.)-.5)*2.2+(vn(q*6.)-.5)*.35;painted=max(painted,smoothstep(0.,.10,e));}
+  // What you can use has colour before the paint comes. In a drawing without colour that says enough.
+  painted=max(painted,uLive*(1.-uDrain));
   vec3 dry=mix(paper*(.985+.03*n1),paper*vec3(.93,.925,.93),(1.-lit)*.35+(1.-ao)*.25);
-  // Bare wood is a little darker than paper: chalk only holds on white.
-  dry*=mix(vec3(1.),vec3(.935,.905,.835),grain);
+  dry*=mix(vec3(1.),vec3(.965,.955,.93),grain);
 #ifdef USE_PICTURE
   // Before the paint comes, a picture is thinned black ink.
   dry*=mix(vec3(.50,.49,.52),vec3(1.),smoothstep(.10,.62,lum));

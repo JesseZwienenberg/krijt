@@ -8,7 +8,7 @@ export const SOLUTIONS: Solution[] = [
   { level: 'r1-wardrobe', name: 'one stroke', play: p => { p.wait(10).write('minus', thing('wardrobe', '+z', 0, 0.2)).wait(110).leave(0, -6.6); } },
   {
     level: 'r1-joint-effort', name: 'both pull', play: p => {
-      p.walk(0, 0.9).write('minus', thing('crate')).walk(0, -1.8).write('minus', thing('table', '+y')).until(s => s.player.pos[1] > 3.95).walk(0, -4).leave(0, -9);
+      p.walk(0, 0.4).write('minus', thing('crate')).walk(0, 2.4).walk(1.4, 2.2).walk(1.4, -1.8).walk(0, -1.8).write('minus', thing('table', '+y')).until(s => s.player.pos[1] > 3.95).walk(0, -4).leave(0, -9);
     },
   },
   {

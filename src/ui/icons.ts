@@ -4,6 +4,7 @@ import type { SignKind } from '../contracts';
 const ring = '<path class="disc" d="M31 4C48 3 57 15 56 31C55 47 45 57 29 56C13 55 3 45 4 29C5 14 15 5 33 4"/><path class="again" d="M27 5C44 2 58 14 57 32C56 46 46 58 30 57C14 57 2 44 4 28"/>';
 export const round = (inner: string): string => `<svg viewBox="0 0 60 60" aria-hidden="true">${ring}${inner}</svg>`;
 export const ICON = {
+  hint: '<path d="M22 24C21 15 38 13 39 23C39 30 30 30 30 37"/><path d="M29.6 43.4L30.6 44.6"/>',
   menu: '<path d="M18 21L42 20M18 30L43 31M17 40L41 39"/>',
   rewind: '<path d="M30 19L16 30L30 42ZM44 18L31 30L44 41Z"/>',
   freeze: '<path d="M23 19L22 41M37 18L38 41" stroke-width="5"/>',

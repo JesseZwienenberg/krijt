@@ -24,14 +24,15 @@ Ways out:
 
 | Question | Answer | Situations |
 |---|---|---|
-| Can you get out with all 2 chalk? | Yes | 135,209 |
-| Can you get out with 1 chalk? | No way out found | 125,653 |
-| Can you get out without a − on the crate? | No way out found | 71,357 |
-| Can you get out without a − on the table? | No way out found | 55,450 |
+| Can you get out with all 2 chalk? | Yes | 151,871 |
+| Can you get out with 1 chalk? | No way out found | 136,160 |
+| Can you get out without a − on the crate? | No way out found | 75,143 |
+| Can you get out without a − on the table? | No way out found | 60,506 |
 
 Ways out:
 
-- 2 chalk, about 6 s of walking and waiting: − crate, then − crate + − table
+- 2 chalk, about 8 s of walking and waiting: − crate, then − crate + − table
+- 2 chalk, about 15 s of walking and waiting: − crate, then − table, then − crate + − table
 
 ## The Umbrella
 
